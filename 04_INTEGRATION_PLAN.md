@@ -7,9 +7,11 @@
 
 ---
 
-## 1. Pi $\leftrightarrow$ Arduino Serial Contract (`115200` baud)
+## 1. Pi $\leftrightarrow$ Arduino Serial Contract
 
-- **Port:** `/dev/ttyACM0` (Uno) or `/dev/ttyUSB0` (Nano). `arduino_driver.py` waits `2.0s` after opening serial to let the Arduino finish boot reset (`READY\n`).
+- **Primary (Recommended — Wired USB at `115200` baud):** Single USB cable between Pi 3B+ and Arduino (`/dev/ttyACM0` or `/dev/ttyUSB0`). Powers Arduino + carries serial with zero pairing drops.
+- **Optional (Wireless HC-05 Bluetooth at `9600` baud):** Paired to `/dev/rfcomm0` on Pi (`hal/arduino_driver.py` auto-detects `/dev/rfcomm*`). Requires separate Arduino power and `9600` baud in `margadarshi.ino` + `config.py`.
+- **Boot Reset:** `arduino_driver.py` waits `2.0s` / `READY\n` after opening serial.
 - **Commands (`Pi -> Arduino`):**
   - `F:<ms>:<pwm>\n` — Move forward
   - `L:<ms>\n` / `R:<ms>\n` — Turn left / right
@@ -19,15 +21,21 @@
 - **Events (`Arduino -> Pi`):**
   - `READY\n` — Boot complete
   - `DONE\n` — Active segment finished
-- **Safety Watchdog:** If `DONE` does not arrive within `(segment_ms / 1000.0) + 12.0` seconds (when not paused), Pi sends `S\n` and returns to `IDLE`. Wrapping `main.py` in `try ... finally` guarantees `S\n` is sent on `Ctrl+C`.
+- **Safety Watchdog:** If `DONE` does not arrive within `(segment_ms / 1000.0) + 12.0` seconds (when not paused), Pi sends `S\n` and returns to `IDLE`. Wrapping `app.py` in `try ... finally: fsm.shutdown()` guarantees `S\n` is sent on `Ctrl+C`.
 
 ---
 
-## 2. Phone $\leftrightarrow$ Pi HTTPS Bridge (`5000`)
+## 2. Phone $\leftrightarrow$ Pi HTTPS Bridge (`5000`) & Safe Push-to-Pi
 
-- **Self-Signed HTTPS (`ssl_context="adhoc"`):** Required for Chrome mic access (`MediaRecorder`). Tap **Advanced $\rightarrow$ Proceed** once on the phone.
-- **Audio Unlock:** Capture the visitor's **Talk** button tap to unlock `<audio>` autoplay on Android Chrome so `follow_me.mp3`, `obstacle.mp3`, `wait_check.mp3`, and `arrived.mp3` play automatically.
-- **2D Map + Physical Sync:** As `arduino_driver.py` executes each segment (`F`, `L`, `R`), `/api/state` updates the 2D JNNCE map marker in real time so the screen and the physical wheels stay synchronized.
+- **Android Safe Setup (Chrome Incognito):** Enable **2.4 GHz Mobile Hotspot** (WPA2/WPA3), keep **USB/Wireless Debugging OFF**, open **Chrome Incognito** $\rightarrow$ `https://<pi-ip>:5000` $\rightarrow$ **Advanced $\rightarrow$ Proceed** $\rightarrow$ **Allow Mic**. Close Incognito tab & turn off Hotspot when done.
+- **Deploy from Laptop to Pi (`scp`):**
+  ```powershell
+  scp -r d:\Margadarshi\marga-darshi pi@<PI_IP>:~/
+  ```
+- **Run on Pi (`ssh`):**
+  - Desk test (no Arduino needed): `python app.py --driver sim`
+  - Live robot (Arduino connected): `python app.py --driver arduino`
+- **Audio Unlock:** Tapping **Talk** unlocks `<audio>` autoplay on Android Chrome so `follow_me.mp3`, `obstacle.mp3`, `wait_check.mp3`, and `arrived.mp3` play automatically.
 
 ---
 

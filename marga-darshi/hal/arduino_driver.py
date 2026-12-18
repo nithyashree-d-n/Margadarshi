@@ -15,12 +15,13 @@ from hal.base_driver import RobotDriver
 
 
 def detect_serial_port(preferred: str = "") -> str:
-    """Find an available Arduino serial port on Raspberry Pi or Windows."""
+    """Find an available Arduino serial port (USB or HC-05 Bluetooth) on Pi or Windows."""
     if preferred:
         return preferred
     candidates = (
         sorted(glob.glob("/dev/ttyACM*"))
         + sorted(glob.glob("/dev/ttyUSB*"))
+        + sorted(glob.glob("/dev/rfcomm*"))
         + sorted(glob.glob("COM*"))
     )
     if candidates:

@@ -81,14 +81,26 @@ Do all steps below with **ALL POWER UNPLUGGED**:
 ## 5. Dual-Rail Power Architecture (Visual Check)
 
 ```text
-[5V 2.5A Power Bank] ──(Micro-USB)──► [Pi 3B+] ──(USB Cable)──► [Arduino Uno/Nano]
-                                                                        │
-[7.4V–12V Battery] ──────────────────► [L298N Driver]                   │
-                                              │                         │
-                                         (Common GND) ◄─────────────────┘
+[boAt PB435 (USB-A Port, 5V/3A)] ──(Micro-USB PWR IN)──► [Pi 3B+] ──(USB Cable)──► [Arduino Uno/Nano]
+                                                                                          │
+[7.4V–12V Battery] ────────────────────────────────────► [L298N Driver]                   │
+                                                               │                          │
+                                                          (Common GND) ◄──────────────────┘
 ```
 
-- **Personal Laptop & Phone Isolation:** Your personal i7 laptop (`Public` Firewall ON) and personal Android phone **never** connect via USB to the Pi or Arduino—only over Wi-Fi (`SSH`/`scp`/Chrome HTTPS).
+- **boAt PB435 Power Bank Rule:** Plug into **USB-A 1 or USB-A 2** on the PB435 (never its Micro-USB input port) $\rightarrow$ Pi 3B+ `PWR IN`. Keep the PB435 dedicated to the Pi only during the demo so plugging/unplugging a second fast-charge device doesn't cause a brief power dip.
+- **Personal Laptop & Phone Isolation:** Your personal i7 laptop (`Public` Firewall ON) and personal Android phone **never** connect via USB to the Pi or Arduino—only over Wi-Fi (`SSH`/`scp`/Chrome Incognito HTTPS).
+
+---
+
+## 6. Optional: HC-05 Bluetooth Module (Pi $\leftrightarrow$ Arduino)
+
+You also have an **HC-05 Bluetooth module**. While **USB cable (`115200` baud) is still recommended** when Pi and Arduino sit on the same chassis (zero pairing drops, powers Arduino automatically), here is how to use HC-05 safely if you ever want wireless Pi $\leftrightarrow$ Arduino:
+
+1. **Voltage Safety (Critical!):** HC-05 `RX` pin is **3.3V logic** (even though `VCC` is `5V`). Use a `1kΩ + 2kΩ` voltage divider between Arduino `TX` (`5V`) and HC-05 `RX`, or only use HC-05 if you have resistors.
+2. **Upload Rule:** **Always unplug HC-05 from Arduino `D0/D1` (`RX/TX`) before clicking Upload in Arduino IDE**, otherwise code upload will fail.
+3. **Baud Rate & Port:** HC-05 defaults to **`9600` baud** in data mode. Update `Serial.begin(9600)` in `margadarshi.ino` and `SERIAL_BAUD = 9600` in `config.py`, then bind `/dev/rfcomm0` on the Pi (`arduino_driver.py` auto-detects `/dev/rfcomm*`).
+4. **Extra Power Note:** Without the Pi USB cable, the Arduino will need its own `5V` or `7–9V` supply.
 
 ---
 
