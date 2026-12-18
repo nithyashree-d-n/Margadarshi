@@ -1,42 +1,40 @@
 # 02 — Software Implementation Plan: Marga-Darshi
 
-> **Target Runtime:** Raspberry Pi (Python 3.10+) running an HTTPS Flask server, accessed via Chrome on the personal Android phone (and optionally monitored via SSH/RealVNC on the i7 laptop).  
-> **Design Goal:** Zero-hardware-dependency Kannada voice loop, Adaption AI English reasoning, deterministic BFS + Hotspot scoring, and a live 2D campus map UI.
+> **Target Runtime:** Raspberry Pi (Python 3.10+) connected to **Arduino via USB Serial (`115200` baud)** and to **Personal Android Phone via Flask HTTPS (`5000`)**.  
+> **Design Goal:** Combine real physical motor control (`hal/arduino_driver.py`) with the Phone Chrome HTTPS mic/speaker/UI bridge and a 3-Tier Zero-Token-Runout AI core.
 
 ---
 
-## 1. Software Architecture ("Kannada Sandwich" + Phone Web Bridge)
+## 1. Software Architecture (Pi + Phone Web Bridge + Arduino)
 
 ```text
 [Personal Android Phone — Chrome HTTPS (`https://<pi-ip>:5000`)]
-   • Mic Input (`MediaRecorder` WAV/WebM) ──POST /api/talk──► [Raspberry Pi]
-   • Speaker Output (`<audio autoplay>`) ◄──MP3 Stream─────── [Raspberry Pi]
-   • Live 2D Map + Face + Obstacle/Pacing Sim Buttons
+   • Mic Input (`MediaRecorder` WebM) ──POST /api/talk──► [Raspberry Pi]
+   • Speaker Output (`<audio autoplay>`) ◄──MP3 Stream──── [Raspberry Pi]
+   • Live JNNCE 2D Map + Face + Sim Obstacle/Pacing Buttons
        │
        ▼
 ┌───────────────────────────────────────────────────────────┐
 │ LAYER 1: KANNADA INPUT (audio/stt_wrapper.py)             │
-│ • Converts browser audio (`ffmpeg`/`pydub` -> 16kHz WAV)  │
-│ • Primary: Sarvam `saaras` (if key) or Google STT (`kn-IN`)│
+│ • `ffmpeg` WebM->16kHz WAV + Google STT (`kn-IN`)         │
 └──────────────────────────────┬────────────────────────────┘
-                               │ (Clean Text)
+                               │
                                ▼
 ┌───────────────────────────────────────────────────────────┐
-│ LAYER 2: ENGLISH CORE + NAV (core/)                       │
-│ • brain.py: Adaption AI Responses API (`deepseek-v4-flash`│
-│   or `gemma-4-26b-a4b-it`, 4s timeout) -> Strict JSON     │
-│   + Offline keyword fallback if network/API fails         │
-│ • navigator.py: BFS shortest path over `campus_map.json`  │
-│ • hotspot.py: Post-dropoff demand scoring                 │
+│ LAYER 2: ZERO-TOKEN CORE & JNNCE NAV (core/)              │
+│ • `brain.py`: Tier 0 Local Fast-Path (0 tokens, ~80% turns│
+│   -> Tier 1 Cache -> Tier 2 Adaption AI (max 120 tok, 4s) │
+│ • `navigator.py`: Weighted Dijkstra over JNNCE map        │
+│ • `hotspot.py`: Post-dropoff demand scoring               │
 └──────────────────────────────┬────────────────────────────┘
-                               │ (Reply + Movement Plan)
+                               │
                                ▼
 ┌───────────────────────────────────────────────────────────┐
-│ LAYER 3: KANNADA OUTPUT + 2D SIMULATOR (audio/ & sim/)    │
-│ • Pre-cached MP3s in `audio/cache/` for instant alerts    │
-│ • Dynamic TTS: `edge-tts` (`kn-IN-SapnaNeural`)           │
-│ • Virtual Navigator Thread updates live node/progress     │
-│   and reacts to `/api/sim/obstacle` & `/api/sim/user_far` │
+│ LAYER 3: KANNADA OUTPUT + HAL (audio/ & hal/)             │
+│ • `edge-tts` (`kn-IN-SapnaNeural`) + Pre-cached MP3s      │
+│ • `hal/arduino_driver.py`: Sends `F/L/R/S/PAUSE/RESUME`   │
+│   over `pyserial` (`115200` baud) to Arduino              │
+│ • `hal/sim_driver.py`: `--mock-serial` for desk testing   │
 └───────────────────────────────────────────────────────────┘
 ```
 
@@ -46,114 +44,61 @@
 
 ```text
 marga-darshi/
-├── app.py                   # Flask HTTPS server (`ssl_context="adhoc"`) + REST endpoints
-├── main.py                  # Finite State Machine + Virtual Escort Runner
-├── config.py                # API keys (loaded from .env), timeouts, virtual walk speed
-├── requirements.txt         # flask, pyopenssl, adaption, edge-tts, SpeechRecognition, pydub
+├── app.py                   # Flask HTTPS server (`ssl_context="adhoc"`) + REST API
+├── main.py                  # Thread-safe FSM + Physical Escort/Reposition Runner
+├── config.py                # METER_MS, TURN_LEFT_90_MS, TURN_RIGHT_90_MS, PWM, timeouts
+├── requirements.txt         # flask, pyopenssl, pyserial, adaption, edge-tts, SpeechRecognition, python-dotenv
 ├── templates/
-│   └── index.html           # Mobile-first UI: Talk button, Bot Face, 2D SVG Map, Sim Controls
+│   └── index.html           # Phone/Laptop UI: Talk button, Face, JNNCE 2D Map, Obstacle/Far triggers
 ├── data/
-│   ├── campus_map.json      # Nodes, 2D (x,y) coords for UI, edges, distances, base priorities
-│   ├── campus_facts.json    # Safe, 1-sentence destination facts
-│   └── demand_log.json      # Auto-updated request counts per node
+│   ├── campus_map.json      # JNNCE 6 nodes (x,y, aliases, base_priority, peak_hours) + weighted edges
+│   ├── campus_facts.json    # Safe 1-sentence JNNCE block facts
+│   └── demand_log.json      # Persistent request counter
 ├── audio/
 │   ├── cache/               # Pre-generated MP3s (greeting, thinking, obstacle, follow_me, wait_check, arrived, unsafe)
-│   ├── generate_cache.py    # One-time script to generate all static Kannada MP3s
-│   ├── stt_wrapper.py       # Browser audio conversion + Kannada/Kanglish STT
-│   └── tts_wrapper.py       # English/Kannada -> MP3 file URL for browser playback
-└── core/
-    ├── brain.py             # Adaption AI client + strict JSON parser + privacy guardrail + offline fallback
-    ├── navigator.py         # BFS pathfinder + turn-by-turn verbal & 2D step generator
-    └── hotspot.py           # Demand scoring engine
+│   ├── generate_cache.py    # One-time MP3 generator
+│   ├── stt_wrapper.py       # ffmpeg WebM->WAV + Google STT (kn-IN)
+│   └── tts_wrapper.py       # edge-tts wrapper + temp file auto-cleanup (>5 min)
+├── core/
+│   ├── brain.py             # 3-Tier Zero-Token-Runout Engine + Privacy Guardrail
+│   ├── navigator.py         # Weighted Dijkstra + verbal turns + motor command segments
+│   └── hotspot.py           # Demand scoring + explainable breakdown
+└── hal/
+    ├── base_driver.py       # Abstract interface (move_forward, turn, pause, resume, stop)
+    ├── arduino_driver.py    # Real pyserial driver talking to Arduino Uno/Nano
+    └── sim_driver.py        # Virtual driver (--mock-serial) for testing without Arduino
 ```
 
 ---
 
-## 3. Data Schemas (`data/`)
+## 3. Core Module Specifications
 
-### `data/campus_map.json`
-Includes `(x, y)` coordinates (0–100%) so the browser UI renders a clean 2D map automatically:
+### A. `core/brain.py` (3-Tier Zero-Token-Runout Engine)
+- **Tier 0 (0 Tokens, `< 5 ms`):** Local regex/keyword matcher for JNNCE nodes (`main_gate`, `admin_block`, `library`, `cse_block`, `ece_block`, `auditorium`), confirmations (`yes`, `hogi`, `karkond`, `no`, `beda`), and PII/unsafe blocks. Handles ~80% of demo turns with zero API calls.
+- **Tier 1 (0 Tokens):** In-memory cache of normalized queries.
+- **Tier 2 (Adaption AI):** Only for ambiguous/open queries (`max_tokens=120`, `timeout=4.0s`, `--mock-llm` dev flag). Returns strict JSON with both `english_reply` and `kannada_reply`.
 
-```json
-{
-  "nodes": {
-    "main_gate":        { "label": "Main Gate",        "x": 50, "y": 85, "base_priority": 10, "peak_hours": [8, 9, 10] },
-    "central_junction": { "label": "Central Junction", "x": 50, "y": 50, "base_priority": 8,  "peak_hours": [12, 13, 14] },
-    "cse_lab":          { "label": "CSE Lab",          "x": 85, "y": 50, "base_priority": 4,  "peak_hours": [] },
-    "library":          { "label": "Library",          "x": 15, "y": 50, "base_priority": 5,  "peak_hours": [] },
-    "auditorium":       { "label": "Auditorium",       "x": 50, "y": 15, "base_priority": 7,  "peak_hours": [15, 16] }
-  },
-  "edges": [
-    { "from": "main_gate",        "to": "central_junction", "distance_m": 2.0, "heading": 0 },
-    { "from": "central_junction", "to": "main_gate",        "distance_m": 2.0, "heading": 180 },
-    { "from": "central_junction", "to": "cse_lab",          "distance_m": 1.5, "heading": 90 },
-    { "from": "cse_lab",          "to": "central_junction", "distance_m": 1.5, "heading": 270 },
-    { "from": "central_junction", "to": "library",          "distance_m": 1.5, "heading": 270 },
-    { "from": "library",          "to": "central_junction", "distance_m": 1.5, "heading": 90 },
-    { "from": "central_junction", "to": "auditorium",       "distance_m": 2.0, "heading": 0 },
-    { "from": "auditorium",       "to": "central_junction", "distance_m": 2.0, "heading": 180 }
-  ]
-}
-```
+### B. `core/navigator.py` (Weighted Dijkstra for JNNCE)
+- Solves shortest `distance_m` path across `campus_map.json`.
+- Converts each edge into:
+  1. **Verbal Directions** using real JNNCE `distance_m` (e.g., *"60 meters straight to Administrative Block"*).
+  2. **Scaled Motor Commands** for the demo room using `DEMO_SCALE` (e.g., `1.0 meter` on demo floor per edge, `ms = demo_m * config.METER_MS`) so the robot fits comfortably inside the judging area!
 
-### `data/campus_facts.json`
-```json
-{
-  "cse_lab": "The CSE Lab has 60 high-performance systems and is open until 6 PM.",
-  "library": "The Central Library holds over 25,000 books and a quiet reading hall on the first floor.",
-  "auditorium": "The Main Auditorium seats 500 guests and hosts today's project expo.",
-  "main_gate": "The Main Gate helpdesk operates from 8 AM to 7 PM.",
-  "central_junction": "Central Junction connects the academic blocks, library, and auditorium."
-}
-```
+### C. `hal/arduino_driver.py` (Serial Bridge)
+- Auto-detects `/dev/ttyACM0` or `/dev/ttyUSB0` at `115200` baud; sleeps `2.0s` on connect for Arduino boot reset.
+- Background reader thread listens for `READY`, `DONE` and pushes them to a `queue.Queue`.
+- Sends `PAUSE\n` / `RESUME\n` immediately when `/api/sim/obstacle` or `/api/sim/user_far` is toggled on the phone/laptop UI.
+- `try ... finally` in `main.py` guarantees `S\n` (emergency stop) is sent on `Ctrl+C` or exit.
 
 ---
 
-## 4. Core Module Specifications
-
-### A. `core/brain.py` (Adaption AI + Offline Fallback)
-1. **Startup Check:** Run `client.models.list(type="hosted")` once and select `deepseek-v4-flash` (fallback `gemma-4-26b-a4b-it`).
-2. **Strict JSON Output:**
-   ```json
-   {
-     "intent": "ask_location | confirm_escort | decline_escort | chat_yes | chat_no | unsafe_or_unknown",
-     "destination": "cse_lab | library | auditorium | main_gate | central_junction | null",
-     "english_reply": "Go straight to Central Junction and turn right for CSE Lab. Would you like me to escort you?",
-     "kannada_reply": "ಕೇಂದ್ರ ಜಂಕ್ಷನ್‌ಗೆ ನೇರವಾಗಿ ಹೋಗಿ ಬಲಕ್ಕೆ ತಿರುಗಿ. ನಾನು ನಿಮ್ಮನ್ನು ಅಲ್ಲಿಗೆ ಕರೆದುಕೊಂಡು ಹೋಗಲಾ?"
-   }
-   ```
-3. **Privacy Guardrail:** Instruct the model never to ask for or repeat personal data (names, phone numbers, roll numbers, age) and to keep replies under 20 words.
-4. **4-Second Timeout + Offline Fallback:** Wrap `client.responses.create(...)` in `timeout=4.0`. On timeout or `RateLimitError`, match keywords (`"cse"`, `"library"`, `"auditorium"`, `"gate"`, `"yes"`, `"hogi"`, `"no"`, `"beda"`) locally so the demo never stalls.
-
-### B. `core/navigator.py` (BFS Pathfinder)
-- Computes shortest path from `current_node` to `target_node` using BFS.
-- Produces both **verbal directions** and a list of **virtual segments** (`{from, to, duration_s, turn}`) for the live 2D map runner.
-
-### C. `core/hotspot.py` (Smart Repositioning)
-Executed after every `ARRIVAL`:
-$$\text{Score}(n) = \text{BasePriority}(n) + \text{TimeBoost}(n) + (2 \times \text{RecentRequests}(n)) - (0.5 \times \text{DistanceMeters}(n))$$
-
-### D. `audio/generate_cache.py`
-Pre-generates static Kannada MP3s via `edge-tts --voice kn-IN-SapnaNeural`:
-- `greeting.mp3`, `thinking.mp3`, `follow_me.mp3`, `obstacle.mp3`, `wait_check.mp3`, `arrived.mp3`, `unsafe.mp3`.
-
----
-
-## 5. Flask HTTPS Endpoints (`app.py`)
+## 4. Flask HTTPS Endpoints (`app.py`)
 
 | Endpoint | Method | Purpose |
 | :--- | :---: | :--- |
-| `/` | `GET` | Serves `templates/index.html` (Phone UI + 2D Map + Sim Controls) |
-| `/api/talk` | `POST` | Accepts recorded audio blob from phone Chrome (or text fallback), runs STT $\rightarrow$ `brain.py` $\rightarrow$ TTS, returns JSON + `audio_url` |
-| `/api/state` | `GET` | Polled every `500 ms` by browser to update current node, `(x, y)` progress, state (`IDLE`, `ESCORT`, etc.), and active alert MP3 |
-| `/api/sim/obstacle` | `POST` | Toggles simulated front obstacle (`< 35 cm`) $\rightarrow$ pauses escort & queues `obstacle.mp3` |
-| `/api/sim/user_far` | `POST` | Toggles simulated rear pacing alert (`> 150 cm`) $\rightarrow$ pauses escort & queues `wait_check.mp3` |
-| `/audio/<path>` | `GET` | Serves cached or newly generated Kannada MP3s |
-
----
-
-## 6. Headless Pi Setup & Laptop Backup
-
-1. **On Lab Pi:** Connect to mobile hotspot, install `ffmpeg`, `python3-pip`, `pyopenssl`. Run `python app.py` (binds `0.0.0.0:5000` with `ssl_context="adhoc"`).
-2. **On Personal Phone:** Open Chrome $\rightarrow$ `https://<pi-ip>:5000` $\rightarrow$ tap **Advanced $\rightarrow$ Proceed** once to allow mic access.
-3. **On Personal i7 Laptop (Backup):** Keep an identical copy of `marga-darshi/` ready so if the lab Pi ever drops Wi-Fi, you can run `python app.py` on `https://localhost:5000` in 30 seconds.
+| `/` | `GET` | Serves `templates/index.html` (Phone Mic/Speaker + JNNCE 2D Map + Sim Triggers) |
+| `/api/talk` | `POST` | Receives phone audio blob (or text chip), runs STT $\rightarrow$ `brain.py` $\rightarrow$ TTS, triggers FSM |
+| `/api/state` | `GET` | Polled every `500 ms` for live state, current node, 2D progress, hotspot scores, and alert MP3 |
+| `/api/sim/obstacle` | `POST` | Sends `PAUSE` / `RESUME` to Arduino + plays `obstacle.mp3` |
+| `/api/sim/user_far` | `POST` | Sends `PAUSE` / `RESUME` to Arduino + plays `wait_check.mp3` |
+| `/api/stop` | `POST` | Emergency stop: sends `S\n` to Arduino immediately and resets FSM to `IDLE` |

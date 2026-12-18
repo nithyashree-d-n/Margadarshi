@@ -1,60 +1,111 @@
-# 03 — Hardware & Device Architecture Plan: Marga-Darshi
+# 03 — Beginner-Friendly Hardware & Safety Guide: Marga-Darshi
 
-> **Available Working Hardware:** **Public Lab Raspberry Pi** (Compute) + **Personal Android Phone** (Wireless Mic, Speaker & Display) + **Personal i7 Laptop** (Dev & Monitor)  
-> **Missing Hardware (Handled via Web Bridge):** No ultrasonic sensors, no USB mic/speaker, no Arduino, no motors/chassis.  
-> **Design Goal:** Zero extra hardware purchases, zero flaky wiring, and **strict isolation** between the public lab Raspberry Pi and your personal devices.
-
----
-
-## 1. Current Hardware & Role Mapping
-
-| Component / Device | Ownership | Role in Marga-Darshi | Why This Works |
-| :--- | :--- | :--- | :--- |
-| **Raspberry Pi** | Public Lab (Untrusted) | **Robot Brain / Edge Server** running Python (`app.py`, Adaption AI, STT/TTS, BFS, Hotspot engine) | Proves embedded/edge execution; zero dependency on laptop during demo. |
-| **Android Phone** (Android 10+, Chrome) | Personal | **Wireless Mic + Speaker + Visitor Screen** via Chrome HTTPS (`https://<pi-ip>:5000`) | Replaces USB mic, external speaker (Pi 3.5mm jack has no mic input), and physical Talk button. |
-| **Windows Laptop** (i7-1255U, 16 GB RAM) | Personal | **Dev Terminal (`SSH`/`RealVNC`), Judge Log/Map Screen, & Backup Server** | Overkill specs; can run the entire Flask stack in 30s if Pi Wi-Fi drops. |
-| **Power Bank / Wall Charger** | Personal / Lab | Powers the Raspberry Pi cleanly (5V 3A) | Prevents SD card corruption from brownouts. |
+> **Hardware on Hand:** **Raspberry Pi 3 Model B+ (2017, 1 GB RAM)** [Public Lab] + **Arduino (Uno/Nano)** + **DC Motors & Wheels** + **Personal Android Phone** + **Personal i7 Laptop**  
+> **Experience Level:** Beginner-friendly, step-by-step, with strict component-protection rules so **nothing gets burned or spoiled**.
 
 ---
 
-## 2. Device Safety & Physical Isolation Rules (Critical)
+## 1. Raspberry Pi 3 Model B+ (2017) — What You Must Know
 
-Because the **Raspberry Pi is from a public lab**, follow these rules strictly to protect your personal laptop and phone:
+Your Pi 3B+ has **1 GB RAM** and a **Micro-USB 5V power port**. Keep these 4 rules in mind so it runs fast and never corrupts:
 
-1. **No Lab Storage on Personal Laptop:** Never insert the lab Pi's SD card, USB drives, or unknown lab cables into your i7 laptop.
-2. **No USB Data Link to Personal Phone:** Never connect your personal Android phone to the lab Pi via USB (`adb` or MTP). All communication happens over **Wi-Fi HTTPS** in Chrome.
-3. **Network Firewall:** Keep your laptop's Wi-Fi profile set to **Public Network** with **Windows Defender Firewall ON** (blocks all incoming connections/file sharing).
-4. **Pi Power Safety:** Only power the Pi using a reliable **5V 2.5A–3A adapter or power bank** (never from your personal laptop's USB port).
-
----
-
-## 3. How Missing Sensors & Audio Are Replaced
-
-| Missing Hardware | Replacement in Current Setup | Behavior During Demo |
-| :--- | :--- | :--- |
-| **USB Microphone** | Phone's built-in mic via Chrome `MediaRecorder` over HTTPS | Tap **Talk** in Chrome $\rightarrow$ records 4–5s Kannada/Kanglish audio $\rightarrow$ POSTs to Pi. |
-| **USB / 3.5mm Speaker** | Phone's loudspeaker (or Bluetooth speaker paired to **phone**, not Pi) | `<audio autoplay>` plays Pi's Kannada MP3s cleanly with zero Linux audio bugs. |
-| **Push-to-Talk Button** | Large **"ಮಾತನಾಡಿ / Talk"** button on Phone UI (+ Spacebar on laptop) | Clean start/stop trigger without false wake-word activations. |
-| **Front Ultrasonic (`< 35 cm`)** | **Obstacle** toggle button on UI / keyboard shortcut `O` | Pauses active 2D escort and immediately plays cached `obstacle.mp3`. |
-| **Rear Ultrasonic (`> 150 cm`)** | **Visitor Far** toggle button on UI / keyboard shortcut `F` | Pauses active 2D escort and plays cached `wait_check.mp3`. |
+1. **Power Supply (5V 2.5A Micro-USB):**
+   - Use a good **5V 2.5A–3A wall adapter or power bank** with a thick Micro-USB cable.
+   - **Never** power the Pi 3B+ from your laptop's USB port (it only gives ~0.5A–0.9A, causing random reboots and Wi-Fi drops).
+   - If you see a small **yellow lightning bolt** on screen or slow Wi-Fi, your cable/power bank is too weak.
+2. **Protect the 1 GB RAM (Keep It Light):**
+   - **Do NOT open Chrome, YouTube, or VS Code on the Pi itself**—it will freeze at 1 GB RAM.
+   - Run only the Python Flask server (`app.py`) on the Pi. Do all code editing on your i7 laptop and copy files via `scp`.
+3. **Always Shut Down Cleanly:**
+   - **Never** yank the Micro-USB cable while the Pi is on! Always run `sudo shutdown -h now` over SSH and wait ~10 seconds until the green `ACT` LED stops blinking. Yanking power can corrupt the SD card.
+4. **Wi-Fi Tip:**
+   - Pi 3B+ supports both 2.4 GHz and 5 GHz, but **2.4 GHz Mobile Hotspot** has better range and stability indoors.
 
 ---
 
-## 4. Network & Hotspot Topology
+## 2. Golden Hardware Safety Rules (Read Before Touching Any Wire!)
+
+Because we are short on spare parts, follow these **6 non-negotiable habits** to avoid frying your Pi, Arduino, or motor driver:
+
+1. **Rule of Zero-Power Wiring:** **Unplug BOTH** the Pi power bank and the motor battery **every single time** before plugging, unplugging, or adjusting any wire. One slipped wire under power can short `+12V` into a `5V` pin and destroy the board instantly.
+2. **Never Put Bare Boards on Metal:** Never rest the Pi, Arduino, or L298N directly on a metal table, aluminum laptop body, or foil. Always place them on **cardboard, wood, plastic, or a dry notebook** so the metal pins underneath don't short-circuit.
+3. **Check `+` and `-` Twice (Polarity):** Before tightening battery wires into the L298N, verify **Red (`+`) $\rightarrow$ `+12V`** and **Black (`-`) $\rightarrow$ `GND`**. Reversing battery polarity burns the driver chip in 1 second.
+4. **Never Connect Motors Directly to Arduino:** Arduino pins can only supply tiny sensor currents (`~20 mA`). DC motors pull `300–1000+ mA` and will permanently kill the Arduino if wired directly. Always go **Arduino $\rightarrow$ L298N Motor Driver $\rightarrow$ Motors**.
+5. **USB-Only Between Pi and Arduino:** Connect the Pi 3B+ to the Arduino **only via USB cable** (never wire Pi GPIO pins directly to Arduino pins—Pi is `3.3V` and Arduino is `5V`).
+6. **First Test = Wheels in the Air:** Whenever you upload new motor code, prop the robot chassis on a small box/book so the **wheels spin freely in the air**. Keep one hand near the battery plug so you can unplug immediately if anything spins the wrong way or gets warm.
+
+---
+
+## 3. Critical Prerequisite Check (Motor Driver & Battery)
+
+Before wiring your motors and wheels, confirm you have:
+1. **L298N (or L293D) Motor Driver Module** (needed between Arduino and motors).
+2. **External Motor Battery Pack** (`7.4V–12V` Li-ion 2S/3S pack, or `6x–8x AA` battery holder).
+
+---
+
+## 4. Step-by-Step Wiring Guide (Beginner-Safe)
+
+Do all steps below with **ALL POWER UNPLUGGED**:
+
+### Step A: Motors $\rightarrow$ L298N Driver
+1. Connect the two wires of the **Left Motor** to L298N **`OUT1`** and **`OUT2`** screw terminals.
+2. Connect the two wires of the **Right Motor** to L298N **`OUT3`** and **`OUT4`** screw terminals.
+   *(Don't worry if a wheel spins backward later—you can just swap its two wires or swap `IN1/IN2` in code.)*
+
+### Step B: Arduino $\rightarrow$ L298N Signal Wires (Only 7 Wires!)
+1. **Remove the two black jumper caps** on **`ENA`** and **`ENB`** on the L298N (this lets Arduino control wheel speed).
+2. **Keep the `5V-EN` jumper ON** (next to the `+12V / GND / +5V` screw block), and **leave the L298N `+5V` screw terminal EMPTY** (do NOT wire it to Arduino—Arduino gets 5V from the Pi USB cable).
+3. Plug these female-to-male jumper wires carefully:
+
+| L298N Pin | Arduino Uno/Nano Pin | What It Does |
+| :--- | :---: | :--- |
+| **`ENA`** | `D5` (PWM) | Left wheel speed |
+| **`IN1`** | `D7` | Left wheel direction A |
+| **`IN2`** | `D8` | Left wheel direction B |
+| **`IN3`** | `D9` | Right wheel direction A |
+| **`IN4`** | `D10` | Right wheel direction B |
+| **`ENB`** | `D6` (PWM) | Right wheel speed |
+| **`GND`** *(middle screw)* | **`GND`** on Arduino | **Mandatory Common Ground!** |
+
+### Step C: Motor Battery $\rightarrow$ L298N Power
+1. Connect Battery **`+` (Red)** to L298N **`+12V`** screw terminal.
+2. Connect Battery **`-` (Black)** to L298N **`GND`** screw terminal (sharing the terminal with the Arduino `GND` wire).
+
+### Step D: Strain Relief (Prevents Loose Wires)
+- Gently tug every wire to make sure screw terminals are tight and Dupont pins sit all the way down.
+- Use **electrical tape or hot glue** around the Arduino/L298N pin headers so vibrations from driving don't shake a wire loose.
+
+---
+
+## 5. Dual-Rail Power Architecture (Visual Check)
 
 ```text
-[Personal Phone Hotspot (2.4 GHz)]
-       ├──► [Public Lab Raspberry Pi]  (Runs Flask HTTPS on port 5000)
-       ├──► [Personal Android Phone]   (Chrome -> https://<pi-ip>:5000)
-       └──► [Personal i7 Laptop]       (Outbound SSH / RealVNC / Judge Tab; Public Firewall ON)
+[5V 2.5A Power Bank] ──(Micro-USB)──► [Pi 3B+] ──(USB Cable)──► [Arduino Uno/Nano]
+                                                                        │
+[7.4V–12V Battery] ──────────────────► [L298N Driver]                   │
+                                              │                         │
+                                         (Common GND) ◄─────────────────┘
 ```
 
-* **Use 2.4 GHz Hotspot:** Some Raspberry Pi models struggle with 5 GHz-only mobile hotspots; set your phone hotspot to **2.4 GHz** (or Compatibility Mode) for instant connection.
-* **Why Not College/Lab Wi-Fi?** Public/campus Wi-Fi usually blocks device-to-device traffic (AP/Client isolation) and exposes the lab Pi to untrusted network traffic.
+- **Personal Laptop & Phone Isolation:** Your personal i7 laptop (`Public` Firewall ON) and personal Android phone **never** connect via USB to the Pi or Arduino—only over Wi-Fi (`SSH`/`scp`/Chrome HTTPS).
 
 ---
 
-## 5. Optional Future Expansion (Only If Chassis + Motors Are Added Later)
-If you acquire an **L298N motor driver + 2 DC motors + 12V battery** after the 22-hour MVP is already working:
-* You do **not** need an Arduino—wire the L298N `ENA`, `ENB`, `IN1–IN4` directly to Raspberry Pi GPIO pins (`gpiozero`) with a **common ground** between the 12V battery and Pi `GND`.
-* Keep the **12V motor power completely isolated** from the Pi's 5V supply.
+## 6. How Missing Sensors & Audio Work Without Extra Hardware
+
+| Missing Part | How We Handle It | Real Physical Effect |
+| :--- | :--- | :--- |
+| **USB Mic & Speaker** | Android Phone Chrome (`https://<pi-ip>:5000`) | Phone mic records Kannada; phone speaker plays Kannada replies loudly. |
+| **Front Ultrasonic (`<35 cm`)** | **Obstacle** button on Phone/Laptop UI (`O`) | Pi sends `PAUSE` to Arduino $\rightarrow$ **physically stops wheels** + plays `obstacle.mp3`. |
+| **Rear Ultrasonic (`>150 cm`)** | **Visitor Far** button on UI (`F`) | Pi sends `PAUSE` to Arduino $\rightarrow$ **physically pauses wheels** + plays `wait_check.mp3`. |
+
+---
+
+## 7. Safe First Power-On & Calibration Checklist
+
+1. **Pre-Power Check:** Lift wheels onto a box. Double-check `+12V`/`GND` polarity and common `GND`.
+2. **Plug USB (Arduino $\leftrightarrow$ Laptop or Pi) First:** Upload `margadarshi.ino`.
+3. **Plug Motor Battery:** Feel the L298N chip lightly after 5 seconds—if it's cool and no smell/smoke, you're good!
+4. **Serial Monitor Test (`115200` baud):** Send `F:2000:180`, `L:600`, `R:600`, `PAUSE`, `RESUME`, `S`. If one wheel spins backward, swap its 2 motor wires at `OUT1/OUT2` (with battery unplugged!).
+5. **Floor Calibration (Hour 17):** Put on the demo floor, measure `1 meter` forward (`METER_MS`) and `90°` turns (`TURN_LEFT_90_MS`, `TURN_RIGHT_90_MS`), and save in `config.py`.

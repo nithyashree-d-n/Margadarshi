@@ -1,0 +1,23 @@
+# Virtual environments
+.venv/
+venv/
+
+# Secrets
+.env
+marga-darshi/.env
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Generated/temporary audio files
+marga-darshi/audio/cache/*.mp3
+marga-darshi/audio/tmp/
+*.wav
+*.webm
+
+# IDE / OS
+.vscode/
+.DS_Store
+Thumbs.db

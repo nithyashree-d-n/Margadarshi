@@ -1,0 +1,113 @@
+{
+  "campus": "Jawaharlal Nehru New College of Engineering (JNNCE), Navule, Shivamogga",
+  "nodes": {
+    "main_gate": {
+      "label": "JNNCE Main Gate",
+      "kannada_label": "ಜೆಎನ್‌ಎನ್‌ಸಿಇ ಮುಖ್ಯ ದ್ವಾರ",
+      "x": 50,
+      "y": 90,
+      "base_priority": 10,
+      "peak_hours": [8, 9, 10],
+      "aliases": [
+        "main gate",
+        "entrance",
+        "gate",
+        "ಮುಖ್ಯ ದ್ವಾರ",
+        "ಗೇಟ್"
+      ]
+    },
+    "admin_block": {
+      "label": "Administrative Block",
+      "kannada_label": "ಆಡಳಿತ ವಿಭಾಗ",
+      "x": 50,
+      "y": 62,
+      "base_priority": 8,
+      "peak_hours": [8, 9, 10],
+      "aliases": [
+        "admin",
+        "admin block",
+        "administrative block",
+        "principal office",
+        "office",
+        "ಅಡ್ಮಿನ್ ಬ್ಲಾಕ್"
+      ]
+    },
+    "library": {
+      "label": "Library & Info Center",
+      "kannada_label": "ಗ್ರಂಥಾಲಯ ಮತ್ತು ಮಾಹಿತಿ ಕೇಂದ್ರ",
+      "x": 18,
+      "y": 45,
+      "base_priority": 5,
+      "peak_hours": [12, 13, 14],
+      "aliases": [
+        "library",
+        "reading hall",
+        "books",
+        "ಗ್ರಂಥಾಲಯ",
+        "ಲೈಬ್ರರಿ"
+      ]
+    },
+    "cse_block": {
+      "label": "CSE Department Block",
+      "kannada_label": "ಸಿಎಸ್‌ಇ ವಿಭಾಗ",
+      "x": 82,
+      "y": 45,
+      "base_priority": 4,
+      "peak_hours": [],
+      "aliases": [
+        "cse",
+        "cs",
+        "computer science",
+        "cse lab",
+        "cse block",
+        "ಸಿಎಸ್ಇ",
+        "ಕಂಪ್ಯೂಟರ್ ಸೈನ್ಸ್"
+      ]
+    },
+    "ece_block": {
+      "label": "ECE / ISE Block",
+      "kannada_label": "ಈಸಿಇ / ಐಎಸ್‌ಇ ವಿಭಾಗ",
+      "x": 82,
+      "y": 20,
+      "base_priority": 4,
+      "peak_hours": [],
+      "aliases": [
+        "ece",
+        "ise",
+        "electronics",
+        "ece block",
+        "ಈಸಿಇ",
+        "ಐಎಸ್ಇ"
+      ]
+    },
+    "auditorium": {
+      "label": "Hi-Tech Auditorium",
+      "kannada_label": "ಹೈ-ಟೆಕ್ ಸಭಾಂಗಣ",
+      "x": 50,
+      "y": 15,
+      "base_priority": 7,
+      "peak_hours": [15, 16, 17],
+      "aliases": [
+        "auditorium",
+        "hi-tech auditorium",
+        "seminar hall",
+        "ಸಭಾಂಗಣ",
+        "ಆಡಿಟೋರಿಯಂ"
+      ]
+    }
+  },
+  "edges": [
+    { "from": "main_gate",   "to": "admin_block", "distance_m": 60.0, "heading": 0 },
+    { "from": "admin_block", "to": "main_gate",   "distance_m": 60.0, "heading": 180 },
+    { "from": "admin_block", "to": "library",     "distance_m": 40.0, "heading": 298 },
+    { "from": "library",     "to": "admin_block", "distance_m": 40.0, "heading": 118 },
+    { "from": "admin_block", "to": "cse_block",   "distance_m": 45.0, "heading": 62 },
+    { "from": "cse_block",   "to": "admin_block", "distance_m": 45.0, "heading": 242 },
+    { "from": "admin_block", "to": "ece_block",   "distance_m": 25.0, "heading": 37 },
+    { "from": "ece_block",   "to": "admin_block", "distance_m": 25.0, "heading": 217 },
+    { "from": "library",     "to": "auditorium",  "distance_m": 35.0, "heading": 47 },
+    { "from": "auditorium",  "to": "library",     "distance_m": 35.0, "heading": 227 },
+    { "from": "ece_block",   "to": "auditorium",  "distance_m": 30.0, "heading": 279 },
+    { "from": "auditorium",  "to": "ece_block",   "distance_m": 30.0, "heading": 99 }
+  ]
+}

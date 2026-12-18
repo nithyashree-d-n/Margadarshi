@@ -1,6 +1,6 @@
 # 06 — Detailed Hardware & IoT Infrastructure Design: Marga-Darshi
 
-> **Status:** Design & Review Phase (Awaiting your revisions before implementation)  
+> **Status:** Design Approved — Implementation Started (Folder structure & `.venv` initialized)  
 > **Hardware Inventory:** Public Lab Raspberry Pi + Personal Android Phone + Personal i7 Windows Laptop  
 > **Core Principle:** Treat the project like a **real IoT system** (Edge Compute Node + HMI/Sensor Node + Gateway/Monitor Node) while enforcing **Zero-Trust isolation** to protect your personal devices.
 

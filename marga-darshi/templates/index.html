@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Marga-Darshi | JNNCE Campus Guide</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --border: #1f2937;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #38bdf8;
+      --good: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 12px;
+    }
+    .container { max-width: 1100px; margin: 0 auto; display: grid; gap: 12px; }
+    .header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 8px; padding: 10px 14px; background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    }
+    .title { font-size: 1.15rem; font-weight: 700; color: var(--accent); }
+    .badges { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .badge {
+      font-size: 0.78rem; padding: 4px 10px; border-radius: 999px;
+      background: #1e293b; border: 1px solid #334155; color: var(--text);
+    }
+    .badge.privacy { border-color: var(--good); color: #86efac; }
+    .grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 820px) { .grid { grid-template-columns: 1fr 1.15fr; } }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+    }
+    .card h2 { margin: 0 0 10px; font-size: 0.95rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+
+    /* Robot Face */
+    .face-wrap {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: #090e1a; border-radius: 12px; padding: 16px; border: 1px solid #1e293b;
+    }
+    .face {
+      width: 150px; height: 96px; border-radius: 20px; background: #0f172a;
+      border: 2px solid var(--accent); display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 14px; transition: border-color 0.2s;
+    }
+    .face.PAUSED_ALERT { border-color: var(--danger); }
+    .face.LISTENING { border-color: var(--good); box-shadow: 0 0 16px rgba(34,197,94,0.4); }
+    .eyes { display: flex; gap: 34px; }
+    .eye {
+      width: 18px; height: 18px; border-radius: 50%; background: var(--accent);
+      animation: blink 4s infinite;
+    }
+    .face.PAUSED_ALERT .eye { background: var(--danger); }
+    @keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.15); } }
+    .mouth {
+      width: 44px; height: 6px; border-radius: 4px; background: var(--accent); transition: height 0.15s;
+    }
+    .face.SPEAKING .mouth { height: 14px; }
+    .caption { margin-top: 10px; text-align: center; font-size: 0.95rem; color: #e2e8f0; min-height: 2.2em; }
+
+    /* Controls */
+    .talk-row { display: flex; gap: 8px; margin-top: 12px; }
+    button {
+      cursor: pointer; border: none; border-radius: 10px; padding: 10px 14px;
+      font-weight: 600; font-size: 0.9rem; color: #fff; background: #2563eb;
+    }
+    button:hover { opacity: 0.92; }
+    button.listening { background: var(--danger); }
+    button.warn { background: #b45309; }
+    button.warn.active { background: var(--danger); }
+    button.secondary { background: #334155; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .chip {
+      background: #1e293b; color: #cbd5e1; border: 1px solid #334155;
+      padding: 6px 10px; border-radius: 999px; font-size: 0.8rem;
+    }
+    .text-row { display: flex; gap: 8px; margin-top: 10px; }
+    input[type="text"] {
+      flex: 1; padding: 9px 12px; border-radius: 8px; border: 1px solid #334155;
+      background: #0f172a; color: var(--text); font-size: 0.9rem;
+    }
+
+    /* Map */
+    svg#campus-map {
+      width: 100%; height: 320px; background: #090e1a; border-radius: 10px; border: 1px solid #1e293b;
+    }
+
+    /* Telemetry & Metrics */
+    .metrics { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+    .metric { background: #0f172a; border: 1px solid #1e293b; border-radius: 8px; padding: 8px 10px; }
+    .metric .k { font-size: 0.72rem; color: var(--muted); }
+    .metric .v { font-size: 0.92rem; font-weight: 600; margin-top: 2px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #1f2937; }
+    tr.winner { background: rgba(34, 197, 94, 0.12); color: #86efac; font-weight: 600; }
+    .logs {
+      max-height: 130px; overflow-y: auto; font-family: ui-monospace, monospace;
+      font-size: 0.76rem; color: #cbd5e1; background: #090e1a; padding: 8px; border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="title">Marga-Darshi — JNNCE Campus Guide</div>
+      <div class="badges">
+        <span class="badge" id="state-badge">STATE: IDLE</span>
+        <span class="badge privacy">PII Stored: 0 bytes</span>
+        <span class="badge" id="privacy-badge">Blocked: 0</span>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Voice &amp; Robot Face</h2>
+        <div class="face-wrap">
+          <div class="face" id="robot-face">
+            <div class="eyes"><div class="eye"></div><div class="eye"></div></div>
+            <div class="mouth"></div>
+          </div>
+          <div class="caption" id="caption">Namaskara! Tap Talk or choose a JNNCE block.</div>
+        </div>
+
+        <div class="talk-row">
+          <button id="talk-btn" style="flex:1;">Hold / Tap to Talk (kn-IN)</button>
+          <button id="obs-btn" class="warn">Obstacle (O)</button>
+          <button id="far-btn" class="warn">Visitor Far (F)</button>
+          <button id="reset-btn" class="secondary">Reset (R)</button>
+        </div>
+
+        <div class="chips">
+          <button class="chip" onclick="sendText('CSE Lab?')">CSE Lab?</button>
+          <button class="chip" onclick="sendText('Library?')">Library?</button>
+          <button class="chip" onclick="sendText('Auditorium?')">Auditorium?</button>
+          <button class="chip" onclick="sendText('Karkond hogi')">Yes (ಕರೆದುಕೊಂಡು ಹೋಗಿ)</button>
+          <button class="chip" onclick="sendText('Beda')">No (ಬೇಡ)</button>
+        </div>
+
+        <div class="text-row">
+          <input id="text-input" type="text" placeholder="Type Kannada / English query (noisy room fallback)..." />
+          <button onclick="submitTextInput()">Send</button>
+        </div>
+
+        <div class="metrics">
+          <div class="metric"><div class="k">Front Ultrasonic</div><div class="v" id="m-front">180 cm</div></div>
+          <div class="metric"><div class="k">Rear Pacing</div><div class="v" id="m-rear">80 cm</div></div>
+          <div class="metric"><div class="k">Escort Mode</div><div class="v" id="m-mode">Idle (0 PWM)</div></div>
+          <div class="metric"><div class="k">Last AI Latency</div><div class="v" id="m-ai">0 ms</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Live 2D JNNCE Map &amp; Path</h2>
+        <svg id="campus-map" viewBox="0 0 100 105" preserveAspectRatio="xMidYMid meet"></svg>
+        <div class="metrics">
+          <div class="metric"><div class="k">Current Node</div><div class="v" id="m-node">main_gate</div></div>
+          <div class="metric"><div class="k">Path Efficiency</div><div class="v" id="m-path">Ready at Main Gate</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Explainable Hotspot Scoreboard</h2>
+        <table>
+          <thead><tr><th>Node</th><th>Formula</th><th>Score</th></tr></thead>
+          <tbody id="hotspot-body"><tr><td colspan="3" style="color:var(--muted)">Runs automatically after arrival.</td></tr></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h2>Live Audit &amp; Telemetry Log</h2>
+        <div class="logs" id="logs"></div>
+      </div>
+    </div>
+  </div>
+
+  <audio id="bot-audio" preload="auto"></audio>
+
+  <script>
+    const audioEl = document.getElementById("bot-audio");
+    let audioUnlocked = false;
+    let mapData = null;
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let isRecording = false;
+
+    function unlockAudio() {
+      if (audioUnlocked) return;
+      audioUnlocked = true;
+      audioEl.src = "/audio/cache/greeting.mp3";
+      audioEl.play().catch(() => {});
+    }
+
+    function playAudio(url) {
+      if (!url) return;
+      const face = document.getElementById("robot-face");
+      face.classList.add("SPEAKING");
+      audioEl.src = url + "?t=" + Date.now();
+      audioEl.onended = () => face.classList.remove("SPEAKING");
+      audioEl.play().catch(() => face.classList.remove("SPEAKING"));
+    }
+
+    async function loadMap() {
+      const res = await fetch("/api/map");
+      mapData = await res.json();
+      renderMap({ x: 50, y: 90, active_path: [], current_node: "main_gate" });
+    }
+
+    function renderMap(st) {
+      if (!mapData) return;
+      const svg = document.getElementById("campus-map");
+      const nodes = mapData.nodes;
+      const pathSet = new Set();
+      const ap = st.active_path || [];
+      for (let i = 0; i < ap.length - 1; i++) {
+        pathSet.add(ap[i] + "->" + ap[i + 1]);
+        pathSet.add(ap[i + 1] + "->" + ap[i]);
+      }
+
+      let html = "";
+      for (const e of mapData.edges) {
+        if (e.from > e.to) continue;
+        const n1 = nodes[e.from], n2 = nodes[e.to];
+        const active = pathSet.has(e.from + "->" + e.to);
+        html += `<line x1="${n1.x}" y1="${n1.y}" x2="${n2.x}" y2="${n2.y}" stroke="${active ? '#38bdf8' : '#334155'}" stroke-width="${active ? 1.8 : 0.9}" />`;
+        const mx = (n1.x + n2.x) / 2, my = (n1.y + n2.y) / 2;
+        html += `<text x="${mx}" y="${my - 1}" fill="#64748b" font-size="3" text-anchor="middle">${e.distance_m}m</text>`;
+      }
+      for (const [id, n] of Object.entries(nodes)) {
+        const isCur = st.current_node === id;
+        html += `<circle cx="${n.x}" cy="${n.y}" r="${isCur ? 3.2 : 2.3}" fill="${isCur ? '#22c55e' : '#1e293b'}" stroke="#94a3b8" stroke-width="0.6" />`;
+        html += `<text x="${n.x}" y="${n.y + 6.5}" fill="#e2e8f0" font-size="3.2" text-anchor="middle">${n.label}</text>`;
+      }
+      html += `<circle cx="${st.x}" cy="${st.y}" r="3.4" fill="#38bdf8" stroke="#ffffff" stroke-width="0.9" />`;
+      svg.innerHTML = html;
+    }
+
+    async function sendText(text) {
+      unlockAudio();
+      const res = await fetch("/api/talk", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text })
+      });
+      const data = await res.json();
+      if (data.audio_url) playAudio(data.audio_url);
+      if (data.state) applyState(data.state);
+    }
+
+    function submitTextInput() {
+      const inp = document.getElementById("text-input");
+      const val = inp.value.trim();
+      if (!val) return;
+      inp.value = "";
+      sendText(val);
+    }
+
+    document.getElementById("text-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") submitTextInput();
+    });
+
+    document.getElementById("talk-btn").addEventListener("click", async () => {
+      unlockAudio();
+      const btn = document.getElementById("talk-btn");
+      const face = document.getElementById("robot-face");
+      if (!isRecording) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          mediaRecorder = new MediaRecorder(stream);
+          audioChunks = [];
+          mediaRecorder.ondataavailable = (e) => audioChunks.push(e.data);
+          mediaRecorder.onstop = async () => {
+            stream.getTracks().forEach((t) => t.stop());
+            const blob = new Blob(audioChunks, { type: "audio/webm" });
+            const fd = new FormData();
+            fd.append("audio", blob, "recording.webm");
+            playAudio("/audio/cache/thinking.mp3");
+            const res = await fetch("/api/talk", { method: "POST", body: fd });
+            const data = await res.json();
+            if (data.audio_url) playAudio(data.audio_url);
+            if (data.state) applyState(data.state);
+          };
+          mediaRecorder.start();
+          isRecording = true;
+          btn.textContent = "Tap to Stop";
+          btn.classList.add("listening");
+          face.classList.add("LISTENING");
+        } catch (err) {
+          document.getElementById("caption").textContent = "Mic unavailable — use Quick Chips or Text Box.";
+        }
+      } else {
+        isRecording = false;
+        btn.textContent = "Hold / Tap to Talk (kn-IN)";
+        btn.classList.remove("listening");
+        face.classList.remove("LISTENING");
+        if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
+      }
+    });
+
+    document.getElementById("obs-btn").addEventListener("click", () => fetch("/api/sim/obstacle", { method: "POST" }).then(r => r.json()).then(applyState));
+    document.getElementById("far-btn").addEventListener("click", () => fetch("/api/sim/user_far", { method: "POST" }).then(r => r.json()).then(applyState));
+    document.getElementById("reset-btn").addEventListener("click", () => fetch("/api/reset", { method: "POST" }).then(r => r.json()).then(applyState));
+
+    document.addEventListener("keydown", (e) => {
+      if (document.activeElement.tagName === "INPUT") return;
+      if (e.key.toLowerCase() === "o") document.getElementById("obs-btn").click();
+      if (e.key.toLowerCase() === "f") document.getElementById("far-btn").click();
+      if (e.key.toLowerCase() === "r") document.getElementById("reset-btn").click();
+    });
+
+    function applyState(st) {
+      document.getElementById("state-badge").textContent = "STATE: " + st.state;
+      document.getElementById("privacy-badge").textContent = "Blocked: " + st.privacy_blocked_count;
+      document.getElementById("caption").textContent = st.caption || "";
+      document.getElementById("m-front").textContent = st.front_cm + " cm";
+      document.getElementById("m-rear").textContent = st.rear_cm + " cm";
+      document.getElementById("m-mode").textContent = st.escort_mode;
+      document.getElementById("m-ai").textContent = `${st.last_ai_latency_ms} ms (${st.last_ai_source})`;
+      document.getElementById("m-node").textContent = st.current_node;
+      document.getElementById("m-path").textContent = st.last_path_summary;
+
+      const face = document.getElementById("robot-face");
+      face.classList.toggle("PAUSED_ALERT", st.state === "PAUSED_ALERT");
+      document.getElementById("obs-btn").classList.toggle("active", !!st.obstacle_active);
+      document.getElementById("far-btn").classList.toggle("active", !!st.user_far_active);
+
+      if (st.alert_audio_url) playAudio(st.alert_audio_url);
+      renderMap(st);
+
+      if (st.hotspot_scores && st.hotspot_scores.ranked) {
+        const rows = st.hotspot_scores.ranked.map(r =>
+          `<tr class="${r.is_winner ? 'winner' : ''}"><td>${r.label}</td><td>${r.formula}</td><td>${r.total_score}</td></tr>`
+        ).join("");
+        document.getElementById("hotspot-body").innerHTML = rows;
+      }
+
+      if (st.logs) {
+        document.getElementById("logs").innerHTML = st.logs.slice().reverse().map(l => `<div>${l}</div>`).join("");
+      }
+    }
+
+    async function pollState() {
+      try {
+        const res = await fetch("/api/state");
+        const st = await res.json();
+        applyState(st);
+      } catch (_) {}
+    }
+
+    loadMap().then(() => {
+      pollState();
+      setInterval(pollState, 500);
+    });
+  </script>
+</body>
+</html>

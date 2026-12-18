@@ -1,8 +1,8 @@
 # 05 — Detailed Software Architecture & Design: Marga-Darshi
 
-> **Status:** Design & Review Phase (No code written yet — awaiting your revisions)  
+> **Status:** Implementation Started (Folder structure & `.venv` dependencies initialized)  
 > **Cost Constraint:** **₹0 / $0** (Uses Adaption Labs Builder 650 free credits + free `edge-tts` + free Google SpeechRecognition / Browser Web Speech + local Python)  
-> **Security Constraint:** Zero-Trust against Public Lab Raspberry Pi; personal devices never share storage, USB data, or credentials.
+> **Security & Env Constraint:** Zero-Trust against Public Lab Raspberry Pi; personal devices never share storage, USB data, or credentials. **All Python work/installs run strictly inside `.venv`.**
 
 ---
 
@@ -31,7 +31,7 @@ Even without physical motors/sensors, we design Marga-Darshi using a **clean IoT
 │  2. Intelligence & Navigation Core (`core/`)                            │
 │     • `brain.py`: Adaption Labs Responses API (4s timeout)              │
 │       + Privacy/Word-Limit Guardrail + Offline Keyword Fallback         │
-│     • `navigator.py`: BFS Pathfinder + Turn/Distance Segmenter          │
+│     • `navigator.py`: Dijkstra Pathfinder + Turn/Distance Segmenter     │
 │     • `hotspot.py`: Demand Scoring Engine + Explainable Breakdown       │
 │                                                                         │
 │  3. Orchestrator (`main.py` FSM)                                        │
@@ -107,7 +107,7 @@ marga-darshi/
 │   └── tts_wrapper.py       # edge-tts async->sync wrapper + temp MP3 cleanup
 ├── core/
 │   ├── brain.py             # Adaption AI client + strict JSON schema + guardrail + offline fallback
-│   ├── navigator.py         # BFS shortest path + verbal instructions + virtual segments
+│   ├── navigator.py         # Dijkstra shortest path + verbal instructions + virtual segments
 │   └── hotspot.py           # Demand scoring + explainable breakdown dict
 ├── hal/
 │   ├── base_driver.py       # Abstract RobotDriver (move_segment, stop, get_telemetry)
