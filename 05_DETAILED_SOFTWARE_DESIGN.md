@@ -1,6 +1,7 @@
 # 05 — Detailed Software Architecture & Design: Marga-Darshi
 
-> **Status:** Implementation Started (Folder structure & `.venv` dependencies initialized)  
+> **Status:** Implementation Active (Pi Flask + Arduino `margadarshi.ino` + `.venv` initialized)  
+> **Target Hardware:** Lab Raspberry Pi 3B+ (Python 3.10+) $\longleftrightarrow$ **Arduino Uno/Nano** (`pyserial`, `115200` baud) + **L298N Motor Driver**  
 > **Cost Constraint:** **₹0 / $0** (Uses Adaption Labs Builder 650 free credits + free `edge-tts` + free Google SpeechRecognition / Browser Web Speech + local Python)  
 > **Security & Env Constraint:** Zero-Trust against Public Lab Raspberry Pi; personal devices never share storage, USB data, or credentials. **All Python work/installs run strictly inside `.venv`.**
 
@@ -8,14 +9,14 @@
 
 ## 1. High-Level IoT Software Architecture
 
-Even without physical motors/sensors, we design Marga-Darshi using a **clean IoT Edge Architecture** with a **Hardware Abstraction Layer (HAL)**. That means the core brain doesn't know (or care) whether movement/ultrasonic data comes from our **Virtual Telemetry Simulator** or real GPIO/Arduino hardware later.
+We design Marga-Darshi using a **clean IoT Edge Architecture** with a **Hardware Abstraction Layer (HAL)**. That means the core brain and FSM don't know (or care) whether movement/telemetry comes from our **Virtual Telemetry Simulator** (`hal/sim_driver.py` via `--driver sim`) or the **physical Arduino Uno/Nano + L298N chassis** (`hal/arduino_driver.py` via `--driver arduino`).
 
 ```text
 ┌─────────────────────────────────────────────────────────────────────────┐
 │ PRESENTATION / HMI LAYER (Android Phone Chrome + Optional Laptop View)  │
 │  • Expressive Robot Face (Idle / Listening / Thinking / Speaking / Warn)│
-│  • Live 2D SVG Campus Map + Highlighted BFS Path + Moving Bot Marker    │
-│  • Virtual IoT Telemetry HUD (Front cm, Rear cm, Motor PWM, State)      │
+│  • Live 2D SVG Campus Map + Highlighted Dijkstra Path + Moving Bot      │
+│  • Live IoT Telemetry HUD (Front cm, Rear cm, Motor PWM, State)         │
 │  • Push-to-Talk Mic + Quick-Tap Kannada Chips + Noisy-Room Text Box     │
 │  • Hotspot Explainability Scoreboard + Privacy Shield Badge             │
 └───────────────────────────────▲────────────────────────┬────────────────┘
@@ -38,9 +39,18 @@ Even without physical motors/sensors, we design Marga-Darshi using a **clean IoT
 │     • IDLE -> DIRECTIONS -> ESCORT -> ARRIVAL -> REPOSITION             │
 │                                                                         │
 │  4. Hardware Abstraction Layer (`hal/`)                                 │
-│     • `base_driver.py` (Abstract Interface)                             │
-│     • `sim_driver.py`  (Active: Virtual 2D movement + PWM + sensors)    │
-│     • `gpio_driver.py` (Future: L298N + HC-SR04 without changing FSM)   │
+│     • `base_driver.py`    (Abstract Interface)                          │
+│     • `sim_driver.py`     (--driver sim: Virtual 2D + PWM + sensors)    │
+│     • `arduino_driver.py` (--driver arduino: pyserial F/L/R/PAUSE/S)    │
+│     • `gpio_driver.py`    (Optional: Direct Pi GPIO L298N + HC-SR04)    │
+└───────────────────────────────┬────────────────────────▲────────────────┘
+                                │ USB Serial (115200)    │ READY / DONE
+                                │ (or HC-05 @ 9600)      │
+┌───────────────────────────────▼────────────────────────┴────────────────┐
+│ PHYSICAL ACTUATION LAYER (`arduino/margadarshi/margadarshi.ino`)        │
+│  • Arduino Uno/Nano non-blocking `millis()` differential drive          │
+│  • L298N Motor Driver: `D5/D6` (ENA/ENB PWM), `D7-D10` (IN1-IN4), `D13` │
+│  • Instant `PAUSE` / `RESUME` / `S` motor freeze from UI Sim Triggers   │
 └─────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -62,9 +72,9 @@ Before writing a single line of code, let's challenge every technical choice:
 
 ---
 
-## 3. Zero-Cost Software Improvisations (High Judge Impact)
+## 3. Software Polish & Live Telemetry (High Judge Impact)
 
-Since we don't have hardware build overhead, we can invest ~3–4 hours into software polish that makes the demo look like a complete, thoughtful product:
+Alongside our physical Arduino + L298N drive base, software polish makes the demo look like a complete, thoughtful product:
 
 1. **Expressive Animated Robot Face (CSS/SVG):**
    - Changes expression based on FSM state:
@@ -73,11 +83,11 @@ Since we don't have hardware build overhead, we can invest ~3–4 hours into sof
      - `THINKING`: Animated thinking dots.
      - `SPEAKING`: Smooth mouth bar synced while audio plays.
      - `OBSTACLE` / `USER_FAR`: Amber/Red alert icon with clear Kannada caption.
-2. **IoT-Style Virtual Telemetry HUD:**
-   - Displays live simulated sensor & actuator values in real time:
-     - `Front Ultrasonic`: `180 cm` (drops to `25 cm` when **Obstacle** is triggered)
-     - `Rear Pacing`: `80 cm` (Cruise `PWM: 175`) $\rightarrow$ `35 cm` (Brisk `PWM: 220`) $\rightarrow$ `165 cm` (Paused `PWM: 0`)
-     - `Active State`: `ESCORT` | `Current Node`: `central_junction` | `Heading`: `90° E`
+2. **IoT-Style Live Telemetry HUD:**
+   - Displays live sensor & actuator values in real time (from `sim_driver.py` or `arduino_driver.py`):
+     - `Front Ultrasonic`: `180 cm` (drops to `25 cm` when **Obstacle** is triggered, sending `PAUSE` to Arduino)
+     - `Rear Pacing`: `80 cm` (Cruise `PWM: 175`) $\rightarrow$ `35 cm` (Brisk `PWM: 220`) $\rightarrow$ `165 cm` (Paused `PWM: 0`, sending `PAUSE` to Arduino)
+     - `Active State`: `ESCORT` | `Current Node`: `admin_block` | `Heading`: `90° E`
 3. **Explainable Hotspot Scoreboard:**
    - When `REPOSITION` runs, a live card shows the exact score breakdown for every node (`Base + TimeBoost + 2*Requests - 0.5*Distance`) and highlights the winning destination.
 4. **Live Privacy Shield & Audit Log:**
@@ -91,11 +101,14 @@ Since we don't have hardware build overhead, we can invest ~3–4 hours into sof
 
 ```text
 marga-darshi/
-├── app.py                   # Flask HTTPS server, routes, startup cache check
-├── config.py                # Loads .env, defines timeouts, walk speed (m/s), PWM levels
+├── app.py                   # Flask HTTPS server, routes, --driver sim|arduino, startup cache check
+├── config.py                # Loads .env, defines timeouts, walk speed, Arduino serial & PWM/turn ms
 ├── main.py                  # Thread-safe FSM Controller + Background Escort/Reposition Loop
-├── requirements.txt         # flask, pyopenssl, adaption, edge-tts, SpeechRecognition, python-dotenv
+├── requirements.txt         # flask, pyopenssl, adaption, edge-tts, SpeechRecognition, python-dotenv, pyserial
 ├── .env.example             # ADAPTION_API_KEY=... (real .env stays ONLY on Pi, wiped post-demo)
+├── arduino/
+│   └── margadarshi/
+│       └── margadarshi.ino  # Non-blocking Arduino Uno/Nano + L298N differential drive firmware
 ├── data/
 │   ├── campus_map.json      # Nodes (with x,y, base_priority, peak_hours) + directed edges
 │   ├── campus_facts.json    # Safe 1-sentence trivia per destination
@@ -107,11 +120,13 @@ marga-darshi/
 │   └── tts_wrapper.py       # edge-tts async->sync wrapper + temp MP3 cleanup
 ├── core/
 │   ├── brain.py             # Adaption AI client + strict JSON schema + guardrail + offline fallback
-│   ├── navigator.py         # Dijkstra shortest path + verbal instructions + virtual segments
+│   ├── navigator.py         # Dijkstra shortest path + verbal instructions + drive segments
 │   └── hotspot.py           # Demand scoring + explainable breakdown dict
 ├── hal/
 │   ├── base_driver.py       # Abstract RobotDriver (move_segment, stop, get_telemetry)
-│   └── sim_driver.py        # Virtual 2D interpolator + simulated front/rear ultrasonic + PWM
+│   ├── arduino_driver.py    # Real pyserial driver (115200 baud USB / HC-05) for Arduino + L298N
+│   ├── sim_driver.py        # Virtual 2D interpolator (--driver sim) + simulated sensors + PWM
+│   └── gpio_driver.py       # Optional direct Pi GPIO L298N + HC-SR04 driver
 └── templates/
     └── index.html           # Single-file responsive HTML/CSS/JS (Face + 2D SVG Map + HUD + Controls)
 ```

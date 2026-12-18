@@ -44,10 +44,10 @@ To make Marga-Darshi genuinely useful for JNNCE visitors (parents, new students,
 2. **Graph Solver (`navigator.py` — Dijkstra):** Computes the shortest weighted path (e.g., `main_gate -> admin_block -> cse_block`, total `105 m`).
 3. **Heading & Turn Generator:** Using `current_heading` (`0°=N, 90°=E, 180°=S, 270°=W`) and edge bearings, generates:
    - **Verbal Kannada/English directions** using real JNNCE distances (*"Walk 60 meters straight to Administrative Block, then turn right for 45 meters to CSE Block"*).
-   - **Virtual Segments** for `hal/sim_driver.py`.
-4. **Demo Time-Scaling (`SIM_SPEED_MULTIPLIER`):**
+   - **Drive Segments** for `hal/sim_driver.py` (`--driver sim`) or `hal/arduino_driver.py` (`--driver arduino`).
+4. **Demo Time-Scaling (`SIM_SPEED_MULTIPLIER` & `DEMO_EDGE_METERS`):**
    - Real JNNCE walks (e.g., `105 m`) take ~90 seconds in real life—too long for a 3-minute judge demo.
-   - We separate **`distance_m`** (used for realistic directions & hotspot math) from **`sim_duration_s`** (clamped to `2.5–4.0s` per edge in `config.py`), so the 2D map animates smoothly in ~7 seconds while displaying real JNNCE distances!
+   - We separate **`distance_m`** (used for realistic directions & hotspot math) from **`sim_duration_s`** (clamped to `2.5–4.0s` per edge in `config.py` for `sim_driver.py`) and **`DEMO_EDGE_METERS` / `METER_MS` / `TURN_*_MS`** (calibrated physical Arduino floor timing in `config.py` for `arduino_driver.py`), so both the 2D map and physical robot complete an escort smoothly while displaying real JNNCE distances!
 
 ---
 
@@ -78,7 +78,7 @@ To prove to judges that Marga-Darshi is engineered for real-world efficiency (no
 On the phone/laptop web UI, we can show a compact **"Efficiency Metrics"** strip updated live from `/api/state`:
 - **Last AI Latency:** e.g., `1.18 s (Adaption AI)` or `0.01 s (Offline Fallback)`
 - **Path Efficiency:** e.g., `105 m (Shortest of 2 routes)`
-- **Escort Mode:** `Cruise (175 PWM)` / `Brisk (220 PWM)` / `Halted (Obstacle)`
+- **Escort Mode:** `Arduino Drive (175 PWM)` / `Cruise (175 PWM)` / `Brisk (220 PWM)` / `Halted (Obstacle)`
 - **Hotspot Winner:** e.g., `admin_block (Score: 13.0)`
 
 This turns invisible software engineering into visible, verifiable proof for judges—at **zero extra cost**.
