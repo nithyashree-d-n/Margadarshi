@@ -12,9 +12,22 @@ import speech_recognition as sr
 import config
 
 
+def _resolve_ffmpeg_bin() -> str | None:
+    """Locate ffmpeg on PATH or fall back to imageio-ffmpeg's bundled binary."""
+    ffmpeg_bin = shutil.which("ffmpeg")
+    if ffmpeg_bin:
+        return ffmpeg_bin
+    try:
+        import imageio_ffmpeg
+
+        return imageio_ffmpeg.get_ffmpeg_exe()
+    except Exception:
+        return None
+
+
 def _convert_to_wav(src_path: Path, wav_path: Path) -> str | None:
     """Convert uploaded browser audio (e.g. WebM/Opus) to 16 kHz mono WAV."""
-    ffmpeg_bin = shutil.which("ffmpeg")
+    ffmpeg_bin = _resolve_ffmpeg_bin()
     if not ffmpeg_bin:
         return "ffmpeg is not installed on this host; use WAV or quick-text input."
 

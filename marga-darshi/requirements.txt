@@ -5,3 +5,4 @@ adaption
 edge-tts
 SpeechRecognition
 python-dotenv
+imageio-ffmpeg

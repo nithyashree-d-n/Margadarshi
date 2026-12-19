@@ -186,7 +186,7 @@ class ArduinoRobotDriver(RobotDriver):
                 return False
 
         # 2. Execute calibrated forward drive
-        fwd_ms = max(200, int(config.DEMO_EDGE_METERS * config.METER_MS))
+        fwd_ms = config.compute_forward_ms(float(segment.get("distance_m", config.DEMO_EDGE_METERS)))
         ok = self._run_timed_cmd(
             f"F:{fwd_ms}:{config.PWM_CRUISE}",
             fwd_ms,
