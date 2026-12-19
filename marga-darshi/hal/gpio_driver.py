@@ -1,54 +1,193 @@
-"""Future physical Raspberry Pi GPIO driver stub (L298N + HC-SR04)."""
+"""Direct Pi 3B+ / L298N drive. All GPIO numbers use BCM numbering."""
 
 from __future__ import annotations
 
 import threading
-from typing import Any
+import time
+from contextlib import ExitStack
 
+import config
 from hal.base_driver import RobotDriver
+
+# IN1, IN2, IN3, IN4. Turns pivot in place.
+DIRECTIONS = {
+    "forward": (1, 0, 1, 0),
+    "backward": (0, 1, 0, 1),
+    "left": (0, 1, 1, 0),
+    "right": (1, 0, 0, 1),
+}
 
 
 class GpioRobotDriver(RobotDriver):
-    """Hardware driver stub for L298N motor controller and HC-SR04 ultrasonics."""
+    """Time-based pose estimates and injected alerts, without physical sensors."""
 
-    def __init__(self) -> None:
-        raise NotImplementedError(
-            "GpioRobotDriver requires physical Raspberry Pi GPIO hardware; "
-            "use SimRobotDriver for virtual twin mode."
-        )
+    def __init__(self, start_node=config.START_NODE, start_xy=(50, 90),
+                 start_heading=config.START_HEADING_DEG, *, pin_factory=None):
+        from gpiozero import DigitalOutputDevice, PWMOutputDevice
 
-    def move_segment(
-        self,
-        segment: dict[str, Any],
-        stop_event: threading.Event | None = None,
-    ) -> bool:
-        raise NotImplementedError
+        self._lock = threading.RLock()
+        self._closed = False
+        self._timer = None
+        self._generation = 0
+        self._state = dict(front_cm=None, rear_cm=None, obstacle_active=False,
+                           user_far_active=False, motor_pwm=0, escort_mode="Idle")
+        # Claim enables first, initially low. Release them last on partial setup.
+        with ExitStack() as stack:
+            self._enables = [
+                stack.enter_context(PWMOutputDevice(pin, initial_value=0, pin_factory=pin_factory))
+                for pin in (12, 13)
+            ]
+            self._inputs = [
+                stack.enter_context(DigitalOutputDevice(pin, initial_value=False, pin_factory=pin_factory))
+                for pin in (17, 27, 22, 23)
+            ]
+            self.set_position(start_node, *start_xy, start_heading)
+            self._devices = stack.pop_all()
 
-    def stop(self) -> None:
-        raise NotImplementedError
+    def _off(self):
+        # Attempt every output even when one GPIO write fails.
+        self._state.update(motor_pwm=0, escort_mode="Stopped")
+        with ExitStack() as cleanup:
+            for device in reversed(self._enables + self._inputs):
+                cleanup.callback(device.off)
 
-    def get_telemetry(self) -> dict[str, Any]:
-        raise NotImplementedError
+    def _drive(self, direction, pwm):
+        self._off()
+        for output, value in zip(self._inputs, DIRECTIONS[direction]):
+            output.value = value
+        for enable in self._enables:
+            enable.value = pwm / 255
+        self._state.update(motor_pwm=pwm, escort_mode=direction.title())
 
-    def set_obstacle(self, active: bool) -> None:
-        raise NotImplementedError
+    def stop(self):
+        with self._lock:
+            self._generation += 1
+            if self._timer:
+                self._timer.cancel()
+                self._timer = None
+            self._state["target_node"] = None
+            if not self._closed:
+                self._off()
 
-    def set_user_far(self, active: bool) -> None:
-        raise NotImplementedError
+    def close(self):
+        with self._lock:
+            if not self._closed:
+                try:
+                    self.stop()
+                finally:
+                    self._closed = True
+                    self._devices.close()
 
-    def set_position(
-        self,
-        node_id: str,
-        x: float,
-        y: float,
-        heading: float = 0.0,
-    ) -> None:
-        raise NotImplementedError
+    def get_telemetry(self):
+        with self._lock:
+            return self._state.copy()
 
-    def manual_drive(
-        self,
-        direction: str,
-        duration_ms: int = 400,
-        pwm: int | None = None,
-    ) -> None:
-        raise NotImplementedError
+    def set_position(self, node_id, x, y, heading=0.0):
+        with self._lock:
+            self.stop()
+            self._state.update(current_node=node_id, x=float(x), y=float(y),
+                               heading=float(heading), segment_progress=0.0)
+
+    def _blocked(self):
+        return self._state["obstacle_active"] or self._state["user_far_active"]
+
+    def _alert(self, key, active):
+        with self._lock:
+            self._state[key] = bool(active)
+            if self._closed:
+                return
+            if self._blocked():
+                self._off()
+                self._state["escort_mode"] = "Paused (alert)"
+            elif not self._state["motor_pwm"]:
+                self._state["escort_mode"] = "Stopped"
+
+    def set_obstacle(self, active):
+        self._alert("obstacle_active", active)
+
+    def set_user_far(self, active):
+        self._alert("user_far_active", active)
+
+    def _expire(self, generation):
+        with self._lock:
+            if generation == self._generation:
+                self.stop()
+
+    def manual_drive(self, direction, duration_ms=400, pwm=None):
+        with self._lock:
+            self.stop()
+            direction = direction.strip().lower()
+            if self._closed or self._blocked() or direction == "stop":
+                return
+            if direction not in DIRECTIONS:
+                raise ValueError(f"Unsupported direction: {direction}")
+            duty = min(255, int(config.PWM_CRUISE if pwm is None else pwm))
+            duration = min(2000, int(duration_ms))
+            if duty <= 0 or duration <= 0:
+                return
+            try:
+                self._drive(direction, duty)
+                self._timer = threading.Timer(duration / 1000, self._expire, (self._generation,))
+                self._timer.daemon = True
+                self._timer.start()
+            except BaseException:
+                self.stop()
+                raise
+
+    def move_segment(self, segment, stop_event=None):
+        turns = {
+            "straight": None,
+            "left": ("left", config.TURN_LEFT_90_MS, 190),
+            "right": ("right", config.TURN_RIGHT_90_MS, 190),
+            "u_turn": ("right", config.TURN_180_MS, 190),
+        }
+        with self._lock:
+            self.stop()
+            if self._closed or (stop_event and stop_event.is_set()):
+                return False
+            generation = self._generation
+            turn = turns[segment.get("turn", "straight")]
+            distance = float(segment.get("distance_m", config.DEMO_EDGE_METERS))
+            forward_ms = config.compute_forward_ms(distance, real_distance=config.GPIO_REAL_DISTANCE)
+            phases = [("forward", forward_ms, config.PWM_CRUISE)]
+            if turn:
+                phases.insert(0, turn)
+            x, y = segment["from_xy"]
+            tx, ty = segment["to_xy"]
+            self._state.update(current_node=segment["from"], target_node=segment["to"],
+                               x=x, y=y, segment_progress=0.0)
+
+        # Only the current command may change outputs or finish a route.
+        try:
+            for direction, ms, pwm in phases:
+                elapsed = 0.0
+                duration = ms / 1000
+                last = time.monotonic()
+                while True:
+                    with self._lock:
+                        if generation != self._generation or (stop_event and stop_event.is_set()):
+                            return False
+                        now = time.monotonic()
+                        if self._state["motor_pwm"]:
+                            elapsed += now - last
+                        last = now
+                        if elapsed >= duration:
+                            self._off()
+                            break
+                        if not self._blocked() and not self._state["motor_pwm"]:
+                            self._drive(direction, pwm)
+                        if direction == "forward":
+                            ratio = elapsed / duration
+                            self._state.update(heading=segment.get("heading", 0),
+                                               x=x + (tx - x) * ratio, y=y + (ty - y) * ratio,
+                                               segment_progress=round(ratio, 3))
+                    time.sleep(min(0.02, duration - elapsed))
+            with self._lock:
+                if generation != self._generation or (stop_event and stop_event.is_set()):
+                    return False
+                self._state.update(current_node=segment["to"], x=tx, y=ty, segment_progress=1.0)
+                return True
+        finally:
+            with self._lock:
+                if generation == self._generation:
+                    self.stop()

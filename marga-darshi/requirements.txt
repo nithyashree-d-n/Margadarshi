@@ -6,3 +6,4 @@ edge-tts
 SpeechRecognition
 python-dotenv
 imageio-ffmpeg
+gpiozero>=2.0,<3

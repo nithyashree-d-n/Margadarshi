@@ -45,6 +45,14 @@ class MargaDarshiFSM:
                     start_xy=(float(start_info["x"]), float(start_info["y"])),
                     start_heading=config.START_HEADING_DEG,
                 )
+            elif mode == "gpio":
+                from hal.gpio_driver import GpioRobotDriver
+
+                self.driver = GpioRobotDriver(
+                    start_node=config.START_NODE,
+                    start_xy=(float(start_info["x"]), float(start_info["y"])),
+                    start_heading=config.START_HEADING_DEG,
+                )
             elif mode == "remote":
                 from hal.remote_arduino_driver import RemoteArduinoDriver
 

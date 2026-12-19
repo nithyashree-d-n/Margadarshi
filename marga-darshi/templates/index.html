@@ -648,12 +648,12 @@
       document.getElementById("caption").textContent = st.caption || "";
       document.getElementById("caption-kn").textContent = st.caption_kn || "";
       const aiText = `${st.last_ai_latency_ms} ms (${st.last_ai_source})`;
-      document.getElementById("m-front").textContent = st.front_cm + " cm";
-      document.getElementById("m-rear").textContent = st.rear_cm + " cm";
+      document.getElementById("m-front").textContent = st.front_cm == null ? "N/A" : st.front_cm + " cm";
+      document.getElementById("m-rear").textContent = st.rear_cm == null ? "N/A" : st.rear_cm + " cm";
       document.getElementById("m-mode").textContent = st.escort_mode;
       document.getElementById("m-ai").textContent = aiText;
-      document.getElementById("m-front-mob").textContent = st.front_cm + " cm";
-      document.getElementById("m-rear-mob").textContent = st.rear_cm + " cm";
+      document.getElementById("m-front-mob").textContent = st.front_cm == null ? "N/A" : st.front_cm + " cm";
+      document.getElementById("m-rear-mob").textContent = st.rear_cm == null ? "N/A" : st.rear_cm + " cm";
       document.getElementById("m-mode-mob").textContent = st.escort_mode;
       document.getElementById("m-ai-mob").textContent = aiText;
       document.getElementById("m-node").textContent = st.current_node;

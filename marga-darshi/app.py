@@ -216,9 +216,9 @@ def main() -> None:
     parser.add_argument("--mock-llm", action="store_true", help="Run with 0-token mock LLM mode")
     parser.add_argument(
         "--driver",
-        choices=["sim", "arduino", "remote"],
+        choices=["sim", "gpio", "arduino", "remote"],
         default=None,
-        help="Select HAL driver (sim, arduino, or remote Pi bridge)",
+        help="Select HAL driver (sim, gpio, arduino, or remote Pi bridge)",
     )
     parser.add_argument(
         "--pi-url",
@@ -259,6 +259,7 @@ def main() -> None:
         config.START_HEADING_DEG = args.start_heading
     if args.real_road:
         config.USE_REAL_DISTANCE = True
+        config.GPIO_REAL_DISTANCE = True
     if args.distance_scale is not None:
         config.DISTANCE_SCALE = args.distance_scale
 

@@ -51,10 +51,12 @@ INFO_OFFER_MIN_JOURNEY_S: float = 5.0   # Below this, skip offering info (journe
 INFO_BRIEF_MAX_JOURNEY_S: float = 9.0   # Between min and this -> brief; >= this -> detailed
 
 # HAL Driver, Arduino Serial & Floor Calibration settings
-DRIVER_MODE: str = os.getenv("DRIVER_MODE", "sim").strip().lower()  # "sim", "arduino", or "remote"
+DRIVER_MODE: str = os.getenv("DRIVER_MODE", "sim").strip().lower()  # "sim", "gpio", "arduino", or "remote"
 PI_BRIDGE_URL: str = os.getenv("PI_BRIDGE_URL", "http://10.232.62.230:5001").strip()
 SERIAL_PORT: str = os.getenv("SERIAL_PORT", "").strip()  # Empty = auto-detect /dev/ttyACM0 or /dev/ttyUSB0
 SERIAL_BAUD: int = 115200
+# Direct GPIO requires explicit opt-in to full-length open-loop moves.
+GPIO_REAL_DISTANCE = False
 DEMO_EDGE_METERS: float = 1.0  # Physical demo floor distance per graph edge
 USE_REAL_DISTANCE: bool = os.getenv("USE_REAL_DISTANCE", "true").strip().lower() in {"1", "true", "yes"}
 DISTANCE_SCALE: float = float(os.getenv("DISTANCE_SCALE", "1.0"))  # Scale factor when USE_REAL_DISTANCE=True
@@ -64,9 +66,11 @@ TURN_RIGHT_90_MS: int = 550    # Calibrated ms for 90-deg right spin
 TURN_180_MS: int = 1100        # Calibrated ms for 180-deg u-turn
 
 
-def compute_forward_ms(distance_m: float) -> int:
+def compute_forward_ms(distance_m: float, *, real_distance: bool | None = None) -> int:
     """Return forward drive duration in ms for either real-road or demo-floor mode."""
-    meters = (max(0.1, float(distance_m)) * DISTANCE_SCALE) if USE_REAL_DISTANCE else DEMO_EDGE_METERS
+    if real_distance is None:
+        real_distance = USE_REAL_DISTANCE
+    meters = max(0.1, float(distance_m)) * DISTANCE_SCALE if real_distance else DEMO_EDGE_METERS
     return max(200, int(meters * METER_MS))
 
 # HAL Sensor & Motor PWM settings (0.75 x 0.5 ft = 22.9 x 15.2 cm robot in 28 cm roads)
