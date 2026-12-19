@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import threading
 import time
 from typing import Any
@@ -34,6 +35,8 @@ class SimRobotDriver(RobotDriver):
 
         self._obstacle_active: bool = False
         self._user_far_active: bool = False
+        self._manual_stop = threading.Event()
+        self._manual_thread: threading.Thread | None = None
 
     def set_position(
         self,
@@ -42,6 +45,7 @@ class SimRobotDriver(RobotDriver):
         y: float,
         heading: float = 0.0,
     ) -> None:
+        self._stop_manual_thread()
         with self._lock:
             self._current_node = node_id
             self._target_node = None
@@ -70,9 +74,72 @@ class SimRobotDriver(RobotDriver):
                 self._escort_mode = "Paused (Visitor Far)"
 
     def stop(self) -> None:
+        self._stop_manual_thread()
         with self._lock:
             self._motor_pwm = config.PWM_STOP
             self._escort_mode = "Stopped (0 PWM)"
+
+    def _stop_manual_thread(self) -> None:
+        self._manual_stop.set()
+        if self._manual_thread is not None and self._manual_thread.is_alive():
+            if threading.current_thread() is not self._manual_thread:
+                self._manual_thread.join(timeout=0.3)
+        self._manual_thread = None
+
+    def manual_drive(
+        self,
+        direction: str,
+        duration_ms: int = 400,
+        pwm: int | None = None,
+    ) -> None:
+        direction = direction.strip().lower()
+        self._stop_manual_thread()
+
+        if direction == "stop":
+            with self._lock:
+                self._motor_pwm = config.PWM_STOP
+                self._escort_mode = "Idle (0 PWM)"
+            return
+
+        if direction not in {"forward", "backward", "left", "right"}:
+            raise ValueError(f"Unsupported manual direction: {direction}")
+
+        pwm_val = int(pwm if pwm is not None else config.PWM_CRUISE)
+        dur_s = max(0.05, min(5.0, float(duration_ms) / 1000.0))
+        self._manual_stop.clear()
+
+        def _run_manual() -> None:
+            tick = 0.05
+            elapsed = 0.0
+            # ~27.3 SVG units/s (0.5 m/s on 1.83m map) scaled by PWM ratio
+            speed_units_per_s = 27.3 * (pwm_val / max(1, config.PWM_CRUISE))
+            turn_deg_per_s = 90.0 / max(0.1, config.TURN_LEFT_90_MS / 1000.0)
+
+            while elapsed < dur_s and not self._manual_stop.is_set():
+                with self._lock:
+                    self._motor_pwm = pwm_val
+                    self._escort_mode = f"Manual: {direction.title()} ({pwm_val} PWM)"
+                    if direction == "left":
+                        self._heading = round((self._heading - turn_deg_per_s * tick) % 360.0, 1)
+                    elif direction == "right":
+                        self._heading = round((self._heading + turn_deg_per_s * tick) % 360.0, 1)
+                    else:
+                        sign = 1.0 if direction == "forward" else -1.0
+                        rad = math.radians(self._heading)
+                        dx = math.sin(rad) * speed_units_per_s * tick * sign
+                        dy = -math.cos(rad) * speed_units_per_s * tick * sign
+                        self._x = round(max(2.0, min(98.0, self._x + dx)), 2)
+                        self._y = round(max(2.0, min(102.0, self._y + dy)), 2)
+                elapsed += tick
+                time.sleep(tick)
+
+            if not self._manual_stop.is_set():
+                with self._lock:
+                    self._motor_pwm = config.PWM_STOP
+                    self._escort_mode = "Idle (0 PWM)"
+
+        self._manual_thread = threading.Thread(target=_run_manual, daemon=True, name="SimManualDrive")
+        self._manual_thread.start()
 
     def _compute_active_pwm_locked(self) -> tuple[int, str]:
         if self._rear_cm < config.REAR_USER_CLOSE_CM:
@@ -91,6 +158,7 @@ class SimRobotDriver(RobotDriver):
         segment: dict[str, Any],
         stop_event: threading.Event | None = None,
     ) -> bool:
+        self._stop_manual_thread()
         from_node = segment["from"]
         to_node = segment["to"]
         x1, y1 = float(segment["from_xy"][0]), float(segment["from_xy"][1])

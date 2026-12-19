@@ -82,6 +82,14 @@ def compute_turn(current_heading: float, next_heading: float) -> str:
     return "u_turn"
 
 
+def _format_distance_m(distance_m: float) -> str:
+    """Format meter distances cleanly (preserving sub-meter prototype values)."""
+    if distance_m >= 10.0:
+        return str(int(round(distance_m)))
+    text = f"{distance_m:.2f}".rstrip("0").rstrip(".")
+    return text or "0"
+
+
 def compute_sim_duration(distance_m: float) -> float:
     """Scale physical campus distance (m) to demo-friendly 2D animation seconds."""
     if distance_m <= 0.0:
@@ -234,12 +242,12 @@ class CampusNavigator:
             )
 
             en_turn, kn_turn = _TURN_TEXT[turn]
-            dist_int = int(round(dist_m))
+            dist_str = _format_distance_m(dist_m)
             v_label = v_info["label"]
             v_kn_label = v_info.get("kannada_label", v_label)
 
-            en_steps.append(f"{en_turn} {dist_int}m to {v_label}")
-            kn_steps.append(f"{v_kn_label} ಕಡೆಗೆ {dist_int} ಮೀಟರ್ {kn_turn}")
+            en_steps.append(f"{en_turn} {dist_str}m to {v_label}")
+            kn_steps.append(f"{v_kn_label} ಕಡೆಗೆ {dist_str} ಮೀಟರ್ {kn_turn}")
             heading = edge_heading
 
         return RoutePlan(

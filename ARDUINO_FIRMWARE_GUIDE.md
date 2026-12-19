@@ -33,8 +33,9 @@ Complete reference for writing, wiring, flashing, and testing the **Arduino Uno 
 | Command | Meaning | Example |
 | :--- | :--- | :--- |
 | `F:<ms>:<pwm>` | Drive forward for `<ms>` milliseconds at `<pwm>` (`0–255`) | `F:1200:175` |
-| `L:<ms>` | Spin left in place for `<ms>` milliseconds | `L:550` |
-| `R:<ms>` | Spin right in place for `<ms>` milliseconds | `R:550` |
+| `B:<ms>:<pwm>` | Drive backward (reverse) for `<ms>` milliseconds at `<pwm>` (`0–255`) | `B:800:175` |
+| `L:<ms>[:<pwm>]` | Spin left in place for `<ms>` milliseconds (optional `<pwm>`, default `190`) | `L:550` |
+| `R:<ms>[:<pwm>]` | Spin right in place for `<ms>` milliseconds (optional `<pwm>`, default `190`) | `R:550` |
 | `PAUSE` | Freeze motors immediately, keep remaining `ms` | `PAUSE` |
 | `RESUME` | Resume remaining `ms` at previous PWM | `RESUME` |
 | `S` | Emergency stop & clear active segment | `S` |
@@ -64,8 +65,11 @@ Complete reference for writing, wiring, flashing, and testing the **Arduino Uno 
 2. **Test in Arduino Serial Monitor (`115200` baud, Newline):**
    - Expect `READY` on boot.
    - Send `F:1000:175` → wheels spin forward for 1 second, then print `DONE`.
+   - Send `B:1000:175` → wheels spin backward (reverse) for 1 second, then print `DONE`.
    - Send `L:550` → spins left 90°, prints `DONE`.
    - Send `F:5000:175` then immediately send `S` → stops immediately.
+
+> **No-Sensor Operation:** When ultrasonic sensors are not connected, use the mobile web UI's **🚧 Obstacle** button (`PAUSE`/`RESUME`) to halt autonomous escort and the **D-Pad Remote Controller** (`F:`, `B:`, `L:`, `R:`, `S` via `/api/manual`) to steer manually around obstacles.
 3. **Connect Arduino USB to Raspberry Pi:**
    ```bash
    ls /dev/ttyACM* /dev/ttyUSB*

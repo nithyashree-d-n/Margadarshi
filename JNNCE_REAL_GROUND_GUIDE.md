@@ -12,7 +12,7 @@ Use `jnnce_6ftx6ft_map.jpg` (or `.svg`) as your exact floor layout guide for you
    - **Front Campus Spine:** `x = 128 cm` (`y = 38` to `169`)
    - **Inner Campus Spine:** `x = 44 cm` (`y = 38` to `169`)
    - **Horizontal Roads:** `y = 38` (Gate 4), `y = 84` (Gate 3), `y = 130` (Gate 2), `y = 169` (Parallel bottom road, `x = 44` to `128`).
-3. **Place Paper / Thermocol Buildings:** Place each block at the `(x, y) cm` center printed on `jnnce_300x300_perfect_map.jpg`.
+3. **Place Paper / Thermocol Buildings:** Place each block at the `(x, y) cm` center printed on `jnnce_6ftx6ft_map.jpg`.
 
 ---
 
@@ -50,3 +50,11 @@ python app.py --driver remote --pi-url http://10.232.62.230:5001 --start-node ga
 # Start at New CSE Block facing North (0 deg)
 python app.py --driver remote --pi-url http://10.232.62.230:5001 --start-node new_cse_block --start-heading 0
 ```
+
+---
+
+## Step 5: No-Sensor Mobile Obstacle & Remote Override
+
+Because the prototype chassis has no ultrasonic sensors or camera, open `https://<LAPTOP_IP>:5000` on your phone to:
+- Tap **🚧 Obstacle** to halt autonomous escort (`PAUSE`) if something blocks the `28 cm` corridor, and tap again to `RESUME`.
+- Use the **D-Pad Remote Controller** (**▲ Forward**, **▼ Back**, **◀ Left**, **▶ Right**, **STOP**) to manually steer around obstacles (`POST /api/manual`).

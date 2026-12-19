@@ -98,6 +98,11 @@ class CampusBrain:
 
         self._alias_index = self._build_alias_index()
 
+    def refresh_aliases(self) -> None:
+        """Rebuild alias index and clear query cache after a map reload."""
+        self._alias_index = self._build_alias_index()
+        self._cache.clear()
+
     def _build_alias_index(self) -> list[tuple[str, str]]:
         """Build (alias_lower, node_id) pairs sorted longest-first for matching."""
         pairs: list[tuple[str, str]] = []
@@ -162,8 +167,8 @@ class CampusBrain:
             return {
                 "intent": "unsafe_or_unknown",
                 "destination": None,
-                "english_reply": "Please ask about a JNNCE block like CSE, Library, or Auditorium.",
-                "kannada_reply": "ದಯವಿಟ್ಟು ಸಿಎಸ್‌ಇ, ಗ್ರಂಥಾಲಯ ಅಥವಾ ಸಭಾಂಗಣದ ಬಗ್ಗೆ ಕೇಳಿ.",
+                "english_reply": "Please ask about a JNNCE block like New CSE, IDEA Lab, Library, or Admin Block.",
+                "kannada_reply": "ದಯವಿಟ್ಟು ಹೊಸ ಸಿಎಸ್‌ಇ, ಐಡಿಯಾ ಲ್ಯಾಬ್, ಗ್ರಂಥಾಲಯ ಅಥವಾ ಅಡ್ಮಿನ್ ಬ್ಲಾಕ್ ಬಗ್ಗೆ ಕೇಳಿ.",
                 "privacy_blocked": False,
             }
 
@@ -308,8 +313,8 @@ class CampusBrain:
         return {
             "intent": "unsafe_or_unknown",
             "destination": None,
-            "english_reply": "I can guide you to Main Gate, Admin Block, Library, CSE, ECE, or Auditorium.",
-            "kannada_reply": "ನಾನು ಮುಖ್ಯ ದ್ವಾರ, ಅಡ್ಮಿನ್ ಬ್ಲಾಕ್, ಗ್ರಂಥಾಲಯ, ಸಿಎಸ್‌ಇ, ಈಸಿಇ ಅಥವಾ ಸಭಾಂಗಣಕ್ಕೆ ದಾರಿ ತೋರಿಸಬಲ್ಲೆ.",
+            "english_reply": "I can guide you to Gate 2, Admin Block, Library, New CSE, IDEA Lab, or EC/IS Block.",
+            "kannada_reply": "ನಾನು ಗೇಟ್ 2, ಅಡ್ಮಿನ್ ಬ್ಲಾಕ್, ಗ್ರಂಥಾಲಯ, ಹೊಸ ಸಿಎಸ್‌ಇ, ಐಡಿಯಾ ಲ್ಯಾಬ್ ಅಥವಾ ಇಸಿ/ಐಎಸ್ ಬ್ಲಾಕ್‌ಗೆ ದಾರಿ ತೋರಿಸಬಲ್ಲೆ.",
             "privacy_blocked": False,
         }
 

@@ -164,9 +164,9 @@ class MargaDarshiFSM:
                     self._pending_destination = destination
                     self._awaiting_escort_confirm = True
                     self._active_path = route.path
-                    self._last_path_summary = f"{int(route.total_distance_m)} m ({' -> '.join(route.path)})"
+                    self._last_path_summary = f"{round(route.total_distance_m, 2):g} m ({' -> '.join(route.path)})"
                     self._last_caption = en_reply
-                    self._log(f"Directions to {destination}: {int(route.total_distance_m)} m.")
+                    self._log(f"Directions to {destination}: {round(route.total_distance_m, 2):g} m.")
                 fallback = f"/audio/cache/dest_{destination}.mp3"
                 audio_url = self._tts(kn_reply, fallback)
 
@@ -267,7 +267,7 @@ class MargaDarshiFSM:
         with self._lock:
             self._state = "ESCORT"
             self._active_path = route.path
-            self._last_path_summary = f"{int(route.total_distance_m)} m ({' -> '.join(route.path)})"
+            self._last_path_summary = f"{round(route.total_distance_m, 2):g} m ({' -> '.join(route.path)})"
 
         if not self._execute_route([s.to_dict() for s in route.segments], "ESCORT"):
             return
@@ -314,14 +314,14 @@ class MargaDarshiFSM:
             self._log(f"FSM returned to IDLE at {winner}.")
 
     def set_obstacle(self, active: bool) -> dict[str, Any]:
-        """Toggle simulated front obstacle (<35 cm)."""
+        """Toggle manual/simulated front obstacle halt."""
         self.driver.set_obstacle(active)
         with self._lock:
             if active:
-                self._log("SIM: Front obstacle (<35 cm) triggered — Motors halted.")
+                self._log("OBSTACLE: Front obstacle flagged — Motors halted.")
                 self._queue_alert_audio("obstacle", "/audio/cache/obstacle.mp3")
             else:
-                self._log("SIM: Front obstacle cleared (>=45 cm) — Resuming.")
+                self._log("OBSTACLE: Obstacle cleared — Resuming.")
         return self.get_state()
 
     def set_user_far(self, active: bool) -> dict[str, Any]:
@@ -333,6 +333,35 @@ class MargaDarshiFSM:
                 self._queue_alert_audio("user_far", "/audio/cache/wait_check.mp3")
             else:
                 self._log("SIM: Visitor back in range — Resuming.")
+        return self.get_state()
+
+    def manual_control(
+        self,
+        direction: str,
+        duration_ms: int = 400,
+        pwm: int | None = None,
+    ) -> dict[str, Any]:
+        """Handle manual remote-control movement (overrides active autonomous escort)."""
+        dir_clean = direction.strip().lower()
+        if dir_clean not in {"forward", "backward", "left", "right", "stop"}:
+            raise ValueError(f"Invalid direction: {direction}")
+
+        with self._worker_lock:
+            self._stop_existing_worker_locked()
+
+        self.driver.manual_drive(dir_clean, duration_ms=duration_ms, pwm=pwm)
+        with self._lock:
+            self._pending_destination = None
+            self._awaiting_escort_confirm = False
+            self._active_path = []
+            if dir_clean == "stop":
+                self._state = "IDLE"
+                self._last_caption = "Manual stop."
+                self._log("MANUAL: Robot stopped.")
+            else:
+                self._state = "MANUAL"
+                self._last_caption = f"Manual remote: {dir_clean.title()}."
+                self._log(f"MANUAL: {dir_clean.title()} ({duration_ms} ms).")
         return self.get_state()
 
     def reset(self) -> dict[str, Any]:
@@ -438,12 +467,18 @@ class MargaDarshiFSM:
         ):
             node_info = self.navigator.nodes.get(nearest)
             if node_info:
-                self.driver.reset(nearest, (float(node_info["x"]), float(node_info["y"])), config.START_HEADING_DEG)
+                self.driver.set_position(
+                    nearest,
+                    float(node_info["x"]),
+                    float(node_info["y"]),
+                    config.START_HEADING_DEG,
+                )
         return self.get_state()
 
     def reload_map(self) -> dict[str, Any]:
         """Hot-reload campus_map.json, campus_facts.json, and GPS bounds."""
         self.navigator.reload()
+        self.brain.refresh_aliases()
         self._facts = self._load_facts()
         self.gps.refresh_nodes(self.navigator.nodes)
         self._log(f"Map reloaded ({len(self.navigator.nodes)} nodes).")

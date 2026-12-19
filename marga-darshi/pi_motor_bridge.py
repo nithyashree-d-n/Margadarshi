@@ -95,12 +95,12 @@ class ArduinoSerialBridge(object):
             if cmd == "S":
                 self._busy = False
                 self._last_event = "STOPPED"
-            elif cmd.startswith("F:") or cmd.startswith("L:") or cmd.startswith("R:"):
+            elif cmd.startswith(("F:", "B:", "L:", "R:")):
                 self._busy = True
                 self._last_event = "RUNNING"
 
         if self.mock:
-            if cmd.startswith("F:") or cmd.startswith("L:") or cmd.startswith("R:"):
+            if cmd.startswith(("F:", "B:", "L:", "R:")):
                 parts = cmd.split(":")
                 ms_val = int(parts[1]) if len(parts) > 1 else 500
                 t = threading.Thread(target=self._mock_complete, args=(ms_val,))

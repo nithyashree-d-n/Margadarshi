@@ -44,3 +44,11 @@ class GpioRobotDriver(RobotDriver):
         heading: float = 0.0,
     ) -> None:
         raise NotImplementedError
+
+    def manual_drive(
+        self,
+        direction: str,
+        duration_ms: int = 400,
+        pwm: int | None = None,
+    ) -> None:
+        raise NotImplementedError

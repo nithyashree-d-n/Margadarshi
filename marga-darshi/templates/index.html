@@ -69,16 +69,41 @@
     .caption { margin-top: 10px; text-align: center; font-size: 0.95rem; color: #e2e8f0; min-height: 2.2em; }
 
     /* Controls */
-    .talk-row { display: flex; gap: 8px; margin-top: 12px; }
+    .talk-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
     button {
       cursor: pointer; border: none; border-radius: 10px; padding: 10px 14px;
       font-weight: 600; font-size: 0.9rem; color: #fff; background: #2563eb;
+      touch-action: manipulation;
     }
     button:hover { opacity: 0.92; }
     button.listening { background: var(--danger); }
     button.warn { background: #b45309; }
-    button.warn.active { background: var(--danger); }
+    button.warn.active { background: var(--danger); box-shadow: 0 0 14px rgba(239, 68, 68, 0.55); }
     button.secondary { background: #334155; }
+    button.danger { background: #dc2626; }
+    .safety-bar { display: grid; grid-template-columns: 1.5fr 1fr 0.8fr; gap: 8px; margin-top: 10px; }
+    .safety-bar button { min-height: 48px; font-size: 0.95rem; }
+    .remote-wrap {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 14px; margin-top: 12px; padding: 12px; background: #090e1a;
+      border: 1px solid #1e293b; border-radius: 12px;
+    }
+    .dpad {
+      display: grid; grid-template-columns: repeat(3, 64px); grid-template-rows: repeat(3, 54px);
+      gap: 8px; margin: 0 auto;
+    }
+    .dpad button {
+      padding: 0; font-size: 1.05rem; border-radius: 12px;
+      background: #1e293b; border: 1px solid #334155;
+      touch-action: none; user-select: none; -webkit-user-select: none;
+    }
+    .dpad button:active, .dpad button.pressed { background: #2563eb; border-color: var(--accent); transform: scale(0.96); }
+    .dpad button.dpad-stop { background: #991b1b; border-color: #ef4444; font-size: 0.85rem; }
+    .dpad button.dpad-stop:active { background: #dc2626; }
+    .remote-meta { flex: 1; min-width: 170px; display: flex; flex-direction: column; gap: 8px; }
+    .speed-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .speed-btn { background: #1e293b; border: 1px solid #334155; padding: 6px 10px; font-size: 0.8rem; border-radius: 8px; }
+    .speed-btn.active { background: #0284c7; border-color: var(--accent); }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
     .chip {
       background: #1e293b; color: #cbd5e1; border: 1px solid #334155;
@@ -135,11 +160,14 @@
         </div>
 
         <div class="talk-row">
-          <button id="talk-btn" style="flex:1;">Hold / Tap to Talk (kn-IN)</button>
+          <button id="talk-btn" style="flex:1; min-width: 180px;">Hold / Tap to Talk (kn-IN)</button>
           <button id="gps-btn" class="secondary" onclick="toggleGpsStream()">GPS Stream: OFF</button>
-          <button id="obs-btn" class="warn">Obstacle (O)</button>
-          <button id="far-btn" class="warn">Visitor Far (F)</button>
-          <button id="reset-btn" class="secondary">Reset (R)</button>
+        </div>
+
+        <div class="safety-bar">
+          <button id="obs-btn" class="warn">🚧 Obstacle (O)</button>
+          <button id="far-btn" class="warn">👣 Visitor Far (F)</button>
+          <button id="reset-btn" class="secondary">↺ Reset (R)</button>
         </div>
 
         <div class="chips">
@@ -170,6 +198,29 @@
         <div class="metrics">
           <div class="metric"><div class="k">Current Node</div><div class="v" id="m-node">gate_2</div></div>
           <div class="metric"><div class="k">Path Efficiency</div><div class="v" id="m-path">Ready at Gate 2</div></div>
+        </div>
+
+        <div class="remote-wrap">
+          <div class="dpad" aria-label="Robot Remote Controller">
+            <div></div>
+            <button data-dir="forward" title="Forward (Up / W)">▲</button>
+            <div></div>
+            <button data-dir="left" title="Turn Left (Left / A)">◀</button>
+            <button id="dpad-stop" class="dpad-stop" title="Stop (Space)">STOP</button>
+            <button data-dir="right" title="Turn Right (Right / D)">▶</button>
+            <div></div>
+            <button data-dir="backward" title="Backward (Down / S)">▼</button>
+            <div></div>
+          </div>
+          <div class="remote-meta">
+            <div style="font-size:0.82rem; font-weight:600; color:var(--muted); text-transform:uppercase;">Manual Remote (No-Sensor Override)</div>
+            <div style="font-size:0.78rem; color:#cbd5e1;">Hold or tap D-pad to steer around obstacles.</div>
+            <div class="speed-row">
+              <button class="speed-btn" data-pwm="140">Slow (140)</button>
+              <button class="speed-btn active" data-pwm="175">Cruise (175)</button>
+              <button class="speed-btn" data-pwm="220">Brisk (220)</button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -247,6 +298,12 @@
         html += `<text x="${n.x}" y="${n.y + 6.5}" fill="#e2e8f0" font-size="3.2" text-anchor="middle">${n.label}</text>`;
       }
       html += `<circle cx="${st.x}" cy="${st.y}" r="3.4" fill="#38bdf8" stroke="#ffffff" stroke-width="0.9" />`;
+      if (typeof st.heading === "number") {
+        const rad = (st.heading * Math.PI) / 180;
+        const hx = st.x + Math.sin(rad) * 5.2;
+        const hy = st.y - Math.cos(rad) * 5.2;
+        html += `<line x1="${st.x}" y1="${st.y}" x2="${hx.toFixed(2)}" y2="${hy.toFixed(2)}" stroke="#facc15" stroke-width="1.2" stroke-linecap="round" />`;
+      }
       if (st.gps_active && typeof st.gps_x === "number" && typeof st.gps_y === "number") {
         const accR = Math.min(12, Math.max(3.5, (st.gps_accuracy_m || 5) * 0.35));
         html += `<circle cx="${st.gps_x}" cy="${st.gps_y}" r="${accR}" fill="rgba(16,185,129,0.18)" stroke="#10b981" stroke-width="0.4" />`;
@@ -321,11 +378,68 @@
     document.getElementById("far-btn").addEventListener("click", () => fetch("/api/sim/user_far", { method: "POST" }).then(r => r.json()).then(applyState));
     document.getElementById("reset-btn").addEventListener("click", () => fetch("/api/reset", { method: "POST" }).then(r => r.json()).then(applyState));
 
+    let manualPwm = 175;
+    let holdStartTs = 0;
+    let holdTimer = null;
+
+    async function sendManual(direction, durationMs = 400) {
+      try {
+        const res = await fetch("/api/manual", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ direction, duration_ms: durationMs, pwm: manualPwm })
+        });
+        const st = await res.json();
+        if (st && st.state) applyState(st);
+      } catch (_) {}
+    }
+
+    document.querySelectorAll(".speed-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        manualPwm = Number(btn.dataset.pwm) || 175;
+        document.querySelectorAll(".speed-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+      });
+    });
+
+    document.querySelectorAll(".dpad button[data-dir]").forEach((btn) => {
+      const dir = btn.dataset.dir;
+      const startHold = (e) => {
+        e.preventDefault();
+        if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+        holdStartTs = Date.now();
+        btn.classList.add("pressed");
+        sendManual(dir, 2000);
+      };
+      const endHold = (e) => {
+        if (!btn.classList.contains("pressed")) return;
+        e.preventDefault();
+        btn.classList.remove("pressed");
+        const heldMs = Date.now() - holdStartTs;
+        const remain = Math.max(0, 320 - heldMs);
+        holdTimer = setTimeout(() => sendManual("stop", 0), remain);
+      };
+      btn.addEventListener("pointerdown", startHold);
+      btn.addEventListener("pointerup", endHold);
+      btn.addEventListener("pointercancel", endHold);
+      btn.addEventListener("pointerleave", endHold);
+    });
+
+    document.getElementById("dpad-stop").addEventListener("click", () => {
+      if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+      sendManual("stop", 0);
+    });
+
     document.addEventListener("keydown", (e) => {
       if (document.activeElement.tagName === "INPUT") return;
       if (e.key.toLowerCase() === "o") document.getElementById("obs-btn").click();
       if (e.key.toLowerCase() === "f") document.getElementById("far-btn").click();
       if (e.key.toLowerCase() === "r") document.getElementById("reset-btn").click();
+      if (e.key === "ArrowUp" || e.key.toLowerCase() === "w") { e.preventDefault(); sendManual("forward", 400); }
+      if (e.key === "ArrowDown" || e.key.toLowerCase() === "s") { e.preventDefault(); sendManual("backward", 400); }
+      if (e.key === "ArrowLeft" || e.key.toLowerCase() === "a") { e.preventDefault(); sendManual("left", 400); }
+      if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") { e.preventDefault(); sendManual("right", 400); }
+      if (e.key === " ") { e.preventDefault(); sendManual("stop", 0); }
     });
 
     function applyState(st) {
@@ -341,7 +455,9 @@
 
       const face = document.getElementById("robot-face");
       face.classList.toggle("PAUSED_ALERT", st.state === "PAUSED_ALERT");
-      document.getElementById("obs-btn").classList.toggle("active", !!st.obstacle_active);
+      const obsBtn = document.getElementById("obs-btn");
+      obsBtn.classList.toggle("active", !!st.obstacle_active);
+      obsBtn.textContent = st.obstacle_active ? "🛑 Obstacle Active (Tap to Clear)" : "🚧 Obstacle (O)";
       document.getElementById("far-btn").classList.toggle("active", !!st.user_far_active);
 
       const gpsBadge = document.getElementById("gps-badge");

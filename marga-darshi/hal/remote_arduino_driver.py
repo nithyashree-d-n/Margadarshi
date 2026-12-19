@@ -165,6 +165,34 @@ class RemoteArduinoDriver(RobotDriver):
             self._motor_pwm = config.PWM_STOP
             self._escort_mode = "Stopped (0 PWM)"
 
+    def manual_drive(
+        self,
+        direction: str,
+        duration_ms: int = 400,
+        pwm: int | None = None,
+    ) -> None:
+        direction = direction.strip().lower()
+        if direction == "stop":
+            self.stop()
+            return
+        dur = max(50, min(5000, int(duration_ms)))
+        pwm_val = int(pwm if pwm is not None else config.PWM_CRUISE)
+        cmd_map = {
+            "forward": f"F:{dur}:{pwm_val}",
+            "backward": f"B:{dur}:{pwm_val}",
+            "left": f"L:{dur}:{pwm_val}",
+            "right": f"R:{dur}:{pwm_val}",
+        }
+        if direction not in cmd_map:
+            raise ValueError(f"Unsupported manual direction: {direction}")
+        try:
+            self._post_cmd(cmd_map[direction])
+        except Exception:
+            pass
+        with self._lock:
+            self._motor_pwm = pwm_val
+            self._escort_mode = f"Manual: {direction.title()} ({pwm_val} PWM)"
+
     def set_obstacle(self, active: bool) -> None:
         with self._lock:
             self._obstacle_active = bool(active)

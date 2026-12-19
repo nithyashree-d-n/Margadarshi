@@ -169,6 +169,19 @@ def create_app(
             active = not fsm.get_state()["user_far_active"]
         return jsonify(fsm.set_user_far(active))
 
+    @app.post("/api/manual")
+    def api_manual() -> Any:
+        payload = request.get_json(silent=True) or {}
+        direction = str(payload.get("direction", "")).strip().lower()
+        if direction not in {"forward", "backward", "left", "right", "stop"}:
+            return jsonify({"error": "Invalid direction. Use forward, backward, left, right, or stop."}), 400
+        try:
+            duration_ms = int(payload.get("duration_ms", 400))
+            pwm = int(payload["pwm"]) if payload.get("pwm") is not None else None
+        except (TypeError, ValueError):
+            return jsonify({"error": "Invalid numeric duration_ms or pwm."}), 400
+        return jsonify(fsm.manual_control(direction=direction, duration_ms=duration_ms, pwm=pwm))
+
     @app.post("/api/reset")
     def api_reset() -> Any:
         return jsonify(fsm.reset())

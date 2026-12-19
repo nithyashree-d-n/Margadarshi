@@ -46,3 +46,12 @@ class RobotDriver(ABC):
         heading: float = 0.0,
     ) -> None:
         """Snap or initialize robot pose to a known campus node."""
+
+    @abstractmethod
+    def manual_drive(
+        self,
+        direction: str,
+        duration_ms: int = 400,
+        pwm: int | None = None,
+    ) -> None:
+        """Execute a manual remote-control command (forward, backward, left, right, stop)."""

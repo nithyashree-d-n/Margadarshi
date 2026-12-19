@@ -154,6 +154,10 @@ python app.py --driver sim --no-ssl
    - **If using `--no-ssl`:** `http://localhost:5000`
    - **From another device on the same Wi-Fi (e.g., phone/tablet):** `https://<LAPTOP_IP>:5000` *(HTTPS is required by browsers for microphone access on non-localhost URLs)*
 2. Test a voice or text campus query in the UI to confirm **Adaption AI** responds and navigation/motor commands dispatch.
+3. **No-Sensor Mobile Safety & Remote Controller:**
+   - **🚧 Obstacle (O):** Halts autonomous escort immediately (`PAUSE` to Arduino + Kannada obstacle audio) and resumes when tapped again (`RESUME`).
+   - **👣 Visitor Far (F):** Pauses escort if the visitor falls behind (`PAUSE` + Kannada wait audio) and resumes when tapped again.
+   - **Manual Remote D-Pad (`POST /api/manual`):** Hold or tap **▲ / ▼ / ◀ / ▶ / STOP** (or use Arrow keys / `W A S D` / `Space` on desktop) with Slow (`140`), Cruise (`175`), or Brisk (`220`) PWM to steer the bot manually in all directions around obstacles.
 
 ---
 

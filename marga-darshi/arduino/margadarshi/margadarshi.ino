@@ -4,8 +4,9 @@
  * Serial Protocol (115200 baud, newline-terminated):
  *   Pi -> Arduino:
  *     F:<ms>:<pwm>   Move forward for <ms> at <pwm> (0..255)
- *     L:<ms>         Spin left in place for <ms>
- *     R:<ms>         Spin right in place for <ms>
+ *     B:<ms>:<pwm>   Move backward (reverse) for <ms> at <pwm> (0..255)
+ *     L:<ms>[:<pwm>] Spin left in place for <ms> (optional <pwm>, default 190)
+ *     R:<ms>[:<pwm>] Spin right in place for <ms> (optional <pwm>, default 190)
  *     PAUSE          Freeze motors immediately, keep remaining time
  *     RESUME         Continue remaining time at previous PWM
  *     S              Emergency stop & clear active segment
@@ -25,6 +26,7 @@ const int PIN_LED = 13;  // Built-in status LED
 enum DriveMode {
   MODE_IDLE,
   MODE_FWD,
+  MODE_BACK,
   MODE_LEFT,
   MODE_RIGHT
 };
@@ -53,6 +55,11 @@ void applyOutputs(DriveMode mode, int pwm) {
     digitalWrite(PIN_IN2, LOW);
     digitalWrite(PIN_IN3, HIGH);
     digitalWrite(PIN_IN4, LOW);
+  } else if (mode == MODE_BACK) {
+    digitalWrite(PIN_IN1, LOW);
+    digitalWrite(PIN_IN2, HIGH);
+    digitalWrite(PIN_IN3, LOW);
+    digitalWrite(PIN_IN4, HIGH);
   } else if (mode == MODE_LEFT) {
     digitalWrite(PIN_IN1, LOW);
     digitalWrite(PIN_IN2, HIGH);
@@ -104,7 +111,7 @@ void handleCommand(String cmd) {
     return;
   }
 
-  if (cmd.startsWith("F:")) {
+  if (cmd.startsWith("F:") || cmd.startsWith("B:")) {
     int firstColon = cmd.indexOf(':');
     int secondColon = cmd.indexOf(':', firstColon + 1);
     long msVal = 0;
@@ -120,7 +127,7 @@ void handleCommand(String cmd) {
       Serial.println("DONE");
       return;
     }
-    activeMode = MODE_FWD;
+    activeMode = cmd.startsWith("F:") ? MODE_FWD : MODE_BACK;
     isPaused = false;
     remainingMs = msVal;
     activePwm = pwmVal;
@@ -131,8 +138,16 @@ void handleCommand(String cmd) {
   }
 
   if (cmd.startsWith("L:") || cmd.startsWith("R:")) {
-    int colon = cmd.indexOf(':');
-    long msVal = cmd.substring(colon + 1).toInt();
+    int firstColon = cmd.indexOf(':');
+    int secondColon = cmd.indexOf(':', firstColon + 1);
+    long msVal = 0;
+    int pwmVal = 190;
+    if (secondColon > 0) {
+      msVal = cmd.substring(firstColon + 1, secondColon).toInt();
+      pwmVal = constrain(cmd.substring(secondColon + 1).toInt(), 0, 255);
+    } else {
+      msVal = cmd.substring(firstColon + 1).toInt();
+    }
     if (msVal <= 0) {
       stopAll();
       Serial.println("DONE");
@@ -141,7 +156,7 @@ void handleCommand(String cmd) {
     activeMode = cmd.startsWith("L:") ? MODE_LEFT : MODE_RIGHT;
     isPaused = false;
     remainingMs = msVal;
-    activePwm = 190;
+    activePwm = pwmVal;
     lastTickMs = millis();
     applyOutputs(activeMode, activePwm);
     digitalWrite(PIN_LED, HIGH);
