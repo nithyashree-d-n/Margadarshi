@@ -48,6 +48,12 @@ class TestNavigatorAndModels(unittest.TestCase):
         self.assertTrue(blocked["privacy_blocked"])
         self.assertEqual(blocked["intent"], "unsafe_or_unknown")
 
+        acc = self.brain.understand("Yes, tell me", current_node="gate_2", awaiting_info_offer=True)
+        self.assertEqual(acc["intent"], "accept_info")
+
+        dec = self.brain.understand("No thanks", current_node="gate_2", awaiting_info_offer=True)
+        self.assertEqual(dec["intent"], "decline_info")
+
     def test_hotspot_scoring(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             hs = HotspotEngine(navigator=self.nav, demand_log_path=Path(tmp) / "demand.json")
@@ -97,9 +103,65 @@ class TestFlaskAPI(unittest.TestCase):
         self.assertEqual(r.status_code, 200)
         self.assertIn(b"dpad-stop", r.data)
         self.assertIn(b"obs-btn", r.data)
+        self.assertIn(b"caption-kn", r.data)
+        self.assertIn(b"mobile-tabs", r.data)
+        self.assertIn(b"faq-chips", r.data)
+
+        st = self.client.get("/api/state").get_json()
+        self.assertIn("caption", st)
+        self.assertIn("caption_kn", st)
+        self.assertTrue(st["caption_kn"])
 
         m = self.client.get("/api/map").get_json()
         self.assertEqual(len(m["nodes"]), 30)
+
+    def test_talk_returns_bilingual_captions_in_state(self) -> None:
+        res = self.client.post("/api/talk", json={"text": "Where is Library?"}).get_json()
+        self.assertTrue(res["english_reply"])
+        self.assertTrue(res["kannada_reply"])
+        self.assertEqual(res["state"]["caption"], res["english_reply"])
+        self.assertEqual(res["state"]["caption_kn"], res["kannada_reply"])
+
+    def test_in_transit_info_offer_decision_loop_and_fine_tuning(self) -> None:
+        # 1. Long journey (gate_2 -> library_aiml, ~10.0s) should offer detailed visitor info
+        self.client.post("/api/talk", json={"text": "Where is Library?"})
+        escort_res = self.client.post("/api/talk", json={"text": "Yes"}).get_json()
+        self.assertTrue(escort_res["state"]["awaiting_info_offer"])
+        self.assertEqual(escort_res["state"]["info_offer_tier"], "detailed")
+
+        # Accept offer -> delivers useful visitor info (amenities/office/contact) in EN & KN
+        info_res = self.client.post("/api/talk", json={"text": "Yes, tell me"}).get_json()
+        self.assertEqual(info_res["intent"], "accept_info")
+        self.assertFalse(info_res["state"]["awaiting_info_offer"])
+        self.assertIn("Central Library", info_res["english_reply"])
+        self.assertEqual(info_res["state"]["caption_kn"], info_res["kannada_reply"])
+
+        # 2. Reset and test declining info offer does not cancel escort
+        self.client.post("/api/reset")
+        self.client.post("/api/talk", json={"text": "Where is Library?"})
+        self.client.post("/api/talk", json={"text": "Yes"})
+        dec_res = self.client.post("/api/talk", json={"text": "No thanks"}).get_json()
+        self.assertEqual(dec_res["intent"], "decline_info")
+        self.assertFalse(dec_res["state"]["awaiting_info_offer"])
+        self.assertIn(dec_res["state"]["state"], ("ESCORT", "ARRIVAL"))
+
+        # 3. Short journey (gate_2 -> j_front_2, 1 edge < 5.0s) should skip info offer
+        self.client.post("/api/reset")
+        fsm = self.app.config["FSM"]
+        should_offer, tier = fsm._decide_info_offer("j_front_2", 3.0)
+        self.assertFalse(should_offer)
+        should_offer_short, tier_short = fsm._decide_info_offer("admin_block", 3.0)
+        self.assertFalse(should_offer_short)
+        self.assertEqual(tier_short, "skip_short")
+        should_offer_brief, tier_brief = fsm._decide_info_offer("admin_block", 7.5)
+        self.assertTrue(should_offer_brief)
+        self.assertEqual(tier_brief, "brief")
+
+        # 4. Direct FAQ button query returns visitor info for current/pending node
+        faq_res = self.client.post("/api/talk", json={"text": "HOD office and chamber?"}).get_json()
+        self.assertEqual(faq_res["intent"], "ask_info")
+        self.assertTrue(faq_res["english_reply"])
+        self.assertTrue(faq_res["kannada_reply"])
 
     def test_obstacle_visitor_far_and_manual_endpoints(self) -> None:
         # Ask directions & confirm escort
@@ -140,6 +202,28 @@ class TestFlaskAPI(unittest.TestCase):
             json={"lat": 13.9633, "lon": 75.5790, "accuracy_m": 5.0, "snap_enabled": True},
         )
         self.assertEqual(res.status_code, 200)
+
+    def test_ping_bot_to_location(self) -> None:
+        # Already at gate_2 -> stays IDLE
+        same = self.client.post("/api/ping", json={"node_id": "gate_2"})
+        self.assertEqual(same.status_code, 200)
+        self.assertEqual(same.get_json()["state"], "IDLE")
+
+        # Ping to idea_lab -> dispatches from gate_2
+        disp = self.client.post("/api/ping", json={"node_id": "idea_lab"})
+        self.assertEqual(disp.status_code, 200)
+        data = disp.get_json()
+        self.assertEqual(data["state"], "DISPATCH")
+        self.assertEqual(data["pending_destination"], "idea_lab")
+        self.assertIn("idea_lab", data["active_path"])
+
+        # Invalid node -> 400
+        bad = self.client.post("/api/ping", json={"node_id": "unknown_place"})
+        self.assertEqual(bad.status_code, 400)
+
+        # GPS ping without GPS fix -> 400
+        no_gps = self.client.post("/api/ping", json={"use_gps": True})
+        self.assertEqual(no_gps.status_code, 400)
 
 
 if __name__ == "__main__":

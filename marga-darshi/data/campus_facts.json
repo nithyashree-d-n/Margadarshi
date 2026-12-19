@@ -1,22 +1,122 @@
 {
-  "gate_2": "Gate 2 leads straight past New CSE Block and AICTE IDEA Lab toward Krishna Hostel.",
-  "gate_3": "Gate 3 opens near the Administrative Block, CS & DS Block, and EEE Block.",
-  "gate_4": "Gate 4 is the northern entrance next to the JNNCE Cricket Ground and OB Block.",
-  "step_building": "STEP Building at JNNCE Shivamogga campus.",
-  "new_cse_block": "The New CSE Block sits between the Gate 2 road and the parallel bottom road.",
-  "krishna_hostel": "Krishna Boys Hostel at JNNCE Shivamogga campus.",
-  "cs_ds_block": "CS & DS Block at JNNCE Shivamogga campus.",
-  "idea_lab": "The AICTE IDEA Lab is on the north side of the Gate 2 road.",
-  "mech_workshop": "Mechanical Workshop at JNNCE Shivamogga campus.",
-  "eee_block": "EEE Block at JNNCE Shivamogga campus.",
-  "bus_shelter": "Bus Shelter at JNNCE Shivamogga campus.",
-  "library_aiml": "The Central Library & AI/ML Block holds over 100,000 volumes and AI & ML department labs.",
-  "admin_block": "The Administrative Block houses the Principal office, admissions, and student helpdesk.",
-  "is_ec_ete": "IS / EC / ETE Block at JNNCE Shivamogga campus.",
-  "ob_block": "OB Block at JNNCE Shivamogga campus.",
-  "lawn": "Lawn & Double Road at JNNCE Shivamogga campus.",
-  "civil_block": "Civil Block at JNNCE Shivamogga campus.",
-  "cricket_ground": "JNNCE Cricket Ground at JNNCE Shivamogga campus.",
-  "basketball_court": "Basketball Court at JNNCE Shivamogga campus.",
-  "tunga_hostel": "Tunga Hostel & Mess at JNNCE Shivamogga campus."
+  "gate_2": {
+    "brief_en": "Gate 2 has a visitor security desk, campus map kiosk, and shaded waiting benches.",
+    "brief_kn": "ಗೇಟ್ 2 ಬಳಿ ಸಂದರ್ಶಕರ ಭದ್ರತಾ ಕೇಂದ್ರ, ಕ್ಯಾಂಪಸ್ ನಕ್ಷೆ ಮತ್ತು ವಿಶ್ರಾಂತಿ ಆಸನಗಳಿವೆ.",
+    "detailed_en": "Gate 2 is the main visitor entry with a 24/7 security helpdesk, visitor pass counter, and drinking water point. For vehicle parking or event pass queries, contact Security Officer Mr. Mahesh Gowda at the Gate 2 cabin.",
+    "detailed_kn": "ಗೇಟ್ 2 ಮುಖ್ಯ ಸಂದರ್ಶಕರ ಪ್ರವೇಶದ್ವಾರವಾಗಿದ್ದು, ಭದ್ರತಾ ಸಹಾಯ ಕೇಂದ್ರ, ಪಾಸ್ ಕೌಂಟರ್ ಮತ್ತು ಕುಡಿಯುವ ನೀರಿನ ಸೌಲಭ್ಯವಿದೆ. ಪಾರ್ಕಿಂಗ್ ಅಥವಾ ಕಾರ್ಯಕ್ರಮದ ಪಾಸ್‌ಗಾಗಿ ಗೇಟ್ 2 ಕ್ಯಾಬಿನ್‌ನಲ್ಲಿ ಶ್ರೀ ಮಹೇಶ್ ಗೌಡ ಅವರನ್ನು ಸಂಪರ್ಕಿಸಿ."
+  },
+  "gate_3": {
+    "brief_en": "Gate 3 opens directly near the Admin Block, guest parking, and visitor waiting area.",
+    "brief_kn": "ಗೇಟ್ 3 ನೇರವಾಗಿ ಆಡಳಿತ ವಿಭಾಗ, ಅತಿಥಿ ಪಾರ್ಕಿಂಗ್ ಮತ್ತು ವಿಶ್ರಾಂತಿ ಸ್ಥಳದ ಹತ್ತಿರವಿದೆ.",
+    "detailed_en": "Gate 3 is closest to guest parking, the Admin Block, and restrooms near the entrance. For official guest entry or campus tour assistance, check with the Gate 3 security desk.",
+    "detailed_kn": "ಗೇಟ್ 3 ಅತಿಥಿ ಪಾರ್ಕಿಂಗ್, ಆಡಳಿತ ವಿಭಾಗ ಮತ್ತು ಪ್ರವೇಶದ್ವಾರದ ಶೌಚಾಲಯಗಳಿಗೆ ಹತ್ತಿರದಲ್ಲಿದೆ. ಅಧಿಕೃತ ಅತಿಥಿ ಪ್ರವೇಶಕ್ಕಾಗಿ ಗೇಟ್ 3 ಭದ್ರತಾ ಕೇಂದ್ರವನ್ನು ಸಂಪರ್ಕಿಸಿ."
+  },
+  "gate_4": {
+    "brief_en": "Gate 4 is the northern entrance next to the Cricket Ground, OB Block, and canteen.",
+    "brief_kn": "ಗೇಟ್ 4 ಉತ್ತರ ಪ್ರವೇಶದ್ವಾರವಾಗಿದ್ದು ಕ್ರಿಕೆಟ್ ಮೈದಾನ, ಓಬಿ ಬ್ಲಾಕ್ ಮತ್ತು ಕ್ಯಾಂಟೀನ್ ಹತ್ತಿರವಿದೆ.",
+    "detailed_en": "Gate 4 gives quick access to the Cricket Ground, OB Block, and student canteen with drinking water and restrooms. For sports event visitors, contact Coordinator Mr. Karthik Shetty at the Gate 4 Sports Desk.",
+    "detailed_kn": "ಗೇಟ್ 4 ಕ್ರಿಕೆಟ್ ಮೈದಾನ, ಓಬಿ ಬ್ಲಾಕ್ ಮತ್ತು ಕ್ಯಾಂಟೀನ್‌ಗೆ ಹತ್ತಿರದಲ್ಲಿದೆ. ಕ್ರೀಡಾ ಕಾರ್ಯಕ್ರಮದ ಸಂದರ್ಶಕರು ಗೇಟ್ 4 ಕ್ರೀಡಾ ಕೇಂದ್ರದಲ್ಲಿ ಶ್ರೀ ಕಾರ್ತಿಕ್ ಶೆಟ್ಟಿ ಅವರನ್ನು ಸಂಪರ್ಕಿಸಿ."
+  },
+  "step_building": {
+    "brief_en": "STEP Building houses startup incubation offices, a seminar hall, and ground-floor restrooms.",
+    "brief_kn": "ಸ್ಟೆಪ್ ಕಟ್ಟಡದಲ್ಲಿ ಸ್ಟಾರ್ಟ್‌ಅಪ್ ಕಚೇರಿಗಳು, ಸೆಮಿನಾರ್ ಹಾಲ್ ಮತ್ತು ನೆಲಮಹಡಿ ಶೌಚಾಲಯಗಳಿವೆ.",
+    "detailed_en": "STEP Building hosts startup incubation rooms, guest Wi-Fi, and a seminar hall on the first floor. The STEP Manager office is in Room 104; contact Ms. Ananya Rao for entrepreneurship or industry visit queries.",
+    "detailed_kn": "ಸ್ಟೆಪ್ ಕಟ್ಟಡದಲ್ಲಿ ಸ್ಟಾರ್ಟ್‌ಅಪ್ ಇನ್‌ಕ್ಯುಬೇಷನ್ ಕೊಠಡಿಗಳು, ಅತಿಥಿ ವೈ-ಫೈ ಮತ್ತು ಮೊದಲ ಮಹಡಿಯಲ್ಲಿ ಸೆಮಿನಾರ್ ಹಾಲ್ ಇದೆ. ಕೈಗಾರಿಕಾ ಭೇಟಿಗಾಗಿ ಕೊಠಡಿ 104 ರಲ್ಲಿ ಶ್ರೀಮತಿ ಅನನ್ಯಾ ರಾವ್ ಅವರನ್ನು ಸಂಪರ್ಕಿಸಿ."
+  },
+  "new_cse_block": {
+    "brief_en": "New CSE Block has the CSE Department office, HOD chamber on the 1st floor, and water coolers.",
+    "brief_kn": "ಹೊಸ ಸಿಎಸ್‌ಇ ಬ್ಲಾಕ್‌ನಲ್ಲಿ ಸಿಎಸ್‌ಇ ವಿಭಾಗದ ಕಚೇರಿ, 1ನೇ ಮಹಡಿಯಲ್ಲಿ ಎಚ್‌ಒಡಿ ಚೇಂಬರ್ ಮತ್ತು ಕುಡಿಯುವ ನೀರಿದೆ.",
+    "detailed_en": "New CSE Block houses the Computer Science department, smart classrooms, and restrooms with RO water on every floor. The CSE HOD chamber and department office are in Room 101; contact Prof. Arvind Kulkarni for project or seminar inquiries.",
+    "detailed_kn": "ಹೊಸ ಸಿಎಸ್‌ಇ ಬ್ಲಾಕ್‌ನಲ್ಲಿ ಕಂಪ್ಯೂಟರ್ ಸೈನ್ಸ್ ವಿಭಾಗ, ಸ್ಮಾರ್ಟ್ ತರಗತಿಗಳು ಮತ್ತು ಪ್ರತಿ ಮಹಡಿಯಲ್ಲಿ ಶುದ್ಧ ಕುಡಿಯುವ ನೀರು ಹಾಗೂ ಶೌಚಾಲಯಗಳಿವೆ. ಕೊಠಡಿ 101 ರಲ್ಲಿ ಸಿಎಸ್‌ಇ ಎಚ್‌ಒಡಿ ಪ್ರೊ. ಅರವಿಂದ್ ಕುಲಕರ್ಣಿ ಅವರನ್ನು ಸಂಪರ್ಕಿಸಬಹುದು."
+  },
+  "krishna_hostel": {
+    "brief_en": "Krishna Boys Hostel has a visitor lounge, warden office at the entrance, and drinking water.",
+    "brief_kn": "ಕೃಷ್ಣ ಬಾಲಕರ ಹಾಸ್ಟೆಲ್ ಪ್ರವೇಶದ್ವಾರದಲ್ಲಿ ಸಂದರ್ಶಕರ ಕೊಠಡಿ, ವಾರ್ಡನ್ ಕಚೇರಿ ಮತ್ತು ನೀರಿನ ಸೌಲಭ್ಯವಿದೆ.",
+    "detailed_en": "Krishna Boys Hostel includes a ground-floor visitor waiting lounge, mess hall, and 24-hour medical first-aid kit. For parent visits or accommodation queries, meet Chief Warden Mr. Prakash Hegde at Room G-02.",
+    "detailed_kn": "ಕೃಷ್ಣ ಬಾಲಕರ ಹಾಸ್ಟೆಲ್‌ನಲ್ಲಿ ನೆಲಮಹಡಿ ಸಂದರ್ಶಕರ ಲಾಂಜ್, ಮೆಸ್ ಹಾಲ್ ಮತ್ತು ಪ್ರಥಮ ಚಿಕಿತ್ಸಾ ಸೌಲಭ್ಯವಿದೆ. ಪೋಷಕರ ಭೇಟಿಗಾಗಿ ಕೊಠಡಿ G-02 ರಲ್ಲಿ ವಾರ್ಡನ್ ಶ್ರೀ ಪ್ರಕಾಶ್ ಹೆಗ್ಡೆ ಅವರನ್ನು ಭೇಟಿ ಮಾಡಿ."
+  },
+  "cs_ds_block": {
+    "brief_en": "CS & DS Block houses Data Science labs, a seminar room, and the HOD office on the 1st floor.",
+    "brief_kn": "ಸಿಎಸ್ ಮತ್ತು ಡಿಎಸ್ ಬ್ಲಾಕ್‌ನಲ್ಲಿ ಡೇಟಾ ಸೈನ್ಸ್ ಲ್ಯಾಬ್‌ಗಳು, ಸೆಮಿನಾರ್ ಕೊಠಡಿ ಮತ್ತು 1ನೇ ಮಹಡಿಯಲ್ಲಿ ಎಚ್‌ಒಡಿ ಕಚೇರಿ ಇದೆ.",
+    "detailed_en": "CS & DS Block contains Data Science computing labs, guest seating, and restrooms on the ground floor. The HOD chamber is in Room 105; contact Dr. Meenakshi Patil for department tours or hackathon queries.",
+    "detailed_kn": "ಸಿಎಸ್ ಮತ್ತು ಡಿಎಸ್ ಬ್ಲಾಕ್‌ನಲ್ಲಿ ಡೇಟಾ ಸೈನ್ಸ್ ಲ್ಯಾಬ್‌ಗಳು ಮತ್ತು ನೆಲಮಹಡಿಯಲ್ಲಿ ಶೌಚಾಲಯಗಳಿವೆ. ಕೊಠಡಿ 105 ರಲ್ಲಿ ಎಚ್‌ಒಡಿ ಡಾ. ಮೀನಾಕ್ಷಿ ಪಾಟೀಲ್ ಅವರನ್ನು ಸಂಪರ್ಕಿಸಬಹುದು."
+  },
+  "idea_lab": {
+    "brief_en": "AICTE IDEA Lab features 3D printers, IoT workbenches, and a visitor demo counter inside.",
+    "brief_kn": "ಐಡಿಯಾ ಲ್ಯಾಬ್ ಒಳಗೆ 3ಡಿ ಪ್ರಿಂಟರ್‌ಗಳು, ಐಒಟಿ ವರ್ಕ್‌ಬೆಂಚ್‌ಗಳು ಮತ್ತು ಸಂದರ್ಶಕರ ಡೆಮೊ ಕೌಂಟರ್ ಇದೆ.",
+    "detailed_en": "AICTE IDEA Lab has 3D printing, laser cutting, robotics stations, and RO water near the entrance. For external maker demos or equipment bookings, contact Lab Coordinator Mr. Vikram Joshi at Desk 1.",
+    "detailed_kn": "ಐಡಿಯಾ ಲ್ಯಾಬ್‌ನಲ್ಲಿ 3ಡಿ ಪ್ರಿಂಟಿಂಗ್, ಲೇಸರ್ ಕಟಿಂಗ್ ಮತ್ತು ರೊಬೊಟಿಕ್ಸ್ ಕೇಂದ್ರಗಳಿವೆ. ಬಾಹ್ಯ ಸಂದರ್ಶಕರ ಡೆಮೊಗಾಗಿ ಡೆಸ್ಕ್ 1 ರಲ್ಲಿ ಸಂಯೋಜಕ ಶ್ರೀ ವಿಕ್ರಮ್ ಜೋಶಿ ಅವರನ್ನು ಸಂಪರ್ಕಿಸಿ."
+  },
+  "mech_workshop": {
+    "brief_en": "Mechanical Workshop has CNC & fabrication bays, safety gear desk, and drinking water outside.",
+    "brief_kn": "ಮೆಕ್ಯಾನಿಕಲ್ ವರ್ಕ್‌ಶಾಪ್‌ನಲ್ಲಿ ಸಿಎನ್‌ಸಿ ಯಂತ್ರಗಳು, ಸುರಕ್ಷತಾ ಡೆಸ್ಕ್ ಮತ್ತು ಹೊರಗೆ ಕುಡಿಯುವ ನೀರಿದೆ.",
+    "detailed_en": "Mechanical Workshop houses CNC machines, welding bays, and first-aid support at the foreman cabin. Visitors must collect safety glasses at the front desk; contact Workshop Superintendent Mr. Suresh Nayak.",
+    "detailed_kn": "ಮೆಕ್ಯಾನಿಕಲ್ ವರ್ಕ್‌ಶಾಪ್‌ನಲ್ಲಿ ಸಿಎನ್‌ಸಿ ಮತ್ತು ಫ್ಯಾಬ್ರಿಕೇಶನ್ ವಿಭಾಗಗಳಿವೆ. ಸಂದರ್ಶಕರು ಮುಂಭಾಗದ ಡೆಸ್ಕ್‌ನಲ್ಲಿ ಸುರಕ್ಷತಾ ಕನ್ನಡಕ ಪಡೆಯಬೇಕು; ಸೂಪರಿಂಟೆಂಡೆಂಟ್ ಶ್ರೀ ಸುರೇಶ್ ನಾಯಕ್ ಅವರನ್ನು ಸಂಪರ್ಕಿಸಿ."
+  },
+  "eee_block": {
+    "brief_en": "EEE Block has Electrical & Electronics labs, power systems hall, and HOD office in Room 102.",
+    "brief_kn": "ಇಇಇ ಬ್ಲಾಕ್‌ನಲ್ಲಿ ಎಲೆಕ್ಟ್ರಿಕಲ್ ಲ್ಯಾಬ್‌ಗಳು ಮತ್ತು ಕೊಠಡಿ 102 ರಲ್ಲಿ ಎಚ್‌ಒಡಿ ಕಚೇರಿ ಇದೆ.",
+    "detailed_en": "EEE Block houses High Voltage & Power Electronics labs, drinking water, and restrooms on the ground floor. The EEE HOD chamber is in Room 102; contact Dr. Raghuveer Sharma for lab visits or testing queries.",
+    "detailed_kn": "ಇಇಇ ಬ್ಲಾಕ್‌ನಲ್ಲಿ ಹೈ ವೋಲ್ಟೇಜ್ ಮತ್ತು ಪವರ್ ಎಲೆಕ್ಟ್ರಾನಿಕ್ಸ್ ಲ್ಯಾಬ್‌ಗಳು ಹಾಗೂ ಕುಡಿಯುವ ನೀರಿನ ಸೌಲಭ್ಯವಿದೆ. ಕೊಠಡಿ 102 ರಲ್ಲಿ ಎಚ್‌ಒಡಿ ಡಾ. ರಘುವೀರ್ ಶರ್ಮಾ ಅವರನ್ನು ಸಂಪರ್ಕಿಸಿ."
+  },
+  "bus_shelter": {
+    "brief_en": "Bus Shelter has shaded seating, campus shuttle timings board, and a drinking water tap.",
+    "brief_kn": "ಬಸ್ ನಿಲ್ದಾಣದಲ್ಲಿ ನೆರಳಿನ ಆಸನಗಳು, ಬಸ್ ವೇಳಾಪಟ್ಟಿ ಫಲಕ ಮತ್ತು ಕುಡಿಯುವ ನೀರಿನ ವ್ಯವಸ್ಥೆ ಇದೆ.",
+    "detailed_en": "The Campus Bus Shelter displays Shivamogga city and college shuttle timings with shaded benches and water nearby. For transport pass or route help, contact Transport Desk Officer Mr. Kiran Kumar.",
+    "detailed_kn": "ಬಸ್ ನಿಲ್ದಾಣದಲ್ಲಿ ಶಿವಮೊಗ್ಗ ನಗರ ಮತ್ತು ಕಾಲೇಜು ಬಸ್ ವೇಳಾಪಟ್ಟಿ ಫಲಕ ಹಾಗೂ ನೆರಳಿನ ಆಸನಗಳಿವೆ. ಸಾರಿಗೆ ಮಾಹಿತಿಗಾಗಿ ಶ್ರೀ ಕಿರಣ್ ಕುಮಾರ್ ಅವರನ್ನು ಸಂಪರ್ಕಿಸಿ."
+  },
+  "library_aiml": {
+    "brief_en": "Library & AI/ML Block has the reading hall, visitor Wi-Fi desk, and AI/ML HOD office on 2nd floor.",
+    "brief_kn": "ಗ್ರಂಥಾಲಯ ಮತ್ತು ಎಐ/ಎಂಎಲ್ ಬ್ಲಾಕ್‌ನಲ್ಲಿ ಓದುವ ಕೊಠಡಿ, ವೈ-ಫೈ ಡೆಸ್ಕ್ ಮತ್ತು 2ನೇ ಮಹಡಿಯಲ್ಲಿ ಎಚ್‌ಒಡಿ ಕಚೇರಿ ಇದೆ.",
+    "detailed_en": "This building holds the Central Library on floors 0–1 (with printing, restrooms, and guest reading passes) and the AI & ML department on floor 2. Contact Chief Librarian Mrs. Kavitha Bhat at the Ground Desk or AI/ML HOD Dr. Sanjay Verma in Room 204.",
+    "detailed_kn": "ನೆಲ ಮತ್ತು 1ನೇ ಮಹಡಿಯಲ್ಲಿ ಕೇಂದ್ರ ಗ್ರಂಥಾಲಯ, ಪ್ರಿಂಟಿಂಗ್ ಮತ್ತು ಶೌಚಾಲಯಗಳಿದ್ದು, 2ನೇ ಮಹಡಿಯಲ್ಲಿ ಎಐ ಮತ್ತು ಎಂಎಲ್ ವಿಭಾಗವಿದೆ. ಗ್ರಂಥಪಾಲಕಿ ಶ್ರೀಮತಿ ಕವಿತಾ ಭಟ್ ಅಥವಾ ಕೊಠಡಿ 204 ರಲ್ಲಿ ಡಾ. ಸಂಜಯ್ ವರ್ಮಾ ಅವರನ್ನು ಸಂಪರ್ಕಿಸಿ."
+  },
+  "admin_block": {
+    "brief_en": "Admin Block has the Reception Desk, Admissions, Principal office, and guest restrooms.",
+    "brief_kn": "ಆಡಳಿತ ವಿಭಾಗದಲ್ಲಿ ಸ್ವಾಗತ ಕೇಂದ್ರ, ಪ್ರವೇಶಾತಿ ಕಚೇರಿ, ಪ್ರಾಂಶುಪಾಲರ ಕಚೇರಿ ಮತ್ತು ಶೌಚಾಲಯಗಳಿವೆ.",
+    "detailed_en": "Admin Block houses the Reception & Fee Counter on the ground floor, plus the Principal Chamber and Conference Hall on the 1st floor, with elevator and RO water access. For admissions or visitor appointments, contact Receptionist Ms. Deepa Murthy at Counter 1.",
+    "detailed_kn": "ಆಡಳಿತ ವಿಭಾಗದ ನೆಲಮಹಡಿಯಲ್ಲಿ ಸ್ವಾಗತ ಮತ್ತು ಶುಲ್ಕ ಕೌಂಟರ್, ಹಾಗೂ 1ನೇ ಮಹಡಿಯಲ್ಲಿ ಪ್ರಾಂಶುಪಾಲರ ಕಚೇರಿ ಮತ್ತು ಸಭಾಂಗಣವಿದೆ. ಪ್ರವೇಶಾತಿ ಮಾಹಿತಿಗಾಗಿ ಕೌಂಟರ್ 1 ರಲ್ಲಿ ಶ್ರೀಮತಿ ದೀಪಾ ಮೂರ್ತಿ ಅವರನ್ನು ಸಂಪರ್ಕಿಸಿ."
+  },
+  "is_ec_ete": {
+    "brief_en": "IS/EC/ETE Block houses three departments, seminar hall, and HOD chambers on floors 1 & 2.",
+    "brief_kn": "ಐಎಸ್/ಇಸಿ/ಇಟಿಇ ಬ್ಲಾಕ್‌ನಲ್ಲಿ ಮೂರು ವಿಭಾಗಗಳು, ಸೆಮಿನಾರ್ ಹಾಲ್ ಮತ್ತು ಎಚ್‌ಒಡಿ ಚೇಂಬರ್‌ಗಳಿವೆ.",
+    "detailed_en": "This block hosts Information Science, Electronics & Communication, and ETE departments, with ground-floor restrooms and drinking water. Visit Room 103 for ECE HOD Dr. Nandini Rao, or Room 201 for ISE HOD Prof. Harish Gowda.",
+    "detailed_kn": "ಈ ಕಟ್ಟಡದಲ್ಲಿ ಐಎಸ್‌ಇ, ಇಸಿಇ ಮತ್ತು ಇಟಿಇ ವಿಭಾಗಗಳು ಹಾಗೂ ನೆಲಮಹಡಿಯಲ್ಲಿ ಶೌಚಾಲಯ ಮತ್ತು ನೀರಿನ ಸೌಲಭ್ಯವಿದೆ. ಕೊಠಡಿ 103 ರಲ್ಲಿ ಡಾ. ನಂದಿನಿ ರಾವ್ ಅಥವಾ ಕೊಠಡಿ 201 ರಲ್ಲಿ ಪ್ರೊ. ಹರೀಶ್ ಗೌಡ ಅವರನ್ನು ಭೇಟಿ ಮಾಡಿ."
+  },
+  "ob_block": {
+    "brief_en": "OB Block has Placement & Training offices, interview rooms, and a visitor waiting area.",
+    "brief_kn": "ಓಬಿ ಬ್ಲಾಕ್‌ನಲ್ಲಿ ಪ್ಲೇಸ್‌ಮೆಂಟ್ ಕಚೇರಿ, ಸಂದರ್ಶನ ಕೊಠಡಿಗಳು ಮತ್ತು ವಿಶ್ರಾಂತಿ ಪ್ರದೇಶವಿದೆ.",
+    "detailed_en": "OB Block hosts the Placement & Training Cell, company interview cabins, guest Wi-Fi, and refreshments lounge on the ground floor. Corporate recruiters can contact Placement Officer Mr. Naveen Deshpande in Room 108.",
+    "detailed_kn": "ಓಬಿ ಬ್ಲಾಕ್‌ನಲ್ಲಿ ಪ್ಲೇಸ್‌ಮೆಂಟ್ ಸೆಲ್, ಸಂದರ್ಶನ ಕೊಠಡಿಗಳು ಮತ್ತು ಅತಿಥಿ ವೈ-ಫೈ ಸೌಲಭ್ಯವಿದೆ. ನೇಮಕಾತಿ ವಿಚಾರಗಳಿಗಾಗಿ ಕೊಠಡಿ 108 ರಲ್ಲಿ ಶ್ರೀ ನವೀನ್ ದೇಶಪಾಂಡೆ ಅವರನ್ನು ಸಂಪರ್ಕಿಸಿ."
+  },
+  "lawn": {
+    "brief_en": "The Central Lawn has shaded seating, campus direction boards, and easy access to nearby canteens.",
+    "brief_kn": "ಸೆಂಟ್ರಲ್ ಲಾನ್‌ನಲ್ಲಿ ನೆರಳಿನ ಆಸನಗಳು ಮತ್ತು ದಿಕ್ಕು ತೋರಿಸುವ ಫಲಕಗಳಿವೆ.",
+    "detailed_en": "The Lawn & Double Road area is the central campus hub with shaded benches, drinking water kiosks, and direct paths to Admin, Library, and CSE blocks.",
+    "detailed_kn": "ಲಾನ್ ಮತ್ತು ಡಬಲ್ ರೋಡ್ ಪ್ರದೇಶವು ಕ್ಯಾಂಪಸ್ ಕೇಂದ್ರವಾಗಿದ್ದು, ನೆರಳಿನ ಆಸನಗಳು, ಕುಡಿಯುವ ನೀರು ಮತ್ತು ಆಡಳಿತ ಹಾಗೂ ಗ್ರಂಥಾಲಯಕ್ಕೆ ನೇರ ದಾರಿಗಳನ್ನು ಹೊಂದಿದೆ."
+  },
+  "civil_block": {
+    "brief_en": "Civil Block has Structural & Soil Testing labs, CAD studio, and HOD office in Room 101.",
+    "brief_kn": "ಸಿವಿಲ್ ಬ್ಲಾಕ್‌ನಲ್ಲಿ ಸ್ಟ್ರಕ್ಚರಲ್ ಮತ್ತು ಮಣ್ಣು ಪರೀಕ್ಷಾ ಲ್ಯಾಬ್‌ಗಳು ಹಾಗೂ ಕೊಠಡಿ 101 ರಲ್ಲಿ ಎಚ್‌ಒಡಿ ಕಚೇರಿ ಇದೆ.",
+    "detailed_en": "Civil Block houses Concrete, Soil Mechanics, and Survey labs, with restrooms and RO water near the staircase. For consultancy or material testing, contact Civil HOD Dr. Mohanraj Patil in Room 101.",
+    "detailed_kn": "ಸಿವಿಲ್ ಬ್ಲಾಕ್‌ನಲ್ಲಿ ಕಾಂಕ್ರೀಟ್ ಮತ್ತು ಮಣ್ಣು ಪರೀಕ್ಷಾ ಲ್ಯಾಬ್‌ಗಳು ಹಾಗೂ ಕುಡಿಯುವ ನೀರಿನ ಸೌಲಭ್ಯವಿದೆ. ಪರೀಕ್ಷಾ ಸೇವೆಗಳಿಗಾಗಿ ಕೊಠಡಿ 101 ರಲ್ಲಿ ಡಾ. ಮೋಹನ್‌ರಾಜ್ ಪಾಟೀಲ್ ಅವರನ್ನು ಸಂಪರ್ಕಿಸಿ."
+  },
+  "cricket_ground": {
+    "brief_en": "Cricket Ground has spectator pavilion seating, drinking water, and the Physical Education office.",
+    "brief_kn": "ಕ್ರಿಕೆಟ್ ಮೈದಾನದಲ್ಲಿ ಪ್ರೇಕ್ಷಕರ ಗ್ಯಾಲರಿ, ಕುಡಿಯುವ ನೀರು ಮತ್ತು ದೈಹಿಕ ಶಿಕ್ಷಣ ಕಚೇರಿ ಇದೆ.",
+    "detailed_en": "JNNCE Cricket Ground includes a shaded pavilion, athlete restrooms, first-aid station, and the Sports Department cabin. For ground booking or tournament details, contact Physical Director Mr. Satish Shetty.",
+    "detailed_kn": "ಕ್ರಿಕೆಟ್ ಮೈದಾನದಲ್ಲಿ ನೆರಳಿನ ಪೆವಿಲಿಯನ್, ಶೌಚಾಲಯ, ಪ್ರಥಮ ಚಿಕಿತ್ಸೆ ಮತ್ತು ಕ್ರೀಡಾ ಕಚೇರಿ ಇದೆ. ಮೈದಾನದ ಮಾಹಿತಿಗಾಗಿ ದೈಹಿಕ ನಿರ್ದೇಶಕ ಶ್ರೀ ಸತೀಶ್ ಶೆಟ್ಟಿ ಅವರನ್ನು ಸಂಪರ್ಕಿಸಿ."
+  },
+  "basketball_court": {
+    "brief_en": "Basketball Court has floodlit seating, water point, and nearby sports equipment room.",
+    "brief_kn": "ಬ್ಯಾಸ್ಕೆಟ್‌ಬಾಲ್ ಕೋರ್ಟ್ ಬಳಿ ಆಸನಗಳು, ಕುಡಿಯುವ ನೀರು ಮತ್ತು ಕ್ರೀಡಾ ಸಾಮಗ್ರಿ ಕೊಠಡಿ ಇದೆ.",
+    "detailed_en": "The Basketball Court features evening floodlights, spectator benches, and drinking water near the pavilion. Contact Sports Assistant Mr. Rajesh Naik at the adjacent sports cabin for match schedules.",
+    "detailed_kn": "ಬ್ಯಾಸ್ಕೆಟ್‌ಬಾಲ್ ಕೋರ್ಟ್‌ನಲ್ಲಿ ಫ್ಲಡ್‌ಲೈಟ್‌ಗಳು, ಆಸನಗಳು ಮತ್ತು ಕುಡಿಯುವ ನೀರಿನ ಸೌಲಭ್ಯವಿದೆ. ಪಂದ್ಯದ ವೇಳಾಪಟ್ಟಿಗಾಗಿ ಶ್ರೀ ರಾಜೇಶ್ ನಾಯ್ಕ್ ಅವರನ್ನು ಸಂಪರ್ಕಿಸಿ."
+  },
+  "tunga_hostel": {
+    "brief_en": "Tunga Hostel & Mess has a visitor reception desk, dining hall, and warden office at Gate A.",
+    "brief_kn": "ತುಂಗಾ ಹಾಸ್ಟೆಲ್ ಮತ್ತು ಮೆಸ್‌ನಲ್ಲಿ ಸಂದರ್ಶಕರ ಸ್ವಾಗತ ಡೆಸ್ಕ್, ಊಟದ ಹಾಲ್ ಮತ್ತು ವಾರ್ಡನ್ ಕಚೇರಿ ಇದೆ.",
+    "detailed_en": "Tunga Hostel & Mess provides a visitor waiting room, guest dining coupons counter, and 24/7 security desk. For parent or guest inquiries, contact Hostel Warden Mrs. Suma Kulkarni at the entrance office.",
+    "detailed_kn": "ತುಂಗಾ ಹಾಸ್ಟೆಲ್‌ನಲ್ಲಿ ಸಂದರ್ಶಕರ ವಿಶ್ರಾಂತಿ ಕೊಠಡಿ, ಅತಿಥಿ ಭೋಜನ ಕೌಂಟರ್ ಮತ್ತು 24/7 ಭದ್ರತಾ ಡೆಸ್ಕ್ ಇದೆ. ವಿಚಾರಣೆಗಾಗಿ ಪ್ರವೇಶದ್ವಾರದ ಕಚೇರಿಯಲ್ಲಿ ವಾರ್ಡನ್ ಶ್ರೀಮತಿ ಸುಮಾ ಕುಲಕರ್ಣಿ ಅವರನ್ನು ಸಂಪರ್ಕಿಸಿ."
+  }
 }

@@ -46,6 +46,10 @@ SIM_EDGE_MAX_DURATION_S: float = 4.0
 SIM_TICK_INTERVAL_S: float = 0.1
 ARRIVAL_DWELL_S: float = 3.0
 
+# In-transit Visitor Info Offer Decision Loop thresholds (seconds)
+INFO_OFFER_MIN_JOURNEY_S: float = 5.0   # Below this, skip offering info (journey too short)
+INFO_BRIEF_MAX_JOURNEY_S: float = 9.0   # Between min and this -> brief; >= this -> detailed
+
 # HAL Driver, Arduino Serial & Floor Calibration settings
 DRIVER_MODE: str = os.getenv("DRIVER_MODE", "sim").strip().lower()  # "sim", "arduino", or "remote"
 PI_BRIDGE_URL: str = os.getenv("PI_BRIDGE_URL", "http://10.232.62.230:5001").strip()

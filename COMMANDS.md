@@ -158,6 +158,8 @@ python app.py --driver sim --no-ssl
    - **🚧 Obstacle (O):** Halts autonomous escort immediately (`PAUSE` to Arduino + Kannada obstacle audio) and resumes when tapped again (`RESUME`).
    - **👣 Visitor Far (F):** Pauses escort if the visitor falls behind (`PAUSE` + Kannada wait audio) and resumes when tapped again.
    - **Manual Remote D-Pad (`POST /api/manual`):** Hold or tap **▲ / ▼ / ◀ / ▶ / STOP** (or use Arrow keys / `W A S D` / `Space` on desktop) with Slow (`140`), Cruise (`175`), or Brisk (`220`) PWM to steer the bot manually in all directions around obstacles.
+4. **Ping / Call Bot to Your Location (`POST /api/ping`):**
+   - Select your current campus node/building in the **📍 Call Bot Here** dropdown (or tap **📡 Ping GPS** when GPS Stream is active) to dispatch the bot from wherever it is to your location, where it will wait in `IDLE` for your request.
 
 ---
 

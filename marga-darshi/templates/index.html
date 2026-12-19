@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Marga-Darshi | JNNCE Campus Guide</title>
   <style>
     :root {
@@ -16,32 +16,64 @@
       --warn: #f59e0b;
       --danger: #ef4444;
     }
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, "Noto Sans Kannada", sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding: 12px;
+      padding: 10px 10px calc(76px + env(safe-area-inset-bottom));
     }
     .container { max-width: 1100px; margin: 0 auto; display: grid; gap: 12px; }
     .header {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 8px; padding: 10px 14px; background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      gap: 8px; padding: 10px 12px; background: var(--card); border: 1px solid var(--border); border-radius: 14px;
     }
-    .title { font-size: 1.15rem; font-weight: 700; color: var(--accent); }
-    .badges { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .title { font-size: 1.05rem; font-weight: 700; color: var(--accent); }
+    .badges { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
     .badge {
-      font-size: 0.78rem; padding: 4px 10px; border-radius: 999px;
+      font-size: 0.74rem; padding: 4px 9px; border-radius: 999px;
       background: #1e293b; border: 1px solid #334155; color: var(--text);
     }
     .badge.privacy { border-color: var(--good); color: #86efac; }
+    .badge.hide-mobile { display: none; }
     .grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
-    @media (min-width: 820px) { .grid { grid-template-columns: 1fr 1.15fr; } }
     .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px;
     }
-    .card h2 { margin: 0 0 10px; font-size: 0.95rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .card h2 { margin: 0 0 10px; font-size: 0.9rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+
+    /* Mobile tab switching (< 820px) */
+    .mobile-tabs {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+      background: rgba(11, 17, 32, 0.96); backdrop-filter: blur(10px);
+      border-top: 1px solid #1e293b;
+    }
+    .mobile-tab {
+      background: #111827; color: var(--muted); border: 1px solid #1f2937;
+      border-radius: 10px; padding: 9px 6px; font-size: 0.8rem; font-weight: 600;
+      min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 5px;
+    }
+    .mobile-tab.active {
+      background: rgba(56, 189, 248, 0.16); color: var(--accent); border-color: rgba(56, 189, 248, 0.55);
+    }
+    @media (max-width: 819px) {
+      .tab-panel { display: none; }
+      .tab-panel.active-panel { display: block; }
+      .bot-metrics-inline { display: none; }
+    }
+    @media (min-width: 820px) {
+      body { padding: 12px; }
+      .title { font-size: 1.15rem; }
+      .badge { font-size: 0.78rem; padding: 4px 10px; }
+      .badge.hide-mobile { display: inline-flex; }
+      .grid { grid-template-columns: 1fr 1.15fr; }
+      .mobile-tabs { display: none; }
+      .tab-panel { display: block !important; }
+      .telemetry-sensors-dup { display: none; }
+    }
 
     /* Robot Face */
     .face-wrap {
@@ -66,14 +98,47 @@
       width: 44px; height: 6px; border-radius: 4px; background: var(--accent); transition: height 0.15s;
     }
     .face.SPEAKING .mouth { height: 14px; }
-    .caption { margin-top: 10px; text-align: center; font-size: 0.95rem; color: #e2e8f0; min-height: 2.2em; }
+    .caption-box {
+      width: 100%; margin-top: 12px; padding: 10px 12px; border-radius: 10px;
+      background: #0f172a; border: 1px solid #1e293b; display: flex; flex-direction: column; gap: 6px;
+    }
+    .caption-row { display: flex; align-items: flex-start; gap: 8px; }
+    .lang-tag {
+      flex-shrink: 0; font-size: 0.68rem; font-weight: 700; padding: 2px 6px;
+      border-radius: 6px; margin-top: 2px; letter-spacing: 0.03em;
+    }
+    .lang-tag.en { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); }
+    .lang-tag.kn { background: rgba(250, 204, 21, 0.14); color: #fde047; border: 1px solid rgba(250, 204, 21, 0.35); }
+    .caption {
+      text-align: left; font-size: 0.94rem; line-height: 1.4; color: #e2e8f0; min-height: 1.4em;
+    }
+    .caption-kn {
+      text-align: left; font-size: 1.02rem; line-height: 1.5; color: #fef08a; min-height: 1.5em; font-weight: 500;
+    }
+    .info-offer-bar {
+      display: none; width: 100%; margin-top: 10px; padding: 10px; border-radius: 10px;
+      background: rgba(14, 165, 233, 0.12); border: 1px solid rgba(56, 189, 248, 0.45);
+      flex-direction: column; gap: 8px;
+    }
+    .info-offer-bar.visible { display: flex; }
+    .info-offer-title { font-size: 0.82rem; font-weight: 600; color: #7dd3fc; display: flex; justify-content: space-between; align-items: center; }
+    .info-offer-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .info-offer-actions button { min-height: 44px; font-size: 0.86rem; }
+    .info-offer-actions button.accept { background: #0284c7; }
+    .info-offer-actions button.decline { background: #334155; }
 
     /* Controls */
     .talk-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
     button {
       cursor: pointer; border: none; border-radius: 10px; padding: 10px 14px;
       font-weight: 600; font-size: 0.9rem; color: #fff; background: #2563eb;
-      touch-action: manipulation;
+      touch-action: manipulation; min-height: 44px;
+    }
+    #talk-btn { min-height: 52px; font-size: 1rem; border-radius: 12px; }
+    #talk-btn.listening { animation: pulse-rec 1.4s infinite; }
+    @keyframes pulse-rec {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
+      50% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
     }
     button:hover { opacity: 0.92; }
     button.listening { background: var(--danger); }
@@ -104,20 +169,50 @@
     .speed-row { display: flex; gap: 6px; flex-wrap: wrap; }
     .speed-btn { background: #1e293b; border: 1px solid #334155; padding: 6px 10px; font-size: 0.8rem; border-radius: 8px; }
     .speed-btn.active { background: #0284c7; border-color: var(--accent); }
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .ping-bar {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; padding: 10px;
+      background: #090e1a; border: 1px solid #1e293b; border-radius: 12px; align-items: center;
+    }
+    .ping-bar select {
+      flex: 1; min-width: 150px; padding: 9px 10px; border-radius: 10px;
+      border: 1px solid #334155; background: #0f172a; color: var(--text);
+      font-size: 0.9rem; min-height: 44px;
+    }
+    .ping-bar button { min-height: 44px; }
+    .chips {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px;
+    }
+    @media (max-width: 819px) {
+      .chips {
+        flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px;
+        -webkit-overflow-scrolling: touch; scrollbar-width: none;
+      }
+      .chips::-webkit-scrollbar { display: none; }
+      .chip { flex-shrink: 0; }
+    }
     .chip {
       background: #1e293b; color: #cbd5e1; border: 1px solid #334155;
-      padding: 6px 10px; border-radius: 999px; font-size: 0.8rem;
+      padding: 7px 12px; border-radius: 999px; font-size: 0.82rem; min-height: 38px;
+    }
+    .chip.faq {
+      background: rgba(14, 165, 233, 0.1); color: #bae6fd; border-color: rgba(56, 189, 248, 0.35);
+    }
+    .chips-label {
+      margin-top: 10px; margin-bottom: -4px; font-size: 0.72rem; font-weight: 600;
+      color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em;
     }
     .text-row { display: flex; gap: 8px; margin-top: 10px; }
     input[type="text"] {
-      flex: 1; padding: 9px 12px; border-radius: 8px; border: 1px solid #334155;
-      background: #0f172a; color: var(--text); font-size: 0.9rem;
+      flex: 1; padding: 10px 12px; border-radius: 10px; border: 1px solid #334155;
+      background: #0f172a; color: var(--text); font-size: 16px; min-height: 44px;
     }
 
     /* Map */
     svg#campus-map {
-      width: 100%; height: 320px; background: #090e1a; border-radius: 10px; border: 1px solid #1e293b;
+      width: 100%; height: 260px; background: #090e1a; border-radius: 10px; border: 1px solid #1e293b;
+    }
+    @media (min-width: 820px) {
+      svg#campus-map { height: 320px; }
     }
 
     /* Telemetry & Metrics */
@@ -142,26 +237,45 @@
       <div class="badges">
         <span class="badge" id="state-badge">STATE: IDLE</span>
         <span class="badge" id="gps-badge">GPS: OFF</span>
-        <span class="badge privacy">PII Stored: 0 bytes</span>
-        <span class="badge" id="privacy-badge">Blocked: 0</span>
+        <span class="badge privacy hide-mobile">PII Stored: 0 bytes</span>
+        <span class="badge hide-mobile" id="privacy-badge">Blocked: 0</span>
         <a class="badge" href="/map-builder" style="text-decoration:none; color:#38bdf8; border-color:#0284c7;">Map Builder</a>
       </div>
     </div>
 
     <div class="grid">
-      <div class="card">
+      <div class="card tab-panel active-panel" data-tab="bot">
         <h2>Voice &amp; Robot Face</h2>
         <div class="face-wrap">
           <div class="face" id="robot-face">
             <div class="eyes"><div class="eye"></div><div class="eye"></div></div>
             <div class="mouth"></div>
           </div>
-          <div class="caption" id="caption">Namaskara! Tap Talk or choose a JNNCE block.</div>
+          <div class="caption-box" aria-live="polite">
+            <div class="caption-row">
+              <span class="lang-tag en">EN</span>
+              <div class="caption" id="caption">Namaskara! Tap Talk or choose a JNNCE block.</div>
+            </div>
+            <div class="caption-row">
+              <span class="lang-tag kn">ಕನ್ನಡ</span>
+              <div class="caption-kn" id="caption-kn" lang="kn">ನಮಸ್ಕಾರ! ಮಾತನಾಡಲು ಒತ್ತಿ ಅಥವಾ JNNCE ಬ್ಲಾಕ್ ಆಯ್ಕೆ ಮಾಡಿ.</div>
+            </div>
+          </div>
+          <div class="info-offer-bar" id="info-offer-bar">
+            <div class="info-offer-title">
+              <span>ℹ️ Visitor Info Available / ಸಂದರ್ಶಕರ ಮಾಹಿತಿ ಲಭ್ಯ</span>
+              <span id="info-offer-tier-badge" class="badge">brief</span>
+            </div>
+            <div class="info-offer-actions">
+              <button class="accept" onclick="sendText('Yes, tell me')">Yes, tell me (ಹೌದು, ಹೇಳಿ)</button>
+              <button class="decline" onclick="sendText('No thanks')">No thanks (ಬೇಡ)</button>
+            </div>
+          </div>
         </div>
 
         <div class="talk-row">
-          <button id="talk-btn" style="flex:1; min-width: 180px;">Hold / Tap to Talk (kn-IN)</button>
-          <button id="gps-btn" class="secondary" onclick="toggleGpsStream()">GPS Stream: OFF</button>
+          <button id="talk-btn" style="flex:1; min-width: 180px;">🎙️ Tap to Talk (kn-IN)</button>
+          <button id="gps-btn" class="secondary" onclick="toggleGpsStream()">GPS: OFF</button>
         </div>
 
         <div class="safety-bar">
@@ -179,12 +293,22 @@
           <button class="chip" onclick="sendText('Beda')">No (ಬೇಡ)</button>
         </div>
 
+        <div class="chips-label">Visitor Info FAQs / ಸಂದರ್ಶಕರ ಮಾಹಿತಿ</div>
+        <div class="chips faq-chips">
+          <button class="chip faq" onclick="sendText('HOD office and chamber?')">🏢 HOD &amp; Office?</button>
+          <button class="chip faq" onclick="sendText('What amenities and facilities are there?')">🚰 Amenities?</button>
+          <button class="chip faq" onclick="sendText('Whom to contact for help?')">📞 Whom to contact?</button>
+          <button class="chip faq" onclick="sendText('Which departments are inside?')">🎓 Departments?</button>
+          <button class="chip faq" onclick="sendText('Yes, tell me')">ℹ️ Tell me more (ಹೇಳಿ)</button>
+          <button class="chip faq" onclick="sendText('No thanks')">✖️ No info (ಬೇಡ)</button>
+        </div>
+
         <div class="text-row">
-          <input id="text-input" type="text" placeholder="Type Kannada / English query (noisy room fallback)..." />
+          <input id="text-input" type="text" placeholder="Type Kannada / English query..." />
           <button onclick="submitTextInput()">Send</button>
         </div>
 
-        <div class="metrics">
+        <div class="metrics bot-metrics-inline">
           <div class="metric"><div class="k">Front Ultrasonic</div><div class="v" id="m-front">180 cm</div></div>
           <div class="metric"><div class="k">Rear Pacing</div><div class="v" id="m-rear">80 cm</div></div>
           <div class="metric"><div class="k">Escort Mode</div><div class="v" id="m-mode">Idle (0 PWM)</div></div>
@@ -192,12 +316,18 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card tab-panel" data-tab="map">
         <h2>Live 2D JNNCE Map &amp; Path</h2>
         <svg id="campus-map" viewBox="0 0 100 105" preserveAspectRatio="xMidYMid meet"></svg>
         <div class="metrics">
           <div class="metric"><div class="k">Current Node</div><div class="v" id="m-node">gate_2</div></div>
           <div class="metric"><div class="k">Path Efficiency</div><div class="v" id="m-path">Ready at Gate 2</div></div>
+        </div>
+
+        <div class="ping-bar">
+          <select id="ping-node" aria-label="Select your current campus location"></select>
+          <button id="ping-btn" onclick="pingBot()">📍 Call Bot Here</button>
+          <button id="ping-gps-btn" class="secondary" onclick="pingViaGps()" title="Call bot to nearest GPS node">📡 Ping GPS</button>
         </div>
 
         <div class="remote-wrap">
@@ -226,19 +356,31 @@
     </div>
 
     <div class="grid">
-      <div class="card">
-        <h2>Explainable Hotspot Scoreboard</h2>
+      <div class="card tab-panel" data-tab="telemetry">
+        <h2>Sensors &amp; Hotspot Scoreboard</h2>
+        <div class="metrics telemetry-sensors-dup" style="margin-bottom: 12px; margin-top: 0;">
+          <div class="metric"><div class="k">Front Ultrasonic</div><div class="v" id="m-front-mob">180 cm</div></div>
+          <div class="metric"><div class="k">Rear Pacing</div><div class="v" id="m-rear-mob">80 cm</div></div>
+          <div class="metric"><div class="k">Escort Mode</div><div class="v" id="m-mode-mob">Idle (0 PWM)</div></div>
+          <div class="metric"><div class="k">Last AI Latency</div><div class="v" id="m-ai-mob">0 ms</div></div>
+        </div>
         <table>
           <thead><tr><th>Node</th><th>Formula</th><th>Score</th></tr></thead>
           <tbody id="hotspot-body"><tr><td colspan="3" style="color:var(--muted)">Runs automatically after arrival.</td></tr></tbody>
         </table>
       </div>
-      <div class="card">
+      <div class="card tab-panel" data-tab="telemetry">
         <h2>Live Audit &amp; Telemetry Log</h2>
         <div class="logs" id="logs"></div>
       </div>
     </div>
   </div>
+
+  <nav class="mobile-tabs" aria-label="Mobile Navigation">
+    <button class="mobile-tab active" data-target="bot" onclick="switchMobileTab('bot', this)">🤖 Bot</button>
+    <button class="mobile-tab" data-target="map" onclick="switchMobileTab('map', this)">🗺️ Map &amp; Remote</button>
+    <button class="mobile-tab" data-target="telemetry" onclick="switchMobileTab('telemetry', this)">📊 Telemetry</button>
+  </nav>
 
   <audio id="bot-audio" preload="auto"></audio>
 
@@ -269,7 +411,52 @@
     async function loadMap() {
       const res = await fetch("/api/map");
       mapData = await res.json();
+      populatePingNodes();
       renderMap({ x: 92.9, y: 71.04, active_path: [], current_node: "gate_2" });
+    }
+
+    function populatePingNodes() {
+      if (!mapData || !mapData.nodes) return;
+      const sel = document.getElementById("ping-node");
+      const entries = Object.entries(mapData.nodes).sort((a, b) =>
+        (a[1].label || a[0]).localeCompare(b[1].label || b[0])
+      );
+      sel.innerHTML = entries
+        .map(([id, n]) => `<option value="${id}">${n.label || id}</option>`)
+        .join("");
+      if (mapData.nodes.gate_2) sel.value = "gate_2";
+    }
+
+    async function pingBot() {
+      unlockAudio();
+      const nodeId = document.getElementById("ping-node").value;
+      if (!nodeId) return;
+      const res = await fetch("/api/ping", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ node_id: nodeId })
+      });
+      const data = await res.json();
+      if (data.error) {
+        document.getElementById("caption").textContent = data.error;
+        return;
+      }
+      applyState(data);
+    }
+
+    async function pingViaGps() {
+      unlockAudio();
+      const res = await fetch("/api/ping", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ use_gps: true })
+      });
+      const data = await res.json();
+      if (data.error) {
+        document.getElementById("caption").textContent = data.error;
+        return;
+      }
+      applyState(data);
     }
 
     function renderMap(st) {
@@ -294,7 +481,11 @@
       }
       for (const [id, n] of Object.entries(nodes)) {
         const isCur = st.current_node === id;
-        html += `<circle cx="${n.x}" cy="${n.y}" r="${isCur ? 3.2 : 2.3}" fill="${isCur ? '#22c55e' : '#1e293b'}" stroke="#94a3b8" stroke-width="0.6" />`;
+        const isPickup = st.state === "DISPATCH" && st.pending_destination === id;
+        if (isPickup) {
+          html += `<circle cx="${n.x}" cy="${n.y}" r="5.2" fill="rgba(245,158,11,0.22)" stroke="#f59e0b" stroke-width="0.9" />`;
+        }
+        html += `<circle cx="${n.x}" cy="${n.y}" r="${isCur ? 3.2 : 2.3}" fill="${isCur ? '#22c55e' : (isPickup ? '#f59e0b' : '#1e293b')}" stroke="#94a3b8" stroke-width="0.6" />`;
         html += `<text x="${n.x}" y="${n.y + 6.5}" fill="#e2e8f0" font-size="3.2" text-anchor="middle">${n.label}</text>`;
       }
       html += `<circle cx="${st.x}" cy="${st.y}" r="3.4" fill="#38bdf8" stroke="#ffffff" stroke-width="0.9" />`;
@@ -364,10 +555,11 @@
           face.classList.add("LISTENING");
         } catch (err) {
           document.getElementById("caption").textContent = "Mic unavailable — use Quick Chips or Text Box.";
+          document.getElementById("caption-kn").textContent = "ಮೈಕ್ ಲಭ್ಯವಿಲ್ಲ — ಕ್ವಿಕ್ ಚಿಪ್ಸ್ ಅಥವಾ ಟೆಕ್ಸ್ಟ್ ಬಾಕ್ಸ್ ಬಳಸಿ.";
         }
       } else {
         isRecording = false;
-        btn.textContent = "Hold / Tap to Talk (kn-IN)";
+        btn.textContent = "🎙️ Tap to Talk (kn-IN)";
         btn.classList.remove("listening");
         face.classList.remove("LISTENING");
         if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
@@ -442,14 +634,28 @@
       if (e.key === " ") { e.preventDefault(); sendManual("stop", 0); }
     });
 
+    function switchMobileTab(tabName, btnEl) {
+      document.querySelectorAll(".mobile-tab").forEach((b) => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      document.querySelectorAll(".tab-panel").forEach((p) => {
+        p.classList.toggle("active-panel", p.dataset.tab === tabName);
+      });
+    }
+
     function applyState(st) {
       document.getElementById("state-badge").textContent = "STATE: " + st.state;
       document.getElementById("privacy-badge").textContent = "Blocked: " + st.privacy_blocked_count;
       document.getElementById("caption").textContent = st.caption || "";
+      document.getElementById("caption-kn").textContent = st.caption_kn || "";
+      const aiText = `${st.last_ai_latency_ms} ms (${st.last_ai_source})`;
       document.getElementById("m-front").textContent = st.front_cm + " cm";
       document.getElementById("m-rear").textContent = st.rear_cm + " cm";
       document.getElementById("m-mode").textContent = st.escort_mode;
-      document.getElementById("m-ai").textContent = `${st.last_ai_latency_ms} ms (${st.last_ai_source})`;
+      document.getElementById("m-ai").textContent = aiText;
+      document.getElementById("m-front-mob").textContent = st.front_cm + " cm";
+      document.getElementById("m-rear-mob").textContent = st.rear_cm + " cm";
+      document.getElementById("m-mode-mob").textContent = st.escort_mode;
+      document.getElementById("m-ai-mob").textContent = aiText;
       document.getElementById("m-node").textContent = st.current_node;
       document.getElementById("m-path").textContent = st.last_path_summary;
 
@@ -459,6 +665,15 @@
       obsBtn.classList.toggle("active", !!st.obstacle_active);
       obsBtn.textContent = st.obstacle_active ? "🛑 Obstacle Active (Tap to Clear)" : "🚧 Obstacle (O)";
       document.getElementById("far-btn").classList.toggle("active", !!st.user_far_active);
+
+      const offerBar = document.getElementById("info-offer-bar");
+      const showOffer = !!st.awaiting_info_offer && (st.state === "ESCORT" || st.state === "PAUSED_ALERT");
+      offerBar.classList.toggle("visible", showOffer);
+      if (showOffer) {
+        const tierLabel = st.info_offer_tier === "detailed" ? "Detailed" : "Brief";
+        const rem = typeof st.escort_remaining_s === "number" ? ` · ~${Math.round(st.escort_remaining_s)}s` : "";
+        document.getElementById("info-offer-tier-badge").textContent = tierLabel + rem;
+      }
 
       const gpsBadge = document.getElementById("gps-badge");
       if (st.gps_active) {
@@ -491,7 +706,7 @@
       if (gpsWatchId !== null) {
         navigator.geolocation.clearWatch(gpsWatchId);
         gpsWatchId = null;
-        btn.textContent = "GPS Stream: OFF";
+        btn.textContent = "GPS: OFF";
         btn.classList.remove("active");
         return;
       }
@@ -499,7 +714,7 @@
         alert("Geolocation is not supported in this browser.");
         return;
       }
-      btn.textContent = "GPS Stream: LIVE";
+      btn.textContent = "GPS: LIVE";
       btn.classList.add("active");
       gpsWatchId = navigator.geolocation.watchPosition(
         async (pos) => {

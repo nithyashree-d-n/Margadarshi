@@ -75,26 +75,61 @@ class MargaDarshiFSM:
         self._state: str = "IDLE"
         self._pending_destination: str | None = None
         self._awaiting_escort_confirm: bool = False
+        self._awaiting_info_offer: bool = False
+        self._info_offer_tier: str = "none"
+        self._info_offered_dest: str | None = None
+        self._info_delivered: bool = False
+        self._escort_remaining_s: float = 0.0
+        self._last_info_decision: str = "none"
         self._active_path: list[str] = []
         self._hotspot_report: dict[str, Any] | None = None
 
         start_label = self.navigator.nodes.get(config.START_NODE, {}).get("label", config.START_NODE)
+        start_kn_label = self.navigator.nodes.get(config.START_NODE, {}).get("kannada_label", start_label)
         self._last_ai_latency_ms: float = 0.0
         self._last_ai_source: str = "ready"
         self._last_path_summary: str = f"Ready at {start_label}"
         self._privacy_blocked_count: int = 0
         self._last_caption: str = "Namaskara! Tap Talk or choose a JNNCE block."
+        self._last_caption_kn: str = "ನಮಸ್ಕಾರ! ಮಾತನಾಡಲು ಒತ್ತಿ ಅಥವಾ JNNCE ಬ್ಲಾಕ್ ಆಯ್ಕೆ ಮಾಡಿ."
 
         self._pending_alert_audio: str | None = None
         self._last_alert_ts: dict[str, float] = {}
         self._logs: deque[str] = deque(maxlen=25)
         self._log(f"System initialized at {start_label}.")
 
-    def _load_facts(self) -> dict[str, str]:
+    def _load_facts(self) -> dict[str, Any]:
         if not config.CAMPUS_FACTS_PATH.exists():
             return {}
         with config.CAMPUS_FACTS_PATH.open("r", encoding="utf-8") as fh:
             return json.load(fh)
+
+    def _get_visitor_info(self, node_id: str | None, tier: str) -> tuple[str, str] | None:
+        if not node_id or node_id not in self._facts:
+            return None
+        entry = self._facts[node_id]
+        if isinstance(entry, dict):
+            if tier == "detailed":
+                en = str(entry.get("detailed_en") or entry.get("brief_en") or "").strip()
+                kn = str(entry.get("detailed_kn") or entry.get("brief_kn") or "").strip()
+            else:
+                en = str(entry.get("brief_en") or entry.get("detailed_en") or "").strip()
+                kn = str(entry.get("brief_kn") or entry.get("detailed_kn") or "").strip()
+            if en or kn:
+                return en, kn
+            return None
+        text = str(entry).strip()
+        return (text, text) if text else None
+
+    def _decide_info_offer(self, target_node: str, est_journey_s: float) -> tuple[bool, str]:
+        """Decision loop: offer visitor info only when journey time is long enough."""
+        if self._get_visitor_info(target_node, "brief") is None:
+            return False, "no_data"
+        if est_journey_s < config.INFO_OFFER_MIN_JOURNEY_S:
+            return False, "skip_short"
+        if est_journey_s >= config.INFO_BRIEF_MAX_JOURNEY_S:
+            return True, "detailed"
+        return True, "brief"
 
     def _log(self, message: str) -> None:
         stamp = time.strftime("%H:%M:%S")
@@ -118,13 +153,17 @@ class MargaDarshiFSM:
         telemetry = self.driver.get_telemetry()
         with self._lock:
             awaiting = self._awaiting_escort_confirm
+            awaiting_info = self._awaiting_info_offer
             pending_dest = self._pending_destination
+            info_dest = self._info_offered_dest
+            cur_state = self._state
 
         nlu = self.brain.understand(
             user_text=user_text,
             current_node=telemetry["current_node"],
             current_heading=telemetry["heading"],
             awaiting_escort_confirm=awaiting,
+            awaiting_info_offer=awaiting_info,
         )
 
         intent = nlu["intent"]
@@ -142,7 +181,28 @@ class MargaDarshiFSM:
 
         audio_url = "/audio/cache/greeting.mp3"
 
-        if intent == "ask_location" and destination:
+        if intent == "ask_info":
+            with self._lock:
+                rem_s = self._escort_remaining_s
+                target_info_node = destination or info_dest or pending_dest or telemetry["current_node"]
+            chosen_tier = (
+                "brief"
+                if (cur_state in {"ESCORT", "PAUSED_ALERT"} and 0.0 < rem_s < config.INFO_BRIEF_MAX_JOURNEY_S)
+                else "detailed"
+            )
+            info_pair = self._get_visitor_info(target_info_node, chosen_tier)
+            if info_pair is not None:
+                en_reply, kn_reply = info_pair
+            with self._lock:
+                self._awaiting_info_offer = False
+                self._info_delivered = True
+                self._info_offer_tier = chosen_tier
+                self._last_caption = en_reply
+                self._last_caption_kn = kn_reply
+                self._log(f"FAQ visitor info ({target_info_node}, {chosen_tier}).")
+            audio_url = self._tts(kn_reply, "/audio/cache/greeting.mp3")
+
+        elif intent == "ask_location" and destination:
             self.hotspot.record_request(destination)
             if destination == telemetry["current_node"]:
                 with self._lock:
@@ -151,6 +211,7 @@ class MargaDarshiFSM:
                     self._awaiting_escort_confirm = False
                     self._active_path = []
                     self._last_caption = en_reply
+                    self._last_caption_kn = kn_reply
                     self._log(f"Visitor already at {destination}.")
                 audio_url = self._tts(kn_reply, "/audio/cache/arrived.mp3")
             else:
@@ -166,16 +227,70 @@ class MargaDarshiFSM:
                     self._active_path = route.path
                     self._last_path_summary = f"{round(route.total_distance_m, 2):g} m ({' -> '.join(route.path)})"
                     self._last_caption = en_reply
+                    self._last_caption_kn = kn_reply
                     self._log(f"Directions to {destination}: {round(route.total_distance_m, 2):g} m.")
                 fallback = f"/audio/cache/dest_{destination}.mp3"
                 audio_url = self._tts(kn_reply, fallback)
 
+        elif awaiting_info and cur_state in {"ESCORT", "PAUSED_ALERT"} and intent in {"accept_info", "chat_yes", "confirm_escort"}:
+            with self._lock:
+                rem_s = self._escort_remaining_s
+                target_info_node = info_dest or pending_dest
+            chosen_tier = "detailed" if rem_s >= config.INFO_BRIEF_MAX_JOURNEY_S else "brief"
+            info_pair = self._get_visitor_info(target_info_node, chosen_tier)
+            if info_pair is not None:
+                en_reply, kn_reply = info_pair
+            with self._lock:
+                self._awaiting_info_offer = False
+                self._info_delivered = True
+                self._info_offer_tier = chosen_tier
+                self._last_caption = en_reply
+                self._last_caption_kn = kn_reply
+                self._log(f"Delivered {chosen_tier} visitor info (remaining ~{rem_s:.1f}s).")
+            audio_url = self._tts(kn_reply, "/audio/cache/greeting.mp3")
+
+        elif awaiting_info and cur_state in {"ESCORT", "PAUSED_ALERT"} and intent in {"decline_info", "chat_no", "decline_escort"}:
+            with self._lock:
+                self._awaiting_info_offer = False
+                self._info_delivered = False
+                self._last_caption = en_reply
+                self._last_caption_kn = kn_reply
+                self._log("Visitor declined in-transit info; continuing escort.")
+            audio_url = self._tts(kn_reply, "/audio/cache/greeting.mp3")
+
         elif intent == "confirm_escort" and pending_dest:
+            route = self.navigator.build_route(
+                start_node=telemetry["current_node"],
+                target_node=pending_dest,
+                current_heading=telemetry["heading"],
+            )
+            should_offer, tier = self._decide_info_offer(pending_dest, route.total_duration_s)
+            label = self.navigator.nodes[pending_dest]["label"]
+            kn_label = self.navigator.nodes[pending_dest].get("kannada_label", label)
+
+            if should_offer:
+                en_reply = f"Follow me! While we walk to {label}, would you like helpful visitor info about it?"
+                kn_reply = f"ನನ್ನನ್ನು ಅನುಸರಿಸಿ! ನಾವು {kn_label} ಕಡೆಗೆ ನಡೆಯುವಾಗ, ಅಲ್ಲಿನ ಸೌಲಭ್ಯಗಳು ಮತ್ತು ಕಚೇರಿ ಮಾಹಿತಿ ಬೇಕೇ?"
+                fallback_audio = "/audio/cache/follow_me.mp3"
+                audio_url = self._tts(kn_reply, fallback_audio)
+            else:
+                en_reply = "Follow me! Starting escort."
+                kn_reply = kn_reply or "ಸರಿ, ದಯವಿಟ್ಟು ನನ್ನನ್ನು ಅನುಸರಿಸಿ."
+                audio_url = "/audio/cache/follow_me.mp3"
+
             with self._lock:
                 self._awaiting_escort_confirm = False
-                self._last_caption = "Follow me! Starting escort."
-                self._log(f"Escort confirmed to {pending_dest}.")
-            audio_url = "/audio/cache/follow_me.mp3"
+                self._awaiting_info_offer = should_offer
+                self._info_offer_tier = tier
+                self._info_offered_dest = pending_dest if should_offer else None
+                self._info_delivered = False
+                self._escort_remaining_s = route.total_duration_s
+                self._last_info_decision = tier
+                self._last_caption = en_reply
+                self._last_caption_kn = kn_reply
+                self._log(
+                    f"Escort confirmed to {pending_dest} (est {route.total_duration_s:.1f}s, info decision: {tier})."
+                )
             self._start_escort_worker(target_node=pending_dest)
 
         elif intent == "decline_escort":
@@ -185,6 +300,7 @@ class MargaDarshiFSM:
                 self._awaiting_escort_confirm = False
                 self._active_path = []
                 self._last_caption = en_reply
+                self._last_caption_kn = kn_reply
                 self._log("Visitor declined escort; returning to IDLE.")
             audio_url = self._tts(kn_reply, "/audio/cache/greeting.mp3")
 
@@ -193,6 +309,7 @@ class MargaDarshiFSM:
                 if not awaiting:
                     self._state = "IDLE"
                 self._last_caption = en_reply
+                self._last_caption_kn = kn_reply
                 self._log(f"Handled unsafe/unknown query ({self._last_ai_source}).")
             audio_url = "/audio/cache/unsafe.mp3" if privacy_blocked else self._tts(
                 kn_reply, "/audio/cache/unsafe.mp3"
@@ -201,6 +318,7 @@ class MargaDarshiFSM:
         else:
             with self._lock:
                 self._last_caption = en_reply
+                self._last_caption_kn = kn_reply
                 self._log(f"Reply ({intent}): {en_reply}")
             audio_url = self._tts(kn_reply, "/audio/cache/greeting.mp3")
 
@@ -238,21 +356,29 @@ class MargaDarshiFSM:
             if self._stop_event.is_set():
                 return False
 
+            rem_s = round(sum(float(s.get("duration_s", 0.0)) for s in route_segments[idx:]), 2)
             with self._lock:
                 self._state = phase_state
+                if phase_state == "ESCORT":
+                    self._escort_remaining_s = rem_s
 
             completed = self.driver.move_segment(seg, stop_event=self._stop_event)
             if not completed:
                 return False
 
             arrived_node = seg["to"]
-            # Speak/log in-transit fact at intermediate nodes during ESCORT
+            # Speak/log in-transit fact at intermediate nodes during ESCORT only if no destination info flow is active
             is_intermediate = idx < len(route_segments) - 1
-            if phase_state == "ESCORT" and is_intermediate and arrived_node in self._facts:
-                fact = self._facts[arrived_node]
-                with self._lock:
-                    self._last_caption = fact
-                    self._log(f"In-transit fact ({arrived_node}): {fact}")
+            if phase_state == "ESCORT" and is_intermediate:
+                info_pair = self._get_visitor_info(arrived_node, "brief")
+                if info_pair is not None:
+                    en_fact, _ = info_pair
+                    kn_node_label = self.navigator.nodes.get(arrived_node, {}).get("kannada_label", arrived_node)
+                    with self._lock:
+                        if not self._awaiting_info_offer and not self._info_delivered:
+                            self._last_caption = en_fact
+                            self._last_caption_kn = f"{kn_node_label} ದಾಟುತ್ತಿದ್ದೇವೆ."
+                        self._log(f"Passing node ({arrived_node}): {en_fact}")
 
         return True
 
@@ -277,9 +403,14 @@ class MargaDarshiFSM:
             self._state = "ARRIVAL"
             self._pending_destination = None
             self._awaiting_escort_confirm = False
+            self._awaiting_info_offer = False
+            self._info_offered_dest = None
+            self._escort_remaining_s = 0.0
             self._pending_alert_audio = "/audio/cache/arrived.mp3"
             label = self.navigator.nodes[target_node]["label"]
+            kn_label = self.navigator.nodes[target_node].get("kannada_label", label)
             self._last_caption = f"Arrived at {label}!"
+            self._last_caption_kn = f"{kn_label} ತಲುಪಿದ್ದೇವೆ!"
             self._log(f"Arrived at {target_node}.")
 
         # Dwell at destination before hotspot repositioning (interruptible by Reset)
@@ -303,15 +434,115 @@ class MargaDarshiFSM:
             with self._lock:
                 self._state = "REPOSITION"
                 self._active_path = repo_route.path
+                winner_kn = self.navigator.nodes.get(winner, {}).get("kannada_label", report["winner_label"])
                 self._last_caption = f"Repositioning to hotspot: {report['winner_label']}."
+                self._last_caption_kn = f"ಹಾಟ್‌ಸ್ಪಾಟ್‌ಗೆ ತೆರಳುತ್ತಿದ್ದೇನೆ: {winner_kn}."
             if not self._execute_route([s.to_dict() for s in repo_route.segments], "REPOSITION"):
                 return
 
         with self._lock:
             self._state = "IDLE"
             self._active_path = []
-            self._last_caption = f"Ready at {self.navigator.nodes[winner]['label']}."
+            winner_label = self.navigator.nodes[winner]["label"]
+            winner_kn = self.navigator.nodes[winner].get("kannada_label", winner_label)
+            self._last_caption = f"Ready at {winner_label}."
+            self._last_caption_kn = f"{winner_kn} ಬಳಿ ಸಿದ್ಧವಾಗಿದೆ."
             self._log(f"FSM returned to IDLE at {winner}.")
+
+    def _run_ping_dispatch(self, target_node: str) -> None:
+        telemetry = self.driver.get_telemetry()
+        route = self.navigator.build_route(
+            start_node=telemetry["current_node"],
+            target_node=target_node,
+            current_heading=telemetry["heading"],
+        )
+
+        with self._lock:
+            self._state = "DISPATCH"
+            self._active_path = route.path
+            self._last_path_summary = f"{round(route.total_distance_m, 2):g} m ({' -> '.join(route.path)})"
+
+        if not self._execute_route([s.to_dict() for s in route.segments], "DISPATCH"):
+            return
+
+        label = self.navigator.nodes[target_node]["label"]
+        kn_label = self.navigator.nodes[target_node].get("kannada_label", label)
+        with self._lock:
+            self._state = "IDLE"
+            self._pending_destination = None
+            self._awaiting_escort_confirm = False
+            self._active_path = []
+            self._pending_alert_audio = "/audio/cache/arrived.mp3"
+            self._last_caption = f"Arrived at {label}! Tap Talk or choose your destination."
+            self._last_caption_kn = f"{kn_label} ಬಳಿ ತಲುಪಿದ್ದೇನೆ! ದಯವಿಟ್ಟು ನಿಮ್ಮ ಗಮ್ಯಸ್ಥಾನವನ್ನು ಕೇಳಿ."
+            self._log(f"PING: Arrived at {target_node}; waiting for visitor.")
+
+    def ping_to_location(
+        self,
+        node_id: str | None = None,
+        use_gps: bool = False,
+    ) -> dict[str, Any]:
+        """Summon the robot from its current location to the visitor's node."""
+        if use_gps or not node_id:
+            snap = self.gps.snapshot()
+            nearest = snap.get("gps_nearest_node")
+            if not nearest:
+                raise ValueError("GPS location not available yet. Enable GPS Stream or select a location.")
+            node_id = str(nearest)
+
+        if node_id not in self.navigator.nodes:
+            raise ValueError(f"Unknown campus location: '{node_id}'")
+
+        with self._worker_lock:
+            self._stop_existing_worker_locked()
+
+        telemetry = self.driver.get_telemetry()
+        node_info = self.navigator.nodes[node_id]
+        label = node_info.get("label", node_id)
+        kn_label = node_info.get("kannada_label", label)
+
+        if telemetry["current_node"] == node_id:
+            with self._lock:
+                self._state = "IDLE"
+                self._pending_destination = None
+                self._awaiting_escort_confirm = False
+                self._active_path = []
+                self._pending_alert_audio = "/audio/cache/arrived.mp3"
+                self._last_caption = f"I am already at {label}!"
+                self._last_caption_kn = f"ನಾನು ಈಗಾಗಲೇ {kn_label} ಬಳಿ ಇದ್ದೇನೆ!"
+                self._log(f"PING: Bot is already at {node_id}.")
+            return self.get_state()
+
+        self.hotspot.record_request(node_id)
+        route = self.navigator.build_route(
+            start_node=telemetry["current_node"],
+            target_node=node_id,
+            current_heading=telemetry["heading"],
+        )
+        with self._lock:
+            self._state = "DISPATCH"
+            self._pending_destination = node_id
+            self._awaiting_escort_confirm = False
+            self._active_path = route.path
+            self._last_path_summary = f"{round(route.total_distance_m, 2):g} m ({' -> '.join(route.path)})"
+            self._last_caption = f"Coming to you at {label}!"
+            self._last_caption_kn = f"{kn_label} ಬಳಿಗೆ ಬರುತ್ತಿದ್ದೇನೆ!"
+            self._log(
+                f"PING: Dispatching from {telemetry['current_node']} to {node_id} "
+                f"({round(route.total_distance_m, 2):g} m)."
+            )
+
+        with self._worker_lock:
+            self._stop_event.clear()
+            self._worker_thread = threading.Thread(
+                target=self._run_ping_dispatch,
+                args=(node_id,),
+                daemon=True,
+                name="PingDispatchWorker",
+            )
+            self._worker_thread.start()
+
+        return self.get_state()
 
     def set_obstacle(self, active: bool) -> dict[str, Any]:
         """Toggle manual/simulated front obstacle halt."""
@@ -353,14 +584,20 @@ class MargaDarshiFSM:
         with self._lock:
             self._pending_destination = None
             self._awaiting_escort_confirm = False
+            self._awaiting_info_offer = False
+            self._info_offered_dest = None
+            self._escort_remaining_s = 0.0
             self._active_path = []
             if dir_clean == "stop":
                 self._state = "IDLE"
                 self._last_caption = "Manual stop."
+                self._last_caption_kn = "ಹಸ್ತಚಾಲಿತ ನಿಲುಗಡೆ."
                 self._log("MANUAL: Robot stopped.")
             else:
+                kn_dirs = {"forward": "ಮುಂದೆ", "backward": "ಹಿಂದೆ", "left": "ಎಡಕ್ಕೆ", "right": "ಬಲಕ್ಕೆ"}
                 self._state = "MANUAL"
                 self._last_caption = f"Manual remote: {dir_clean.title()}."
+                self._last_caption_kn = f"ಹಸ್ತಚಾಲಿತ ನಿಯಂತ್ರಣ: {kn_dirs.get(dir_clean, dir_clean)}."
                 self._log(f"MANUAL: {dir_clean.title()} ({duration_ms} ms).")
         return self.get_state()
 
@@ -385,12 +622,20 @@ class MargaDarshiFSM:
             self._state = "IDLE"
             self._pending_destination = None
             self._awaiting_escort_confirm = False
+            self._awaiting_info_offer = False
+            self._info_offer_tier = "none"
+            self._info_offered_dest = None
+            self._info_delivered = False
+            self._escort_remaining_s = 0.0
+            self._last_info_decision = "none"
             self._active_path = []
             self._hotspot_report = None
             self._pending_alert_audio = None
             self._last_alert_ts.clear()
             self._last_path_summary = f"Ready at {start_label}"
+            start_kn = self.navigator.nodes.get(config.START_NODE, {}).get("kannada_label", start_label)
             self._last_caption = f"System reset. Ready at {start_label}."
+            self._last_caption_kn = f"ಮರುಹೊಂದಿಸಲಾಗಿದೆ. {start_kn} ಬಳಿ ಸಿದ್ಧವಾಗಿದೆ."
             self._log(f"System reset to IDLE at {start_label}.")
 
         return self.get_state()
@@ -400,7 +645,7 @@ class MargaDarshiFSM:
         telemetry = self.driver.get_telemetry()
         with self._lock:
             effective_state = self._state
-            if effective_state in {"ESCORT", "REPOSITION"} and (
+            if effective_state in {"ESCORT", "REPOSITION", "DISPATCH"} and (
                 telemetry["obstacle_active"] or telemetry["user_far_active"]
             ):
                 effective_state = "PAUSED_ALERT"
@@ -415,6 +660,10 @@ class MargaDarshiFSM:
                 "target_node": telemetry["target_node"],
                 "pending_destination": self._pending_destination,
                 "awaiting_escort_confirm": self._awaiting_escort_confirm,
+                "awaiting_info_offer": self._awaiting_info_offer,
+                "info_offer_tier": self._info_offer_tier,
+                "escort_remaining_s": self._escort_remaining_s,
+                "last_info_decision": self._last_info_decision,
                 "x": telemetry["x"],
                 "y": telemetry["y"],
                 "heading": telemetry["heading"],
@@ -433,6 +682,7 @@ class MargaDarshiFSM:
                 "last_path_summary": self._last_path_summary,
                 "privacy_blocked_count": self._privacy_blocked_count,
                 "caption": self._last_caption,
+                "caption_kn": self._last_caption_kn,
                 "log_line": self._logs[-1] if self._logs else "",
                 "logs": list(self._logs),
                 **self.gps.snapshot(),

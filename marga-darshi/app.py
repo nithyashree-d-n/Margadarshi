@@ -169,6 +169,20 @@ def create_app(
             active = not fsm.get_state()["user_far_active"]
         return jsonify(fsm.set_user_far(active))
 
+    @app.post("/api/ping")
+    def api_ping() -> Any:
+        payload = request.get_json(silent=True) or {}
+        node_id = payload.get("node_id")
+        use_gps = bool(payload.get("use_gps", False))
+        try:
+            state = fsm.ping_to_location(
+                node_id=str(node_id).strip() if node_id else None,
+                use_gps=use_gps,
+            )
+            return jsonify(state)
+        except ValueError as exc:
+            return jsonify({"error": str(exc)}), 400
+
     @app.post("/api/manual")
     def api_manual() -> Any:
         payload = request.get_json(silent=True) or {}

@@ -58,3 +58,4 @@ python app.py --driver remote --pi-url http://10.232.62.230:5001 --start-node ne
 Because the prototype chassis has no ultrasonic sensors or camera, open `https://<LAPTOP_IP>:5000` on your phone to:
 - Tap **🚧 Obstacle** to halt autonomous escort (`PAUSE`) if something blocks the `28 cm` corridor, and tap again to `RESUME`.
 - Use the **D-Pad Remote Controller** (**▲ Forward**, **▼ Back**, **◀ Left**, **▶ Right**, **STOP**) to manually steer around obstacles (`POST /api/manual`).
+- Use **📍 Call Bot Here** (`POST /api/ping`) to summon the bot from wherever it currently is to your selected campus node (or nearest GPS node).
