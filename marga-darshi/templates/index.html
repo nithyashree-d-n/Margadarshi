@@ -673,27 +673,29 @@
     .legend-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
 
     svg#campus-map {
-      width: 100%; height: 270px; display: block;
+      width: 100%; height: 340px; display: block;
+      background: #ffffff;
+      font-family: system-ui, -apple-system, sans-serif;
       cursor: grab; touch-action: none;
     }
     svg#campus-map:active { cursor: grabbing; }
     @media (min-width: 820px) {
-      svg#campus-map { height: 330px; }
+      svg#campus-map { height: 460px; }
     }
     @keyframes dashFlow {
-      to { stroke-dashoffset: -12; }
+      to { stroke-dashoffset: -48; }
     }
     .route-flow {
-      stroke-dasharray: 3 3;
+      stroke-dasharray: 14 10;
       animation: dashFlow 0.9s linear infinite;
     }
     @keyframes radarPulse {
-      0% { r: 3.6; opacity: 0.85; }
-      100% { r: 8.5; opacity: 0; }
+      0% { r: 22; opacity: 0.9; }
+      100% { r: 58; opacity: 0; }
     }
     .bot-pulse { animation: radarPulse 1.8s ease-out infinite; }
     .map-node-group { cursor: pointer; }
-    .map-node-group:hover circle.node-dot { stroke: var(--vanilla-custard); stroke-width: 1; }
+    .map-node-group:hover circle.node-hit { stroke: #0ea5e9; stroke-width: 3; fill: rgba(14, 165, 233, 0.14); }
 
     .map-tooltip {
       position: absolute; left: 10px; bottom: 38px; z-index: 6;
@@ -1096,7 +1098,96 @@
             <button type="button" class="map-tool-btn" onclick="zoomMap(1.22)" title="Zoom Out">-</button>
             <button type="button" class="map-tool-btn" onclick="resetMapView()" title="Reset View">Fit</button>
           </div>
-          <svg id="campus-map" viewBox="0 0 100 105" preserveAspectRatio="xMidYMid meet"></svg>
+          <svg id="campus-map" viewBox="0 0 1068 1043" preserveAspectRatio="xMidYMid meet">
+            <g id="base-map-layer">
+              <text x="530" y="34" text-anchor="middle" font-size="22" font-weight="800" fill="#0f172a">JNNCE SHIVAMOGGA — 6 ft × 6 ft (183 cm × 183 cm) PROTOTYPE</text>
+              <text x="530" y="56" text-anchor="middle" font-size="12.5" fill="#475569">Robot: 0.75×0.5 ft (22.9×15.2 cm) | All Roads: 28 cm Wide (Full Turn Clearance) | North-Up</text>
+              <rect x="75.0" y="90.0" width="878.4" height="878.4" fill="#f8fafc" stroke="#0f172a" stroke-width="3.5"/>
+              <line x1="75.0" y1="90.0" x2="75.0" y2="968.4" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="5 5"/>
+              <line x1="75.0" y1="90.0" x2="953.4" y2="90.0" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="5 5"/>
+              <text x="75.0" y="80.0" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">0ft (0cm)</text>
+              <text x="65.0" y="94.0" text-anchor="end" font-size="11" font-weight="700" fill="#1e293b">0ft (0)</text>
+              <line x1="221.4" y1="90.0" x2="221.4" y2="968.4" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="5 5"/>
+              <line x1="75.0" y1="236.4" x2="953.4" y2="236.4" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="5 5"/>
+              <text x="221.4" y="80.0" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">1ft (30cm)</text>
+              <text x="65.0" y="240.4" text-anchor="end" font-size="11" font-weight="700" fill="#1e293b">1ft (30)</text>
+              <line x1="367.8" y1="90.0" x2="367.8" y2="968.4" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="5 5"/>
+              <line x1="75.0" y1="382.8" x2="953.4" y2="382.8" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="5 5"/>
+              <text x="367.8" y="80.0" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">2ft (61cm)</text>
+              <text x="65.0" y="386.8" text-anchor="end" font-size="11" font-weight="700" fill="#1e293b">2ft (61)</text>
+              <line x1="513.7" y1="90.0" x2="513.7" y2="968.4" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="5 5"/>
+              <line x1="75.0" y1="528.7" x2="953.4" y2="528.7" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="5 5"/>
+              <text x="513.7" y="80.0" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">3ft (91cm)</text>
+              <text x="65.0" y="532.7" text-anchor="end" font-size="11" font-weight="700" fill="#1e293b">3ft (91)</text>
+              <line x1="660.1" y1="90.0" x2="660.1" y2="968.4" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="5 5"/>
+              <line x1="75.0" y1="675.1" x2="953.4" y2="675.1" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="5 5"/>
+              <text x="660.1" y="80.0" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">4ft (122cm)</text>
+              <text x="65.0" y="679.1" text-anchor="end" font-size="11" font-weight="700" fill="#1e293b">4ft (122)</text>
+              <line x1="806.5" y1="90.0" x2="806.5" y2="968.4" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="5 5"/>
+              <line x1="75.0" y1="821.5" x2="953.4" y2="821.5" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="5 5"/>
+              <text x="806.5" y="80.0" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">5ft (152cm)</text>
+              <text x="65.0" y="825.5" text-anchor="end" font-size="11" font-weight="700" fill="#1e293b">5ft (152)</text>
+              <line x1="952.9" y1="90.0" x2="952.9" y2="968.4" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="5 5"/>
+              <line x1="75.0" y1="967.9" x2="953.4" y2="967.9" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="5 5"/>
+              <text x="952.9" y="80.0" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">6ft (183cm)</text>
+              <text x="65.0" y="971.9" text-anchor="end" font-size="11" font-weight="700" fill="#1e293b">6ft (183)</text>
+              <polyline points="891.0,109.2 891.0,949.2" fill="none" stroke="#334155" stroke-width="124.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <polyline points="891.0,109.2 891.0,949.2" fill="none" stroke="#fde047" stroke-width="2" stroke-dasharray="8 8"/>
+              <polyline points="286.2,272.4 891.0,272.4" fill="none" stroke="#64748b" stroke-width="134.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <polyline points="286.2,493.2 891.0,493.2" fill="none" stroke="#64748b" stroke-width="134.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <polyline points="286.2,714.0 891.0,714.0" fill="none" stroke="#64748b" stroke-width="134.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <polyline points="286.2,901.2 689.4,901.2" fill="none" stroke="#64748b" stroke-width="124.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <polyline points="286.2,272.4 286.2,901.2" fill="none" stroke="#64748b" stroke-width="134.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <polyline points="689.4,272.4 689.4,901.2" fill="none" stroke="#64748b" stroke-width="134.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="89.4" y="104.4" width="120.0" height="91.2" rx="3" fill="#e9d5ff" stroke="#7e22ce" stroke-width="1.8"/>
+              <text x="151.8" y="149.6" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0f172a">Tunga Hostel &amp; Mess</text>
+              <rect x="233.4" y="104.4" width="115.2" height="91.2" rx="3" fill="#dcfce7" stroke="#15803d" stroke-width="1.8"/>
+              <text x="291.0" y="149.6" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0f172a">Basketball Court</text>
+              <ellipse cx="593.4000000000001" cy="150.0" rx="220.8" ry="45.6" fill="#bbf7d0" stroke="#16a34a" stroke-width="1.8"/>
+              <text x="593.4" y="149.6" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0f172a">JNNCE Cricket Ground</text>
+              <rect x="89.4" y="349.2" width="120.0" height="72.0" rx="3" fill="#fed7aa" stroke="#c2410c" stroke-width="1.8"/>
+              <text x="151.8" y="389.6" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0f172a">Civil Block</text>
+              <rect x="363.0" y="349.2" width="62.4" height="72.0" rx="3" fill="#bbf7d0" stroke="#16a34a" stroke-width="1.8"/>
+              <text x="391.8" y="389.6" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0f172a">Lawn</text>
+              <rect x="439.8" y="349.2" width="172.8" height="72.0" rx="3" fill="#fed7aa" stroke="#c2410c" stroke-width="1.8"/>
+              <text x="526.2" y="389.6" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0f172a">OB Block</text>
+              <rect x="766.2" y="344.4" width="62.4" height="38.4" rx="3" fill="#fed7aa" stroke="#c2410c" stroke-width="1.8"/>
+              <text x="795.0" y="365.6" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0f172a">IS / EC / ETE</text>
+              <rect x="766.2" y="387.6" width="62.4" height="38.4" rx="3" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="1.8"/>
+              <text x="795.0" y="408.8" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0f172a">Admin Block</text>
+              <rect x="89.4" y="570.0" width="120.0" height="72.0" rx="3" fill="#99f6e4" stroke="#0f766e" stroke-width="1.8"/>
+              <text x="151.8" y="610.4" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0f172a">Library &amp; AI/ML</text>
+              <rect x="363.0" y="570.0" width="86.4" height="72.0" rx="3" fill="#e2e8f0" stroke="#475569" stroke-width="1.8"/>
+              <text x="406.2" y="610.4" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0f172a">Bus Shelter</text>
+              <rect x="459.0" y="565.2" width="158.4" height="33.6" rx="3" fill="#fed7aa" stroke="#c2410c" stroke-width="1.8"/>
+              <text x="535.8" y="581.6" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0f172a">EEE Block</text>
+              <rect x="459.0" y="603.6" width="62.4" height="38.4" rx="3" fill="#fed7aa" stroke="#c2410c" stroke-width="1.8"/>
+              <text x="487.8" y="624.8" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0f172a">Mech</text>
+              <rect x="531.0" y="603.6" width="86.4" height="38.4" rx="3" fill="#fde68a" stroke="#b45309" stroke-width="1.8"/>
+              <text x="574.2" y="624.8" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0f172a">IDEA Lab</text>
+              <rect x="766.2" y="570.0" width="62.4" height="72.0" rx="3" fill="#fed7aa" stroke="#c2410c" stroke-width="1.8"/>
+              <text x="795.0" y="610.4" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0f172a">CS &amp; DS</text>
+              <rect x="89.4" y="790.8" width="120.0" height="57.6" rx="3" fill="#e9d5ff" stroke="#7e22ce" stroke-width="1.8"/>
+              <text x="151.8" y="821.6" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0f172a">Krishna Hostel</text>
+              <rect x="391.8" y="786.0" width="192.0" height="52.8" rx="3" fill="#fde68a" stroke="#b45309" stroke-width="1.8"/>
+              <text x="487.8" y="812.0" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0f172a">New CSE Block</text>
+              <rect x="766.2" y="790.8" width="62.4" height="72.0" rx="3" fill="#fed7aa" stroke="#c2410c" stroke-width="1.8"/>
+              <text x="795.0" y="831.2" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0f172a">STEP</text>
+              <circle cx="891.0" cy="272.4" r="8" fill="#0ea5e9" stroke="#0f172a" stroke-width="2"/>
+              <rect x="903.0" y="262.4" width="66" height="20" rx="4" fill="#0ea5e9" stroke="#0f172a" stroke-width="1"/>
+              <text x="936.0" y="276.4" text-anchor="middle" font-size="10" font-weight="800" fill="#ffffff">GATE 4</text>
+              <circle cx="891.0" cy="493.2" r="8" fill="#eab308" stroke="#0f172a" stroke-width="2"/>
+              <rect x="903.0" y="483.2" width="66" height="20" rx="4" fill="#eab308" stroke="#0f172a" stroke-width="1"/>
+              <text x="936.0" y="497.2" text-anchor="middle" font-size="10" font-weight="800" fill="#ffffff">GATE 3</text>
+              <circle cx="891.0" cy="714.0" r="8" fill="#ef4444" stroke="#0f172a" stroke-width="2"/>
+              <rect x="903.0" y="704.0" width="66" height="20" rx="4" fill="#ef4444" stroke="#0f172a" stroke-width="1"/>
+              <text x="936.0" y="718.0" text-anchor="middle" font-size="10" font-weight="800" fill="#ffffff">GATE 2</text>
+              <text x="891.0" y="608.4" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fde047" transform="rotate(-90 891.0 608.4)">SAVALANGA ROAD</text>
+              <g transform="translate(1010, 125)"><circle r="22" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/><text y="-8" text-anchor="middle" font-size="12" font-weight="800" fill="#dc2626">N</text><text y="16" text-anchor="middle" font-size="9" font-weight="700" fill="#334155">S</text><text x="13" y="4" text-anchor="middle" font-size="9" font-weight="700" fill="#334155">E</text><text x="-13" y="4" text-anchor="middle" font-size="9" font-weight="700" fill="#334155">W</text></g>
+              <text x="75.0" y="1002.4" font-size="11.5" font-weight="700" fill="#0f172a">Outer Box: 6 ft × 6 ft (183 × 183 cm) | Robot: 0.75 × 0.5 ft (22.9 × 15.2 cm) | Drivable Roads: 28 cm wide</text>
+            </g>
+            <g id="map-overlay-layer"></g>
+          </svg>
           <div class="map-tooltip" id="map-tooltip"></div>
           <div class="map-legend">
             <span class="legend-item">🍄 Bot</span>
@@ -1210,8 +1301,18 @@
     let audioChunks = [];
     let isRecording = false;
 
+    // Exact jnnce_6ftx6ft_map.svg coordinate space (0..1068 x 0..1043)
+    const SVG_W = 1068;
+    const SVG_H = 1043;
+    const MAP_ORIGIN_X = 75.0;
+    const MAP_ORIGIN_Y = 90.0;
+    const MAP_SPAN = 878.4;
+
+    function mapX(x) { return MAP_ORIGIN_X + (x / 100) * MAP_SPAN; }
+    function mapY(y) { return MAP_ORIGIN_Y + (y / 100) * MAP_SPAN; }
+
     // Interactive SVG Pan & Zoom state
-    let viewBox = { x: 0, y: 0, w: 100, h: 105 };
+    let viewBox = { x: 0, y: 0, w: SVG_W, h: SVG_H };
     let isPanning = false;
     let panStart = { x: 0, y: 0 };
 
@@ -1223,14 +1324,14 @@
     function zoomMap(factor) {
       const cx = viewBox.x + viewBox.w / 2;
       const cy = viewBox.y + viewBox.h / 2;
-      const nw = Math.min(130, Math.max(28, viewBox.w * factor));
-      const nh = nw * 1.05;
+      const nw = Math.min(1600, Math.max(260, viewBox.w * factor));
+      const nh = nw * (SVG_H / SVG_W);
       viewBox = { x: cx - nw / 2, y: cy - nh / 2, w: nw, h: nh };
       applyViewBox();
     }
 
     function resetMapView() {
-      viewBox = { x: 0, y: 0, w: 100, h: 105 };
+      viewBox = { x: 0, y: 0, w: SVG_W, h: SVG_H };
       applyViewBox();
     }
 
@@ -1350,7 +1451,8 @@
     function renderMap(st) {
       lastState = st;
       if (!mapData) return;
-      const svg = document.getElementById("campus-map");
+      const overlay = document.getElementById("map-overlay-layer");
+      if (!overlay) return;
       const nodes = mapData.nodes;
       const pathSet = new Set();
       const ap = st.active_path || [];
@@ -1359,72 +1461,63 @@
         pathSet.add(ap[i + 1] + "->" + ap[i]);
       }
 
-      const isLight = document.documentElement.getAttribute("data-theme") === "light";
-      const gridStroke = isLight ? "rgba(0,95,115,0.14)" : "rgba(10,147,150,0.12)";
-      const distColor = isLight ? "#004b5c" : "#94d2bd";
-      const labelColor = isLight ? "#001219" : "#e9d8a6";
-      const idleRoadColor = isLight ? "#0a9396" : "#005f73";
-      const idleDashColor = isLight ? "#ffffff" : "#e9d8a6";
-
       let html = `
         <defs>
-          <pattern id="campus-grid" width="8" height="8" patternUnits="userSpaceOnUse">
-            <path d="M 8 0 L 0 0 0 8" fill="none" stroke="${gridStroke}" stroke-width="0.22" />
-          </pattern>
           <filter id="glow-cyan" x="-40%" y="-40%" width="180%" height="180%">
-            <feGaussianBlur stdDeviation="0.9" result="blur" />
+            <feGaussianBlur stdDeviation="5" result="blur" />
             <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
           </filter>
         </defs>
-        <rect x="-50" y="-50" width="220" height="220" fill="url(#campus-grid)" />
       `;
 
+      // Highlight active navigation route on top of the exact SVG map roads
       for (const e of mapData.edges) {
         if (e.from > e.to) continue;
+        if (!pathSet.has(e.from + "->" + e.to)) continue;
         const n1 = nodes[e.from], n2 = nodes[e.to];
-        const active = pathSet.has(e.from + "->" + e.to);
-        if (active) {
-          html += `<line x1="${n1.x}" y1="${n1.y}" x2="${n2.x}" y2="${n2.y}" stroke="#ca6702" stroke-width="3.2" stroke-linecap="round" opacity="0.55" />`;
-          html += `<line class="route-flow" x1="${n1.x}" y1="${n1.y}" x2="${n2.x}" y2="${n2.y}" stroke="#ee9b00" stroke-width="1.6" stroke-linecap="round" />`;
-        } else {
-          html += `<line x1="${n1.x}" y1="${n1.y}" x2="${n2.x}" y2="${n2.y}" stroke="${idleRoadColor}" stroke-width="1.8" stroke-linecap="round" opacity="${isLight ? 0.55 : 0.65}" />`;
-          html += `<line x1="${n1.x}" y1="${n1.y}" x2="${n2.x}" y2="${n2.y}" stroke="${idleDashColor}" stroke-width="0.45" stroke-dasharray="1.2 1.6" opacity="${isLight ? 0.75 : 0.45}" />`;
-        }
-        const mx = (n1.x + n2.x) / 2, my = (n1.y + n2.y) / 2;
-        html += `<text x="${mx}" y="${my - 1.5}" fill="${distColor}" font-family="monospace" font-size="2.6" font-weight="600" text-anchor="middle">${e.distance_m}m</text>`;
+        if (!n1 || !n2) continue;
+        const x1 = mapX(n1.x), y1 = mapY(n1.y);
+        const x2 = mapX(n2.x), y2 = mapY(n2.y);
+        html += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ca6702" stroke-width="24" stroke-linecap="round" opacity="0.55" />`;
+        html += `<line class="route-flow" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#facc15" stroke-width="11" stroke-linecap="round" />`;
       }
 
+      // Subtle interactive node hit-targets (preserves exact SVG map visuals without node clutter)
       for (const [id, n] of Object.entries(nodes)) {
+        const sx = mapX(n.x), sy = mapY(n.y);
         const isCur = st.current_node === id;
         const isPickup = st.state === "DISPATCH" && st.pending_destination === id;
         html += `<g class="map-node-group" onclick="selectMapNode('${id}')" onmouseenter="showNodeTooltip('${id}')" onmouseleave="hideNodeTooltip()">`;
+        html += `<circle class="node-hit" cx="${sx}" cy="${sy}" r="20" fill="transparent" />`;
         if (isPickup) {
-          html += `<rect x="${n.x - 4.4}" y="${n.y - 4.4}" width="8.8" height="8.8" rx="1.6" fill="rgba(238,155,0,0.28)" stroke="#ee9b00" stroke-width="0.9" />`;
+          html += `<circle cx="${sx}" cy="${sy}" r="24" fill="rgba(238,155,0,0.3)" stroke="#ee9b00" stroke-width="4" />`;
+          html += `<text x="${sx}" y="${sy + 7}" fill="#0f172a" font-size="20" font-weight="800" text-anchor="middle">?</text>`;
+        } else if (isCur) {
+          html += `<circle cx="${sx}" cy="${sy}" r="18" fill="rgba(16,185,129,0.22)" stroke="#10b981" stroke-width="3.5" />`;
         }
-        html += `<rect class="node-dot" x="${n.x - (isCur ? 3 : 2.2)}" y="${n.y - (isCur ? 3 : 2.2)}" width="${isCur ? 6 : 4.4}" height="${isCur ? 6 : 4.4}" rx="1.2" fill="${isCur ? '#94d2bd' : (isPickup ? '#ee9b00' : '#005f73')}" stroke="${isCur ? (isLight ? '#001219' : '#e9d8a6') : (isLight ? '#001219' : '#94d2bd')}" stroke-width="0.7" />`;
-        if (isPickup) {
-          html += `<text x="${n.x}" y="${n.y + 1.1}" fill="#001219" font-family="monospace" font-size="3.1" font-weight="800" text-anchor="middle">?</text>`;
-        }
-        html += `<text x="${n.x}" y="${n.y + 6.8}" fill="${labelColor}" font-size="3.0" font-weight="600" text-anchor="middle">${n.label}</text>`;
         html += `</g>`;
       }
 
+      // GPS marker (if active)
       if (st.gps_active && typeof st.gps_x === "number" && typeof st.gps_y === "number") {
-        const accR = Math.min(12, Math.max(3.5, (st.gps_accuracy_m || 5) * 0.35));
-        html += `<circle cx="${st.gps_x}" cy="${st.gps_y}" r="${accR}" fill="rgba(148,210,189,0.16)" stroke="#94d2bd" stroke-width="0.45" />`;
-        html += `<circle cx="${st.gps_x}" cy="${st.gps_y}" r="2.1" fill="#94d2bd" stroke="#001219" stroke-width="0.55" />`;
+        const gx = mapX(st.gps_x), gy = mapY(st.gps_y);
+        const accR = Math.min(90, Math.max(24, (st.gps_accuracy_m || 5) * 3.0));
+        html += `<circle cx="${gx}" cy="${gy}" r="${accR}" fill="rgba(14,165,233,0.16)" stroke="#0ea5e9" stroke-width="3" />`;
+        html += `<circle cx="${gx}" cy="${gy}" r="13" fill="#0ea5e9" stroke="#0f172a" stroke-width="3" />`;
       }
 
-      html += `<circle class="bot-pulse" cx="${st.x}" cy="${st.y}" r="4.2" fill="none" stroke="#ee9b00" stroke-width="0.7" />`;
-      html += `<rect x="${st.x - 3.3}" y="${st.y - 3.3}" width="6.6" height="6.6" rx="1.8" fill="#ae2012" stroke="#e9d8a6" stroke-width="0.85" filter="url(#glow-cyan)" />`;
-      html += `<circle cx="${st.x}" cy="${st.y}" r="1.4" fill="#ee9b00" />`;
+      // Live Robot marker
+      const bx = mapX(st.x), by = mapY(st.y);
+      html += `<circle class="bot-pulse" cx="${bx}" cy="${by}" r="22" fill="none" stroke="#ee9b00" stroke-width="4.5" />`;
+      html += `<rect x="${bx - 18}" y="${by - 18}" width="36" height="36" rx="9" fill="#ae2012" stroke="#fef3c7" stroke-width="4" filter="url(#glow-cyan)" />`;
+      html += `<circle cx="${bx}" cy="${by}" r="7" fill="#ee9b00" />`;
       if (typeof st.heading === "number") {
         const rad = (st.heading * Math.PI) / 180;
-        const hx = st.x + Math.sin(rad) * 6.0;
-        const hy = st.y - Math.cos(rad) * 6.0;
-        html += `<line x1="${st.x}" y1="${st.y}" x2="${hx.toFixed(2)}" y2="${hy.toFixed(2)}" stroke="#ee9b00" stroke-width="1.35" stroke-linecap="round" />`;
+        const hx = bx + Math.sin(rad) * 34;
+        const hy = by - Math.cos(rad) * 34;
+        html += `<line x1="${bx}" y1="${by}" x2="${hx.toFixed(2)}" y2="${hy.toFixed(2)}" stroke="#ee9b00" stroke-width="6.5" stroke-linecap="round" />`;
       }
-      svg.innerHTML = html;
+      overlay.innerHTML = html;
     }
 
     async function sendText(text) {
