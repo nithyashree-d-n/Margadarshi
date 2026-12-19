@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import argparse
+import json
+import time
 from typing import Any
 
-from flask import Flask, jsonify, render_template, request, send_from_directory
+from flask import Flask, Response, jsonify, render_template, request, send_from_directory, stream_with_context
 
 import config
 from audio.generate_cache import ensure_cache
@@ -39,13 +41,91 @@ def create_app(
     def index() -> str:
         return render_template("index.html")
 
+    @app.get("/map-builder")
+    def map_builder() -> str:
+        return render_template("map_builder.html")
+
     @app.get("/api/map")
     def api_map() -> Any:
         return jsonify(fsm.get_map_data())
 
+    @app.post("/api/map/save")
+    def api_map_save() -> Any:
+        payload = request.get_json(silent=True) or {}
+        nodes = payload.get("nodes")
+        edges = payload.get("edges")
+        if not isinstance(nodes, dict) or not nodes or not isinstance(edges, list):
+            return jsonify({"error": "Payload must include non-empty 'nodes' dict and 'edges' list."}), 400
+        for edge in edges:
+            src, dst = edge.get("from"), edge.get("to")
+            if src not in nodes or dst not in nodes:
+                return jsonify({"error": f"Edge references unknown node: {src} -> {dst}"}), 400
+
+        doc = {
+            "campus": str(payload.get("campus") or "JNNCE, Navule, Shivamogga — Live Mapped"),
+            "nodes": nodes,
+            "edges": edges,
+        }
+        config.CAMPUS_MAP_PATH.write_text(json.dumps(doc, indent=2, ensure_ascii=False), encoding="utf-8")
+
+        facts = fsm._facts.copy()
+        for nid, ndata in nodes.items():
+            if nid not in facts:
+                facts[nid] = f"{ndata.get('label', nid)} at JNNCE Shivamogga campus."
+        config.CAMPUS_FACTS_PATH.write_text(json.dumps(facts, indent=2, ensure_ascii=False), encoding="utf-8")
+
+        data = fsm.reload_map()
+        return jsonify({"ok": True, "map": data})
+
     @app.get("/api/state")
     def api_state() -> Any:
         return jsonify(fsm.get_state(consume_alert=True))
+
+    @app.post("/api/gps")
+    def api_gps() -> Any:
+        payload = request.get_json(silent=True) or {}
+        if "lat" not in payload or "lon" not in payload:
+            return jsonify({"error": "Missing lat/lon"}), 400
+        try:
+            lat = float(payload["lat"])
+            lon = float(payload["lon"])
+            acc = float(payload.get("accuracy_m", 10.0))
+            spd = float(payload["speed_mps"]) if payload.get("speed_mps") is not None else None
+            hdg = float(payload["heading_deg"]) if payload.get("heading_deg") is not None else None
+            snap = payload.get("snap_enabled")
+        except (TypeError, ValueError):
+            return jsonify({"error": "Invalid GPS numeric fields"}), 400
+
+        state = fsm.update_gps(
+            lat=lat,
+            lon=lon,
+            accuracy_m=acc,
+            speed_mps=spd,
+            heading_deg=hdg,
+            snap_enabled=bool(snap) if snap is not None else None,
+        )
+        return jsonify(state)
+
+    @app.get("/api/stream")
+    def api_stream() -> Response:
+        def _events():
+            last_blob = ""
+            last_beat = 0.0
+            while True:
+                st = fsm.get_state(consume_alert=True)
+                blob = json.dumps(st, separators=(",", ":"))
+                now = time.time()
+                if blob != last_blob or (now - last_beat) >= 2.0 or st.get("alert_audio_url"):
+                    last_blob = blob
+                    last_beat = now
+                    yield f"data: {blob}\n\n"
+                time.sleep(0.35)
+
+        return Response(
+            stream_with_context(_events()),
+            mimetype="text/event-stream",
+            headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+        )
 
     @app.post("/api/talk")
     def api_talk() -> Any:
@@ -109,13 +189,51 @@ def main() -> None:
     parser.add_argument("--mock-llm", action="store_true", help="Run with 0-token mock LLM mode")
     parser.add_argument(
         "--driver",
-        choices=["sim", "arduino"],
+        choices=["sim", "arduino", "remote"],
         default=None,
-        help="Select HAL driver (sim or arduino)",
+        help="Select HAL driver (sim, arduino, or remote Pi bridge)",
+    )
+    parser.add_argument(
+        "--pi-url",
+        default=None,
+        help="Pi motor bridge URL when using --driver remote (e.g. http://10.232.62.230:5001)",
+    )
+    parser.add_argument(
+        "--start-node",
+        default=None,
+        help="Initial robot node ID (e.g. second_gate, new_cse_block, idea_lab)",
+    )
+    parser.add_argument(
+        "--start-heading",
+        type=float,
+        default=None,
+        help="Initial robot compass heading in degrees (0=N, 90=E, 180=S, 270=W)",
+    )
+    parser.add_argument(
+        "--real-road",
+        action="store_true",
+        help="Use actual campus_map.json edge distances (m) instead of 1m demo floor edges",
+    )
+    parser.add_argument(
+        "--distance-scale",
+        type=float,
+        default=None,
+        help="Scale multiplier for --real-road (default: 1.0 = 1:1 real meters)",
     )
     parser.add_argument("--no-ssl", action="store_true", help="Run plain HTTP instead of adhoc HTTPS")
     parser.add_argument("--port", type=int, default=config.SERVER_PORT, help="Server port")
     args = parser.parse_args()
+
+    if args.pi_url:
+        config.PI_BRIDGE_URL = args.pi_url.strip()
+    if args.start_node:
+        config.START_NODE = args.start_node.strip()
+    if args.start_heading is not None:
+        config.START_HEADING_DEG = args.start_heading
+    if args.real_road:
+        config.USE_REAL_DISTANCE = True
+    if args.distance_scale is not None:
+        config.DISTANCE_SCALE = args.distance_scale
 
     ensure_cache(overwrite=False)
     app = create_app(

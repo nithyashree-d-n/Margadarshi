@@ -1,28 +1,378 @@
 {
-  "campus": "Jawaharlal Nehru New College of Engineering (JNNCE), Navule, Shivamogga",
+  "campus": "JNNCE Shivamogga — 6 ft x 6 ft (183 x 183 cm) Floor Prototype (0.75x0.5 ft Robot)",
   "nodes": {
-    "main_gate": {
-      "label": "JNNCE Main Gate",
-      "kannada_label": "ಜೆಎನ್‌ಎನ್‌ಸಿಇ ಮುಖ್ಯ ದ್ವಾರ",
-      "x": 50,
-      "y": 90,
+    "gate_2": {
+      "label": "Gate 2",
+      "kannada_label": "ಗೇಟ್ 2",
+      "x": 92.9,
+      "y": 71.04,
+      "x_cm": 170,
+      "y_cm": 130,
       "base_priority": 10,
-      "peak_hours": [8, 9, 10],
+      "peak_hours": [
+        8,
+        9,
+        10,
+        16,
+        17
+      ],
       "aliases": [
-        "main gate",
-        "entrance",
-        "gate",
-        "ಮುಖ್ಯ ದ್ವಾರ",
-        "ಗೇಟ್"
+        "gate 2",
+        "second gate",
+        "2nd gate",
+        "ಗೇಟ್ 2"
+      ]
+    },
+    "gate_3": {
+      "label": "Gate 3",
+      "kannada_label": "ಗೇಟ್ 3",
+      "x": 92.9,
+      "y": 45.9,
+      "x_cm": 170,
+      "y_cm": 84,
+      "base_priority": 8,
+      "peak_hours": [
+        8,
+        9,
+        10
+      ],
+      "aliases": [
+        "gate 3",
+        "third gate",
+        "3rd gate",
+        "ಗೇಟ್ 3"
+      ]
+    },
+    "gate_4": {
+      "label": "Gate 4",
+      "kannada_label": "ಗೇಟ್ 4",
+      "x": 92.9,
+      "y": 20.77,
+      "x_cm": 170,
+      "y_cm": 38,
+      "base_priority": 7,
+      "peak_hours": [
+        15,
+        16,
+        17
+      ],
+      "aliases": [
+        "gate 4",
+        "fourth gate",
+        "4th gate",
+        "ಗೇಟ್ 4"
+      ]
+    },
+    "j_front_par": {
+      "label": "STEP / Bottom Corner",
+      "kannada_label": "ಸ್ಟೆಪ್ ಕಾರ್ನರ್",
+      "x": 69.95,
+      "y": 92.35,
+      "x_cm": 128,
+      "y_cm": 169,
+      "base_priority": 1,
+      "peak_hours": [],
+      "aliases": [
+        "step corner"
+      ]
+    },
+    "j_front_2": {
+      "label": "Gate 2 Junction",
+      "kannada_label": "ಗೇಟ್ 2 ಜಂಕ್ಷನ್",
+      "x": 69.95,
+      "y": 71.04,
+      "x_cm": 128,
+      "y_cm": 130,
+      "base_priority": 1,
+      "peak_hours": [],
+      "aliases": [
+        "gate 2 junction"
+      ]
+    },
+    "j_front_3": {
+      "label": "Gate 3 Junction",
+      "kannada_label": "ಗೇಟ್ 3 ಜಂಕ್ಷನ್",
+      "x": 69.95,
+      "y": 45.9,
+      "x_cm": 128,
+      "y_cm": 84,
+      "base_priority": 1,
+      "peak_hours": [],
+      "aliases": [
+        "gate 3 junction"
+      ]
+    },
+    "j_front_4": {
+      "label": "Gate 4 Junction",
+      "kannada_label": "ಗೇಟ್ 4 ಜಂಕ್ಷನ್",
+      "x": 69.95,
+      "y": 20.77,
+      "x_cm": 128,
+      "y_cm": 38,
+      "base_priority": 1,
+      "peak_hours": [],
+      "aliases": [
+        "gate 4 junction"
+      ]
+    },
+    "j_mid_par": {
+      "label": "New CSE Bottom Road",
+      "kannada_label": "ಹೊಸ ಸಿಎಸ್ಇ ಕೆಳ ರೋಡ್",
+      "x": 46.99,
+      "y": 92.35,
+      "x_cm": 86,
+      "y_cm": 169,
+      "base_priority": 1,
+      "peak_hours": [],
+      "aliases": [
+        "new cse bottom road"
+      ]
+    },
+    "j_mid_2": {
+      "label": "New CSE / IDEA Junction",
+      "kannada_label": "ಹೊಸ ಸಿಎಸ್ಇ / ಐಡಿಯಾ ಜಂಕ್ಷನ್",
+      "x": 46.99,
+      "y": 71.04,
+      "x_cm": 86,
+      "y_cm": 130,
+      "base_priority": 1,
+      "peak_hours": [],
+      "aliases": [
+        "new cse junction"
+      ]
+    },
+    "j_inner_par": {
+      "label": "Krishna Hostel Corner",
+      "kannada_label": "ಕೃಷ್ಣ ಹಾಸ್ಟೆಲ್ ಕಾರ್ನರ್",
+      "x": 24.04,
+      "y": 92.35,
+      "x_cm": 44,
+      "y_cm": 169,
+      "base_priority": 1,
+      "peak_hours": [],
+      "aliases": [
+        "krishna corner"
+      ]
+    },
+    "j_inner_2": {
+      "label": "Gate 2 Inner Junction",
+      "kannada_label": "ಗೇಟ್ 2 ಒಳ ಜಂಕ್ಷನ್",
+      "x": 24.04,
+      "y": 71.04,
+      "x_cm": 44,
+      "y_cm": 130,
+      "base_priority": 1,
+      "peak_hours": [],
+      "aliases": [
+        "inner junction 2"
+      ]
+    },
+    "j_inner_3": {
+      "label": "Library Junction",
+      "kannada_label": "ಗ್ರಂಥಾಲಯ ಜಂಕ್ಷನ್",
+      "x": 24.04,
+      "y": 45.9,
+      "x_cm": 44,
+      "y_cm": 84,
+      "base_priority": 1,
+      "peak_hours": [],
+      "aliases": [
+        "library junction"
+      ]
+    },
+    "j_inner_4": {
+      "label": "Cricket Junction",
+      "kannada_label": "ಕ್ರಿಕೆಟ್ ಮೈದಾನ ಜಂಕ್ಷನ್",
+      "x": 24.04,
+      "y": 20.77,
+      "x_cm": 44,
+      "y_cm": 38,
+      "base_priority": 1,
+      "peak_hours": [],
+      "aliases": [
+        "cricket junction"
+      ]
+    },
+    "step_building": {
+      "label": "STEP Building",
+      "kannada_label": "ಸ್ಟೆಪ್ ಕಟ್ಟಡ",
+      "x": 81.97,
+      "y": 83.61,
+      "x_cm": 150,
+      "y_cm": 153,
+      "base_priority": 5,
+      "peak_hours": [],
+      "aliases": [
+        "step",
+        "step building",
+        "ಸ್ಟೆಪ್"
+      ]
+    },
+    "new_cse_block": {
+      "label": "New CSE Block",
+      "kannada_label": "ಹೊಸ ಸಿಎಸ್‌ಇ ವಿಭಾಗ",
+      "x": 46.99,
+      "y": 81.97,
+      "x_cm": 86,
+      "y_cm": 150,
+      "base_priority": 10,
+      "peak_hours": [
+        9,
+        10,
+        11,
+        14,
+        15
+      ],
+      "aliases": [
+        "new cse",
+        "new cs",
+        "new cse block",
+        "ಹೊಸ ಸಿಎಸ್ಇ"
+      ]
+    },
+    "krishna_hostel": {
+      "label": "Krishna Boys Hostel",
+      "kannada_label": "ಕೃಷ್ಣ ಬಾಲಕರ ಹಾಸ್ಟೆಲ್",
+      "x": 8.2,
+      "y": 83.06,
+      "x_cm": 15,
+      "y_cm": 152,
+      "base_priority": 4,
+      "peak_hours": [],
+      "aliases": [
+        "krishna",
+        "krishna hostel",
+        "ಕೃಷ್ಣ ಹಾಸ್ಟೆಲ್"
+      ]
+    },
+    "cs_ds_block": {
+      "label": "CS & DS Block",
+      "kannada_label": "ಸಿಎಸ್ ಮತ್ತು ಡಿಎಸ್ ವಿಭಾಗ",
+      "x": 81.97,
+      "y": 58.47,
+      "x_cm": 150,
+      "y_cm": 107,
+      "base_priority": 8,
+      "peak_hours": [
+        9,
+        10,
+        11
+      ],
+      "aliases": [
+        "cs",
+        "cse",
+        "ds",
+        "cs block",
+        "cse block",
+        "data science",
+        "computer science",
+        "ಸಿಎಸ್ಇ"
+      ]
+    },
+    "idea_lab": {
+      "label": "AICTE IDEA Lab",
+      "kannada_label": "ಐಡಿಯಾ ಲ್ಯಾಬ್",
+      "x": 56.83,
+      "y": 60.66,
+      "x_cm": 104,
+      "y_cm": 111,
+      "base_priority": 10,
+      "peak_hours": [
+        10,
+        11,
+        14,
+        15
+      ],
+      "aliases": [
+        "idea lab",
+        "aicte idea lab",
+        "innovation lab",
+        "ಐಡಿಯಾ ಲ್ಯಾಬ್"
+      ]
+    },
+    "mech_workshop": {
+      "label": "Mechanical Workshop",
+      "kannada_label": "ಮೆಕ್ಯಾನಿಕಲ್ ವರ್ಕ್‌ಶಾಪ್",
+      "x": 46.99,
+      "y": 60.66,
+      "x_cm": 86,
+      "y_cm": 111,
+      "base_priority": 5,
+      "peak_hours": [],
+      "aliases": [
+        "mech",
+        "mechanical",
+        "workshop",
+        "mech workshop",
+        "ಮೆಕ್ಯಾನಿಕಲ್"
+      ]
+    },
+    "eee_block": {
+      "label": "EEE Block",
+      "kannada_label": "ಇಇಇ ವಿಭಾಗ",
+      "x": 52.46,
+      "y": 55.74,
+      "x_cm": 96,
+      "y_cm": 102,
+      "base_priority": 6,
+      "peak_hours": [],
+      "aliases": [
+        "eee",
+        "electrical",
+        "eee block",
+        "ಇಇಇ"
+      ]
+    },
+    "bus_shelter": {
+      "label": "Bus Shelter",
+      "kannada_label": "ಬಸ್ ನಿಲ್ದಾಣ",
+      "x": 37.7,
+      "y": 58.47,
+      "x_cm": 69,
+      "y_cm": 107,
+      "base_priority": 5,
+      "peak_hours": [],
+      "aliases": [
+        "bus shelter",
+        "bus stand",
+        "ಬಸ್ ನಿಲ್ದಾಣ"
+      ]
+    },
+    "library_aiml": {
+      "label": "Library & AI/ML Block",
+      "kannada_label": "ಗ್ರಂಥಾಲಯ ಮತ್ತು ಎಐ/ಎಂಎಲ್",
+      "x": 8.2,
+      "y": 58.47,
+      "x_cm": 15,
+      "y_cm": 107,
+      "base_priority": 8,
+      "peak_hours": [
+        12,
+        13,
+        14
+      ],
+      "aliases": [
+        "library",
+        "aiml",
+        "ai ml",
+        "central library",
+        "ಗ್ರಂಥಾಲಯ",
+        "ಲೈಬ್ರರಿ"
       ]
     },
     "admin_block": {
-      "label": "Administrative Block",
+      "label": "Admin Block",
       "kannada_label": "ಆಡಳಿತ ವಿಭಾಗ",
-      "x": 50,
-      "y": 62,
-      "base_priority": 8,
-      "peak_hours": [8, 9, 10],
+      "x": 81.97,
+      "y": 36.07,
+      "x_cm": 150,
+      "y_cm": 66,
+      "base_priority": 9,
+      "peak_hours": [
+        8,
+        9,
+        10
+      ],
       "aliases": [
         "admin",
         "admin block",
@@ -32,82 +382,656 @@
         "ಅಡ್ಮಿನ್ ಬ್ಲಾಕ್"
       ]
     },
-    "library": {
-      "label": "Library & Info Center",
-      "kannada_label": "ಗ್ರಂಥಾಲಯ ಮತ್ತು ಮಾಹಿತಿ ಕೇಂದ್ರ",
-      "x": 18,
-      "y": 45,
-      "base_priority": 5,
-      "peak_hours": [12, 13, 14],
+    "is_ec_ete": {
+      "label": "IS / EC / ETE Block",
+      "kannada_label": "ಐಎಸ್ / ಇಸಿ / ಇಟಿಇ ವಿಭಾಗ",
+      "x": 81.97,
+      "y": 31.15,
+      "x_cm": 150,
+      "y_cm": 57,
+      "base_priority": 7,
+      "peak_hours": [
+        9,
+        10,
+        11
+      ],
       "aliases": [
-        "library",
-        "reading hall",
-        "books",
-        "ಗ್ರಂಥಾಲಯ",
-        "ಲೈಬ್ರರಿ"
-      ]
-    },
-    "cse_block": {
-      "label": "CSE Department Block",
-      "kannada_label": "ಸಿಎಸ್‌ಇ ವಿಭಾಗ",
-      "x": 82,
-      "y": 45,
-      "base_priority": 4,
-      "peak_hours": [],
-      "aliases": [
-        "cse",
-        "cs",
-        "computer science",
-        "cse lab",
-        "cse block",
-        "ಸಿಎಸ್ಇ",
-        "ಕಂಪ್ಯೂಟರ್ ಸೈನ್ಸ್"
-      ]
-    },
-    "ece_block": {
-      "label": "ECE / ISE Block",
-      "kannada_label": "ಈಸಿಇ / ಐಎಸ್‌ಇ ವಿಭಾಗ",
-      "x": 82,
-      "y": 20,
-      "base_priority": 4,
-      "peak_hours": [],
-      "aliases": [
-        "ece",
+        "is",
         "ise",
+        "ec",
+        "ece",
+        "ete",
         "electronics",
-        "ece block",
+        "information science",
         "ಈಸಿಇ",
         "ಐಎಸ್ಇ"
       ]
     },
-    "auditorium": {
-      "label": "Hi-Tech Auditorium",
-      "kannada_label": "ಹೈ-ಟೆಕ್ ಸಭಾಂಗಣ",
-      "x": 50,
-      "y": 15,
-      "base_priority": 7,
-      "peak_hours": [15, 16, 17],
+    "ob_block": {
+      "label": "OB Block",
+      "kannada_label": "ಓಬಿ ಬ್ಲಾಕ್",
+      "x": 51.37,
+      "y": 33.33,
+      "x_cm": 94,
+      "y_cm": 61,
+      "base_priority": 6,
+      "peak_hours": [],
       "aliases": [
-        "auditorium",
-        "hi-tech auditorium",
-        "seminar hall",
-        "ಸಭಾಂಗಣ",
-        "ಆಡಿಟೋರಿಯಂ"
+        "ob",
+        "ob block",
+        "old block"
+      ]
+    },
+    "lawn": {
+      "label": "Lawn & Double Road",
+      "kannada_label": "ಲಾನ್ ಮತ್ತು ಡಬಲ್ ರೋಡ್",
+      "x": 36.07,
+      "y": 33.33,
+      "x_cm": 66,
+      "y_cm": 61,
+      "base_priority": 4,
+      "peak_hours": [],
+      "aliases": [
+        "lawn",
+        "double road",
+        "garden"
+      ]
+    },
+    "civil_block": {
+      "label": "Civil Block",
+      "kannada_label": "ಸಿವಿಲ್ ವಿಭಾಗ",
+      "x": 8.2,
+      "y": 33.33,
+      "x_cm": 15,
+      "y_cm": 61,
+      "base_priority": 6,
+      "peak_hours": [],
+      "aliases": [
+        "civil",
+        "civil block",
+        "ಸಿವಿಲ್"
+      ]
+    },
+    "cricket_ground": {
+      "label": "JNNCE Cricket Ground",
+      "kannada_label": "ಜೆಎನ್‌ಎನ್‌ಸಿಇ ಕ್ರಿಕೆಟ್ ಮೈದಾನ",
+      "x": 59.02,
+      "y": 6.56,
+      "x_cm": 108,
+      "y_cm": 12,
+      "base_priority": 7,
+      "peak_hours": [
+        15,
+        16,
+        17
+      ],
+      "aliases": [
+        "cricket",
+        "cricket ground",
+        "ground",
+        "ಕ್ರಿಕೆಟ್ ಮೈದಾನ"
+      ]
+    },
+    "basketball_court": {
+      "label": "Basketball Court",
+      "kannada_label": "ಬ್ಯಾಸ್ಕೆಟ್‌ಬಾಲ್ ಕೋರ್ಟ್",
+      "x": 24.59,
+      "y": 6.56,
+      "x_cm": 45,
+      "y_cm": 12,
+      "base_priority": 5,
+      "peak_hours": [],
+      "aliases": [
+        "basketball",
+        "basketball court"
+      ]
+    },
+    "tunga_hostel": {
+      "label": "Tunga Hostel & Mess",
+      "kannada_label": "ತುಂಗಾ ಹಾಸ್ಟೆಲ್ ಮತ್ತು ಮೆಸ್",
+      "x": 8.2,
+      "y": 6.56,
+      "x_cm": 15,
+      "y_cm": 12,
+      "base_priority": 5,
+      "peak_hours": [],
+      "aliases": [
+        "tunga",
+        "tunga hostel",
+        "hostel mess",
+        "mess",
+        "ತುಂಗಾ ಹಾಸ್ಟೆಲ್"
       ]
     }
   },
   "edges": [
-    { "from": "main_gate",   "to": "admin_block", "distance_m": 60.0, "heading": 0 },
-    { "from": "admin_block", "to": "main_gate",   "distance_m": 60.0, "heading": 180 },
-    { "from": "admin_block", "to": "library",     "distance_m": 40.0, "heading": 298 },
-    { "from": "library",     "to": "admin_block", "distance_m": 40.0, "heading": 118 },
-    { "from": "admin_block", "to": "cse_block",   "distance_m": 45.0, "heading": 62 },
-    { "from": "cse_block",   "to": "admin_block", "distance_m": 45.0, "heading": 242 },
-    { "from": "admin_block", "to": "ece_block",   "distance_m": 25.0, "heading": 37 },
-    { "from": "ece_block",   "to": "admin_block", "distance_m": 25.0, "heading": 217 },
-    { "from": "library",     "to": "auditorium",  "distance_m": 35.0, "heading": 47 },
-    { "from": "auditorium",  "to": "library",     "distance_m": 35.0, "heading": 227 },
-    { "from": "ece_block",   "to": "auditorium",  "distance_m": 30.0, "heading": 279 },
-    { "from": "auditorium",  "to": "ece_block",   "distance_m": 30.0, "heading": 99 }
+    {
+      "from": "gate_2",
+      "to": "gate_3",
+      "distance_m": 0.46,
+      "heading": 0.0
+    },
+    {
+      "from": "gate_3",
+      "to": "gate_2",
+      "distance_m": 0.46,
+      "heading": 180.0
+    },
+    {
+      "from": "gate_3",
+      "to": "gate_4",
+      "distance_m": 0.46,
+      "heading": 0.0
+    },
+    {
+      "from": "gate_4",
+      "to": "gate_3",
+      "distance_m": 0.46,
+      "heading": 180.0
+    },
+    {
+      "from": "gate_2",
+      "to": "j_front_2",
+      "distance_m": 0.42,
+      "heading": 270.0
+    },
+    {
+      "from": "j_front_2",
+      "to": "gate_2",
+      "distance_m": 0.42,
+      "heading": 90.0
+    },
+    {
+      "from": "gate_3",
+      "to": "j_front_3",
+      "distance_m": 0.42,
+      "heading": 270.0
+    },
+    {
+      "from": "j_front_3",
+      "to": "gate_3",
+      "distance_m": 0.42,
+      "heading": 90.0
+    },
+    {
+      "from": "gate_4",
+      "to": "j_front_4",
+      "distance_m": 0.42,
+      "heading": 270.0
+    },
+    {
+      "from": "j_front_4",
+      "to": "gate_4",
+      "distance_m": 0.42,
+      "heading": 90.0
+    },
+    {
+      "from": "j_front_par",
+      "to": "j_front_2",
+      "distance_m": 0.39,
+      "heading": 0.0
+    },
+    {
+      "from": "j_front_2",
+      "to": "j_front_par",
+      "distance_m": 0.39,
+      "heading": 180.0
+    },
+    {
+      "from": "j_front_2",
+      "to": "j_front_3",
+      "distance_m": 0.46,
+      "heading": 0.0
+    },
+    {
+      "from": "j_front_3",
+      "to": "j_front_2",
+      "distance_m": 0.46,
+      "heading": 180.0
+    },
+    {
+      "from": "j_front_3",
+      "to": "j_front_4",
+      "distance_m": 0.46,
+      "heading": 0.0
+    },
+    {
+      "from": "j_front_4",
+      "to": "j_front_3",
+      "distance_m": 0.46,
+      "heading": 180.0
+    },
+    {
+      "from": "j_front_2",
+      "to": "j_mid_2",
+      "distance_m": 0.42,
+      "heading": 270.0
+    },
+    {
+      "from": "j_mid_2",
+      "to": "j_front_2",
+      "distance_m": 0.42,
+      "heading": 90.0
+    },
+    {
+      "from": "j_mid_2",
+      "to": "j_inner_2",
+      "distance_m": 0.42,
+      "heading": 270.0
+    },
+    {
+      "from": "j_inner_2",
+      "to": "j_mid_2",
+      "distance_m": 0.42,
+      "heading": 90.0
+    },
+    {
+      "from": "j_inner_par",
+      "to": "j_mid_par",
+      "distance_m": 0.42,
+      "heading": 90.0
+    },
+    {
+      "from": "j_mid_par",
+      "to": "j_inner_par",
+      "distance_m": 0.42,
+      "heading": 270.0
+    },
+    {
+      "from": "j_mid_par",
+      "to": "j_front_par",
+      "distance_m": 0.42,
+      "heading": 90.0
+    },
+    {
+      "from": "j_front_par",
+      "to": "j_mid_par",
+      "distance_m": 0.42,
+      "heading": 270.0
+    },
+    {
+      "from": "j_front_3",
+      "to": "j_inner_3",
+      "distance_m": 0.84,
+      "heading": 270.0
+    },
+    {
+      "from": "j_inner_3",
+      "to": "j_front_3",
+      "distance_m": 0.84,
+      "heading": 90.0
+    },
+    {
+      "from": "j_front_4",
+      "to": "j_inner_4",
+      "distance_m": 0.84,
+      "heading": 270.0
+    },
+    {
+      "from": "j_inner_4",
+      "to": "j_front_4",
+      "distance_m": 0.84,
+      "heading": 90.0
+    },
+    {
+      "from": "j_inner_par",
+      "to": "j_inner_2",
+      "distance_m": 0.39,
+      "heading": 0.0
+    },
+    {
+      "from": "j_inner_2",
+      "to": "j_inner_par",
+      "distance_m": 0.39,
+      "heading": 180.0
+    },
+    {
+      "from": "j_inner_2",
+      "to": "j_inner_3",
+      "distance_m": 0.46,
+      "heading": 0.0
+    },
+    {
+      "from": "j_inner_3",
+      "to": "j_inner_2",
+      "distance_m": 0.46,
+      "heading": 180.0
+    },
+    {
+      "from": "j_inner_3",
+      "to": "j_inner_4",
+      "distance_m": 0.46,
+      "heading": 0.0
+    },
+    {
+      "from": "j_inner_4",
+      "to": "j_inner_3",
+      "distance_m": 0.46,
+      "heading": 180.0
+    },
+    {
+      "from": "j_front_par",
+      "to": "step_building",
+      "distance_m": 0.27,
+      "heading": 54.0
+    },
+    {
+      "from": "step_building",
+      "to": "j_front_par",
+      "distance_m": 0.27,
+      "heading": 234.0
+    },
+    {
+      "from": "j_front_2",
+      "to": "step_building",
+      "distance_m": 0.32,
+      "heading": 136.3
+    },
+    {
+      "from": "step_building",
+      "to": "j_front_2",
+      "distance_m": 0.32,
+      "heading": 316.3
+    },
+    {
+      "from": "j_mid_2",
+      "to": "new_cse_block",
+      "distance_m": 0.2,
+      "heading": 180.0
+    },
+    {
+      "from": "new_cse_block",
+      "to": "j_mid_2",
+      "distance_m": 0.2,
+      "heading": 0.0
+    },
+    {
+      "from": "j_mid_par",
+      "to": "new_cse_block",
+      "distance_m": 0.19,
+      "heading": 0.0
+    },
+    {
+      "from": "new_cse_block",
+      "to": "j_mid_par",
+      "distance_m": 0.19,
+      "heading": 180.0
+    },
+    {
+      "from": "j_inner_par",
+      "to": "krishna_hostel",
+      "distance_m": 0.34,
+      "heading": 300.4
+    },
+    {
+      "from": "krishna_hostel",
+      "to": "j_inner_par",
+      "distance_m": 0.34,
+      "heading": 120.4
+    },
+    {
+      "from": "j_inner_2",
+      "to": "krishna_hostel",
+      "distance_m": 0.36,
+      "heading": 232.8
+    },
+    {
+      "from": "krishna_hostel",
+      "to": "j_inner_2",
+      "distance_m": 0.36,
+      "heading": 52.8
+    },
+    {
+      "from": "j_front_2",
+      "to": "cs_ds_block",
+      "distance_m": 0.32,
+      "heading": 43.7
+    },
+    {
+      "from": "cs_ds_block",
+      "to": "j_front_2",
+      "distance_m": 0.32,
+      "heading": 223.7
+    },
+    {
+      "from": "j_front_3",
+      "to": "cs_ds_block",
+      "distance_m": 0.32,
+      "heading": 136.3
+    },
+    {
+      "from": "cs_ds_block",
+      "to": "j_front_3",
+      "distance_m": 0.32,
+      "heading": 316.3
+    },
+    {
+      "from": "j_mid_2",
+      "to": "idea_lab",
+      "distance_m": 0.26,
+      "heading": 43.5
+    },
+    {
+      "from": "idea_lab",
+      "to": "j_mid_2",
+      "distance_m": 0.26,
+      "heading": 223.5
+    },
+    {
+      "from": "j_front_2",
+      "to": "idea_lab",
+      "distance_m": 0.31,
+      "heading": 308.4
+    },
+    {
+      "from": "idea_lab",
+      "to": "j_front_2",
+      "distance_m": 0.31,
+      "heading": 128.4
+    },
+    {
+      "from": "j_mid_2",
+      "to": "mech_workshop",
+      "distance_m": 0.19,
+      "heading": 0.0
+    },
+    {
+      "from": "mech_workshop",
+      "to": "j_mid_2",
+      "distance_m": 0.19,
+      "heading": 180.0
+    },
+    {
+      "from": "j_front_3",
+      "to": "eee_block",
+      "distance_m": 0.37,
+      "heading": 240.6
+    },
+    {
+      "from": "eee_block",
+      "to": "j_front_3",
+      "distance_m": 0.37,
+      "heading": 60.6
+    },
+    {
+      "from": "j_inner_3",
+      "to": "eee_block",
+      "distance_m": 0.55,
+      "heading": 109.1
+    },
+    {
+      "from": "eee_block",
+      "to": "j_inner_3",
+      "distance_m": 0.55,
+      "heading": 289.1
+    },
+    {
+      "from": "j_inner_3",
+      "to": "bus_shelter",
+      "distance_m": 0.34,
+      "heading": 132.6
+    },
+    {
+      "from": "bus_shelter",
+      "to": "j_inner_3",
+      "distance_m": 0.34,
+      "heading": 312.6
+    },
+    {
+      "from": "j_inner_2",
+      "to": "bus_shelter",
+      "distance_m": 0.34,
+      "heading": 47.4
+    },
+    {
+      "from": "bus_shelter",
+      "to": "j_inner_2",
+      "distance_m": 0.34,
+      "heading": 227.4
+    },
+    {
+      "from": "j_inner_3",
+      "to": "library_aiml",
+      "distance_m": 0.37,
+      "heading": 231.6
+    },
+    {
+      "from": "library_aiml",
+      "to": "j_inner_3",
+      "distance_m": 0.37,
+      "heading": 51.6
+    },
+    {
+      "from": "j_inner_2",
+      "to": "library_aiml",
+      "distance_m": 0.37,
+      "heading": 308.4
+    },
+    {
+      "from": "library_aiml",
+      "to": "j_inner_2",
+      "distance_m": 0.37,
+      "heading": 128.4
+    },
+    {
+      "from": "j_front_3",
+      "to": "admin_block",
+      "distance_m": 0.28,
+      "heading": 50.7
+    },
+    {
+      "from": "admin_block",
+      "to": "j_front_3",
+      "distance_m": 0.28,
+      "heading": 230.7
+    },
+    {
+      "from": "j_front_4",
+      "to": "is_ec_ete",
+      "distance_m": 0.29,
+      "heading": 130.8
+    },
+    {
+      "from": "is_ec_ete",
+      "to": "j_front_4",
+      "distance_m": 0.29,
+      "heading": 310.8
+    },
+    {
+      "from": "j_front_4",
+      "to": "ob_block",
+      "distance_m": 0.41,
+      "heading": 235.9
+    },
+    {
+      "from": "ob_block",
+      "to": "j_front_4",
+      "distance_m": 0.41,
+      "heading": 55.9
+    },
+    {
+      "from": "j_inner_4",
+      "to": "lawn",
+      "distance_m": 0.32,
+      "heading": 136.3
+    },
+    {
+      "from": "lawn",
+      "to": "j_inner_4",
+      "distance_m": 0.32,
+      "heading": 316.3
+    },
+    {
+      "from": "j_inner_3",
+      "to": "lawn",
+      "distance_m": 0.32,
+      "heading": 43.7
+    },
+    {
+      "from": "lawn",
+      "to": "j_inner_3",
+      "distance_m": 0.32,
+      "heading": 223.7
+    },
+    {
+      "from": "j_inner_4",
+      "to": "civil_block",
+      "distance_m": 0.37,
+      "heading": 231.6
+    },
+    {
+      "from": "civil_block",
+      "to": "j_inner_4",
+      "distance_m": 0.37,
+      "heading": 51.6
+    },
+    {
+      "from": "j_inner_3",
+      "to": "civil_block",
+      "distance_m": 0.37,
+      "heading": 308.4
+    },
+    {
+      "from": "civil_block",
+      "to": "j_inner_3",
+      "distance_m": 0.37,
+      "heading": 128.4
+    },
+    {
+      "from": "j_front_4",
+      "to": "cricket_ground",
+      "distance_m": 0.33,
+      "heading": 322.4
+    },
+    {
+      "from": "cricket_ground",
+      "to": "j_front_4",
+      "distance_m": 0.33,
+      "heading": 142.4
+    },
+    {
+      "from": "j_inner_4",
+      "to": "basketball_court",
+      "distance_m": 0.26,
+      "heading": 2.2
+    },
+    {
+      "from": "basketball_court",
+      "to": "j_inner_4",
+      "distance_m": 0.26,
+      "heading": 182.2
+    },
+    {
+      "from": "j_inner_4",
+      "to": "tunga_hostel",
+      "distance_m": 0.39,
+      "heading": 311.9
+    },
+    {
+      "from": "tunga_hostel",
+      "to": "j_inner_4",
+      "distance_m": 0.39,
+      "heading": 131.9
+    }
   ]
 }

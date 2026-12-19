@@ -116,8 +116,10 @@
       <div class="title">Marga-Darshi — JNNCE Campus Guide</div>
       <div class="badges">
         <span class="badge" id="state-badge">STATE: IDLE</span>
+        <span class="badge" id="gps-badge">GPS: OFF</span>
         <span class="badge privacy">PII Stored: 0 bytes</span>
         <span class="badge" id="privacy-badge">Blocked: 0</span>
+        <a class="badge" href="/map-builder" style="text-decoration:none; color:#38bdf8; border-color:#0284c7;">Map Builder</a>
       </div>
     </div>
 
@@ -134,15 +136,17 @@
 
         <div class="talk-row">
           <button id="talk-btn" style="flex:1;">Hold / Tap to Talk (kn-IN)</button>
+          <button id="gps-btn" class="secondary" onclick="toggleGpsStream()">GPS Stream: OFF</button>
           <button id="obs-btn" class="warn">Obstacle (O)</button>
           <button id="far-btn" class="warn">Visitor Far (F)</button>
           <button id="reset-btn" class="secondary">Reset (R)</button>
         </div>
 
         <div class="chips">
-          <button class="chip" onclick="sendText('CSE Lab?')">CSE Lab?</button>
+          <button class="chip" onclick="sendText('New CSE Block?')">New CSE?</button>
+          <button class="chip" onclick="sendText('IDEA Lab?')">IDEA Lab?</button>
           <button class="chip" onclick="sendText('Library?')">Library?</button>
-          <button class="chip" onclick="sendText('Auditorium?')">Auditorium?</button>
+          <button class="chip" onclick="sendText('Admin Block?')">Admin Block?</button>
           <button class="chip" onclick="sendText('Karkond hogi')">Yes (ಕರೆದುಕೊಂಡು ಹೋಗಿ)</button>
           <button class="chip" onclick="sendText('Beda')">No (ಬೇಡ)</button>
         </div>
@@ -164,8 +168,8 @@
         <h2>Live 2D JNNCE Map &amp; Path</h2>
         <svg id="campus-map" viewBox="0 0 100 105" preserveAspectRatio="xMidYMid meet"></svg>
         <div class="metrics">
-          <div class="metric"><div class="k">Current Node</div><div class="v" id="m-node">main_gate</div></div>
-          <div class="metric"><div class="k">Path Efficiency</div><div class="v" id="m-path">Ready at Main Gate</div></div>
+          <div class="metric"><div class="k">Current Node</div><div class="v" id="m-node">gate_2</div></div>
+          <div class="metric"><div class="k">Path Efficiency</div><div class="v" id="m-path">Ready at Gate 2</div></div>
         </div>
       </div>
     </div>
@@ -214,7 +218,7 @@
     async function loadMap() {
       const res = await fetch("/api/map");
       mapData = await res.json();
-      renderMap({ x: 50, y: 90, active_path: [], current_node: "main_gate" });
+      renderMap({ x: 92.9, y: 71.04, active_path: [], current_node: "gate_2" });
     }
 
     function renderMap(st) {
@@ -243,6 +247,11 @@
         html += `<text x="${n.x}" y="${n.y + 6.5}" fill="#e2e8f0" font-size="3.2" text-anchor="middle">${n.label}</text>`;
       }
       html += `<circle cx="${st.x}" cy="${st.y}" r="3.4" fill="#38bdf8" stroke="#ffffff" stroke-width="0.9" />`;
+      if (st.gps_active && typeof st.gps_x === "number" && typeof st.gps_y === "number") {
+        const accR = Math.min(12, Math.max(3.5, (st.gps_accuracy_m || 5) * 0.35));
+        html += `<circle cx="${st.gps_x}" cy="${st.gps_y}" r="${accR}" fill="rgba(16,185,129,0.18)" stroke="#10b981" stroke-width="0.4" />`;
+        html += `<circle cx="${st.gps_x}" cy="${st.gps_y}" r="2.2" fill="#10b981" stroke="#ffffff" stroke-width="0.6" />`;
+      }
       svg.innerHTML = html;
     }
 
@@ -335,6 +344,16 @@
       document.getElementById("obs-btn").classList.toggle("active", !!st.obstacle_active);
       document.getElementById("far-btn").classList.toggle("active", !!st.user_far_active);
 
+      const gpsBadge = document.getElementById("gps-badge");
+      if (st.gps_active) {
+        const near = st.gps_nearest_node ? ` near ${st.gps_nearest_node} (${st.gps_nearest_dist_m}m)` : "";
+        gpsBadge.textContent = `GPS: ±${st.gps_accuracy_m}m${near}`;
+        gpsBadge.style.color = "#86efac";
+      } else {
+        gpsBadge.textContent = gpsWatchId !== null ? "GPS: Waiting..." : "GPS: OFF";
+        gpsBadge.style.color = "";
+      }
+
       if (st.alert_audio_url) playAudio(st.alert_audio_url);
       renderMap(st);
 
@@ -350,6 +369,46 @@
       }
     }
 
+    let gpsWatchId = null;
+    function toggleGpsStream() {
+      const btn = document.getElementById("gps-btn");
+      if (gpsWatchId !== null) {
+        navigator.geolocation.clearWatch(gpsWatchId);
+        gpsWatchId = null;
+        btn.textContent = "GPS Stream: OFF";
+        btn.classList.remove("active");
+        return;
+      }
+      if (!navigator.geolocation) {
+        alert("Geolocation is not supported in this browser.");
+        return;
+      }
+      btn.textContent = "GPS Stream: LIVE";
+      btn.classList.add("active");
+      gpsWatchId = navigator.geolocation.watchPosition(
+        async (pos) => {
+          try {
+            await fetch("/api/gps", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                lat: pos.coords.latitude,
+                lon: pos.coords.longitude,
+                accuracy_m: pos.coords.accuracy,
+                speed_mps: pos.coords.speed,
+                heading_deg: pos.coords.heading,
+                snap_enabled: true
+              })
+            });
+          } catch (_) {}
+        },
+        (err) => {
+          document.getElementById("gps-badge").textContent = "GPS Err: " + err.message;
+        },
+        { enableHighAccuracy: true, maximumAge: 0, timeout: 5000 }
+      );
+    }
+
     async function pollState() {
       try {
         const res = await fetch("/api/state");
@@ -358,9 +417,24 @@
       } catch (_) {}
     }
 
+    function startLiveStream() {
+      if (typeof EventSource === "undefined") {
+        setInterval(pollState, 500);
+        return;
+      }
+      const es = new EventSource("/api/stream");
+      es.onmessage = (ev) => {
+        try { applyState(JSON.parse(ev.data)); } catch (_) {}
+      };
+      es.onerror = () => {
+        es.close();
+        setInterval(pollState, 1000);
+      };
+    }
+
     loadMap().then(() => {
       pollState();
-      setInterval(pollState, 500);
+      startLiveStream();
     });
   </script>
 </body>

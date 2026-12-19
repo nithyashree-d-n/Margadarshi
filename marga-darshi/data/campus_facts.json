@@ -1,8 +1,22 @@
 {
-  "main_gate": "The JNNCE Main Gate helpdesk assists campus visitors from 8 AM to 7 PM.",
-  "admin_block": "The Administrative Block houses the Principal's office, admissions, and student helpdesk.",
-  "library": "The Library & Info Center holds over 25,000 books and a quiet reading hall for students.",
-  "cse_block": "The CSE Department Block features modern computing labs and project innovation spaces.",
-  "ece_block": "The ECE and ISE Block hosts electronics, embedded systems, and information science labs.",
-  "auditorium": "The Hi-Tech Auditorium seats 500 guests and hosts today's technical events and expos."
+  "gate_2": "Gate 2 leads straight past New CSE Block and AICTE IDEA Lab toward Krishna Hostel.",
+  "gate_3": "Gate 3 opens near the Administrative Block, CS & DS Block, and EEE Block.",
+  "gate_4": "Gate 4 is the northern entrance next to the JNNCE Cricket Ground and OB Block.",
+  "step_building": "STEP Building at JNNCE Shivamogga campus.",
+  "new_cse_block": "The New CSE Block sits between the Gate 2 road and the parallel bottom road.",
+  "krishna_hostel": "Krishna Boys Hostel at JNNCE Shivamogga campus.",
+  "cs_ds_block": "CS & DS Block at JNNCE Shivamogga campus.",
+  "idea_lab": "The AICTE IDEA Lab is on the north side of the Gate 2 road.",
+  "mech_workshop": "Mechanical Workshop at JNNCE Shivamogga campus.",
+  "eee_block": "EEE Block at JNNCE Shivamogga campus.",
+  "bus_shelter": "Bus Shelter at JNNCE Shivamogga campus.",
+  "library_aiml": "The Central Library & AI/ML Block holds over 100,000 volumes and AI & ML department labs.",
+  "admin_block": "The Administrative Block houses the Principal office, admissions, and student helpdesk.",
+  "is_ec_ete": "IS / EC / ETE Block at JNNCE Shivamogga campus.",
+  "ob_block": "OB Block at JNNCE Shivamogga campus.",
+  "lawn": "Lawn & Double Road at JNNCE Shivamogga campus.",
+  "civil_block": "Civil Block at JNNCE Shivamogga campus.",
+  "cricket_ground": "JNNCE Cricket Ground at JNNCE Shivamogga campus.",
+  "basketball_court": "Basketball Court at JNNCE Shivamogga campus.",
+  "tunga_hostel": "Tunga Hostel & Mess at JNNCE Shivamogga campus."
 }

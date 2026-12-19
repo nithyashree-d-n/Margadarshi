@@ -11,6 +11,7 @@ from typing import Any
 import config
 from audio.tts_wrapper import speak_dynamic
 from core.brain import CampusBrain
+from core.geo import LiveGpsTracker
 from core.hotspot import HotspotEngine
 from core.navigator import CampusNavigator
 from hal.base_driver import RobotDriver
@@ -44,6 +45,15 @@ class MargaDarshiFSM:
                     start_xy=(float(start_info["x"]), float(start_info["y"])),
                     start_heading=config.START_HEADING_DEG,
                 )
+            elif mode == "remote":
+                from hal.remote_arduino_driver import RemoteArduinoDriver
+
+                self.driver = RemoteArduinoDriver(
+                    bridge_url=config.PI_BRIDGE_URL,
+                    start_node=config.START_NODE,
+                    start_xy=(float(start_info["x"]), float(start_info["y"])),
+                    start_heading=config.START_HEADING_DEG,
+                )
             else:
                 self.driver = SimRobotDriver(
                     start_node=config.START_NODE,
@@ -52,6 +62,7 @@ class MargaDarshiFSM:
                 )
         self.brain = brain or CampusBrain(navigator=self.navigator)
         self.hotspot = hotspot or HotspotEngine(navigator=self.navigator)
+        self.gps = LiveGpsTracker(self.navigator.nodes)
         self.arrival_dwell_s = float(arrival_dwell_s)
         self.enable_tts = enable_tts
 
@@ -67,16 +78,17 @@ class MargaDarshiFSM:
         self._active_path: list[str] = []
         self._hotspot_report: dict[str, Any] | None = None
 
+        start_label = self.navigator.nodes.get(config.START_NODE, {}).get("label", config.START_NODE)
         self._last_ai_latency_ms: float = 0.0
         self._last_ai_source: str = "ready"
-        self._last_path_summary: str = "Ready at Main Gate"
+        self._last_path_summary: str = f"Ready at {start_label}"
         self._privacy_blocked_count: int = 0
         self._last_caption: str = "Namaskara! Tap Talk or choose a JNNCE block."
 
         self._pending_alert_audio: str | None = None
         self._last_alert_ts: dict[str, float] = {}
         self._logs: deque[str] = deque(maxlen=25)
-        self._log("System initialized at JNNCE Main Gate.")
+        self._log(f"System initialized at {start_label}.")
 
     def _load_facts(self) -> dict[str, str]:
         if not config.CAMPUS_FACTS_PATH.exists():
@@ -324,13 +336,14 @@ class MargaDarshiFSM:
         return self.get_state()
 
     def reset(self) -> dict[str, Any]:
-        """Cancel any active escort/reposition thread and reset to Main Gate."""
+        """Cancel any active escort/reposition thread and reset to START_NODE."""
         with self._worker_lock:
             self._stop_existing_worker_locked()
 
         self.driver.set_obstacle(False)
         self.driver.set_user_far(False)
         start_info = self.navigator.nodes[config.START_NODE]
+        start_label = start_info.get("label", config.START_NODE)
         self.driver.set_position(
             node_id=config.START_NODE,
             x=float(start_info["x"]),
@@ -347,9 +360,9 @@ class MargaDarshiFSM:
             self._hotspot_report = None
             self._pending_alert_audio = None
             self._last_alert_ts.clear()
-            self._last_path_summary = "Ready at Main Gate"
-            self._last_caption = "System reset. Ready at JNNCE Main Gate."
-            self._log("System reset to IDLE at Main Gate.")
+            self._last_path_summary = f"Ready at {start_label}"
+            self._last_caption = f"System reset. Ready at {start_label}."
+            self._log(f"System reset to IDLE at {start_label}.")
 
         return self.get_state()
 
@@ -393,7 +406,48 @@ class MargaDarshiFSM:
                 "caption": self._last_caption,
                 "log_line": self._logs[-1] if self._logs else "",
                 "logs": list(self._logs),
+                **self.gps.snapshot(),
             }
+
+    def update_gps(
+        self,
+        lat: float,
+        lon: float,
+        accuracy_m: float = 10.0,
+        speed_mps: float | None = None,
+        heading_deg: float | None = None,
+        snap_enabled: bool | None = None,
+    ) -> dict[str, Any]:
+        """Ingest live phone GPS fix and optionally snap IDLE robot position."""
+        snap = self.gps.update(
+            lat=lat,
+            lon=lon,
+            accuracy_m=accuracy_m,
+            speed_mps=speed_mps,
+            heading_deg=heading_deg,
+            snap_enabled=snap_enabled,
+        )
+        nearest = snap.get("gps_nearest_node")
+        dist = snap.get("gps_nearest_dist_m")
+        if (
+            snap.get("gps_snap_enabled")
+            and nearest
+            and dist is not None
+            and dist <= 8.0
+            and self._state in {"IDLE", "DIRECTIONS", "ARRIVED"}
+        ):
+            node_info = self.navigator.nodes.get(nearest)
+            if node_info:
+                self.driver.reset(nearest, (float(node_info["x"]), float(node_info["y"])), config.START_HEADING_DEG)
+        return self.get_state()
+
+    def reload_map(self) -> dict[str, Any]:
+        """Hot-reload campus_map.json, campus_facts.json, and GPS bounds."""
+        self.navigator.reload()
+        self._facts = self._load_facts()
+        self.gps.refresh_nodes(self.navigator.nodes)
+        self._log(f"Map reloaded ({len(self.navigator.nodes)} nodes).")
+        return self.get_map_data()
 
     def get_map_data(self) -> dict[str, Any]:
         """Return static JNNCE nodes and edges for SVG map rendering."""
