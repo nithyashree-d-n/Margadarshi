@@ -683,15 +683,15 @@
       svg#campus-map { height: 460px; }
     }
     @keyframes dashFlow {
-      to { stroke-dashoffset: -48; }
+      to { stroke-dashoffset: -56; }
     }
     .route-flow {
-      stroke-dasharray: 14 10;
-      animation: dashFlow 0.9s linear infinite;
+      stroke-dasharray: 16 12;
+      animation: dashFlow 0.85s linear infinite;
     }
     @keyframes radarPulse {
-      0% { r: 22; opacity: 0.9; }
-      100% { r: 58; opacity: 0; }
+      0% { r: 28; opacity: 0.9; }
+      100% { r: 78; opacity: 0; }
     }
     .bot-pulse { animation: radarPulse 1.8s ease-out infinite; }
     .map-node-group { cursor: pointer; }
@@ -1471,15 +1471,22 @@
       `;
 
       // Highlight active navigation route on top of the exact SVG map roads
-      for (const e of mapData.edges) {
-        if (e.from > e.to) continue;
-        if (!pathSet.has(e.from + "->" + e.to)) continue;
-        const n1 = nodes[e.from], n2 = nodes[e.to];
-        if (!n1 || !n2) continue;
-        const x1 = mapX(n1.x), y1 = mapY(n1.y);
-        const x2 = mapX(n2.x), y2 = mapY(n2.y);
-        html += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ca6702" stroke-width="24" stroke-linecap="round" opacity="0.55" />`;
-        html += `<line class="route-flow" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#facc15" stroke-width="11" stroke-linecap="round" />`;
+      const apPts = [];
+      for (const nodeId of ap) {
+        const n = nodes[nodeId];
+        if (n) apPts.push(`${mapX(n.x).toFixed(1)},${mapY(n.y).toFixed(1)}`);
+      }
+      if (apPts.length >= 2) {
+        const ptsStr = apPts.join(" ");
+        html += `<polyline points="${ptsStr}" fill="none" stroke="#0f172a" stroke-width="28" stroke-linecap="round" stroke-linejoin="round" opacity="0.45" />`;
+        html += `<polyline points="${ptsStr}" fill="none" stroke="#f59e0b" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" opacity="0.7" />`;
+        html += `<polyline class="route-flow" points="${ptsStr}" fill="none" stroke="#fef08a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />`;
+        const destNode = nodes[ap[ap.length - 1]];
+        if (destNode) {
+          const dx = mapX(destNode.x), dy = mapY(destNode.y);
+          html += `<circle cx="${dx}" cy="${dy}" r="22" fill="rgba(250,204,21,0.28)" stroke="#f59e0b" stroke-width="5" />`;
+          html += `<circle cx="${dx}" cy="${dy}" r="8" fill="#fef08a" stroke="#0f172a" stroke-width="3" />`;
+        }
       }
 
       // Subtle interactive node hit-targets (preserves exact SVG map visuals without node clutter)
@@ -1506,17 +1513,16 @@
         html += `<circle cx="${gx}" cy="${gy}" r="13" fill="#0ea5e9" stroke="#0f172a" stroke-width="3" />`;
       }
 
-      // Live Robot marker
+      // Live Robot marker (oriented by st.heading, scaled to 1068x1043 road width)
       const bx = mapX(st.x), by = mapY(st.y);
-      html += `<circle class="bot-pulse" cx="${bx}" cy="${by}" r="22" fill="none" stroke="#ee9b00" stroke-width="4.5" />`;
-      html += `<rect x="${bx - 18}" y="${by - 18}" width="36" height="36" rx="9" fill="#ae2012" stroke="#fef3c7" stroke-width="4" filter="url(#glow-cyan)" />`;
-      html += `<circle cx="${bx}" cy="${by}" r="7" fill="#ee9b00" />`;
-      if (typeof st.heading === "number") {
-        const rad = (st.heading * Math.PI) / 180;
-        const hx = bx + Math.sin(rad) * 34;
-        const hy = by - Math.cos(rad) * 34;
-        html += `<line x1="${bx}" y1="${by}" x2="${hx.toFixed(2)}" y2="${hy.toFixed(2)}" stroke="#ee9b00" stroke-width="6.5" stroke-linecap="round" />`;
-      }
+      const hdg = typeof st.heading === "number" ? st.heading : 0;
+      html += `<circle class="bot-pulse" cx="${bx}" cy="${by}" r="28" fill="none" stroke="#f59e0b" stroke-width="6" />`;
+      html += `<g transform="translate(${bx.toFixed(1)}, ${by.toFixed(1)}) rotate(${hdg.toFixed(1)})" filter="url(#glow-cyan)">`;
+      // Directional chassis (North/Up = 0 deg)
+      html += `<rect x="-22" y="-28" width="44" height="56" rx="12" fill="#dc2626" stroke="#ffffff" stroke-width="5" />`;
+      html += `<polygon points="0,-38 -13,-18 13,-18" fill="#facc15" stroke="#0f172a" stroke-width="3" stroke-linejoin="round" />`;
+      html += `<circle cx="0" cy="4" r="9" fill="#fef08a" stroke="#0f172a" stroke-width="3" />`;
+      html += `</g>`;
       overlay.innerHTML = html;
     }
 
