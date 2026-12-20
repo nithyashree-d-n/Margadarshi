@@ -1,10 +1,13 @@
 # Direct Raspberry Pi 3B+ motor control
 
-Run the Flask app on the Pi itself. No serial bridge or Arduino is involved.
+For laptop control, use [SSH setup](../docs/SETUP.md) and the wiring table below.
+The direct installation instructions apply only to a modern Pi running Flask.
 Simulation is still the default. Use a trusted isolated network as the manual
 control endpoints do not authenticate users.
 
 ## Wiring with all power disconnected
+
+[View wiring diagram](../docs/Margadarshi-Pi3-Wiring.png) | [Printable PDF](../docs/Margadarshi-Pi3-Wiring.pdf)
 
 | L298N signal | BCM | Header pin |
 | --- | --- | --- |

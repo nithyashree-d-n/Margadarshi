@@ -1,6 +1,5 @@
 flask
 pyopenssl
-pyserial
 adaption
 edge-tts
 SpeechRecognition

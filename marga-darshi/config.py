@@ -50,11 +50,10 @@ ARRIVAL_DWELL_S: float = 3.0
 INFO_OFFER_MIN_JOURNEY_S: float = 5.0   # Below this, skip offering info (journey too short)
 INFO_BRIEF_MAX_JOURNEY_S: float = 9.0   # Between min and this -> brief; >= this -> detailed
 
-# HAL Driver, Arduino Serial & Floor Calibration settings
-DRIVER_MODE: str = os.getenv("DRIVER_MODE", "sim").strip().lower()  # "sim", "gpio", "arduino", or "remote"
-PI_BRIDGE_URL: str = os.getenv("PI_BRIDGE_URL", "http://10.232.62.230:5001").strip()
-SERIAL_PORT: str = os.getenv("SERIAL_PORT", "").strip()  # Empty = auto-detect /dev/ttyACM0 or /dev/ttyUSB0
-SERIAL_BAUD: int = 115200
+# Laptop SSH transport and floor calibration
+DRIVER_MODE: str = os.getenv("DRIVER_MODE", "sim").strip().lower()
+PI_SSH = os.getenv("PI_SSH", "pi@raspberrypi.local")
+PI_SSH_LIVE = False
 # Direct GPIO requires explicit opt-in to full-length open-loop moves.
 GPIO_REAL_DISTANCE = False
 DEMO_EDGE_METERS: float = 1.0  # Physical demo floor distance per graph edge

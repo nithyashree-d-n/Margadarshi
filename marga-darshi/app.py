@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import time
 from typing import Any
 
@@ -216,15 +217,12 @@ def main() -> None:
     parser.add_argument("--mock-llm", action="store_true", help="Run with 0-token mock LLM mode")
     parser.add_argument(
         "--driver",
-        choices=["sim", "gpio", "arduino", "remote"],
-        default=None,
-        help="Select HAL driver (sim, gpio, arduino, or remote Pi bridge)",
+        choices=["sim", "ssh-gpio", "gpio"],
+        help="Simulation, laptop SSH to Pi, or direct GPIO on a modern Pi",
     )
-    parser.add_argument(
-        "--pi-url",
-        default=None,
-        help="Pi motor bridge URL when using --driver remote (e.g. http://10.232.62.230:5001)",
-    )
+    parser.add_argument("--pi-ssh", default=config.PI_SSH, help="Pi SSH user@host")
+    parser.add_argument("--live-gpio", action="store_true", help="Enable physical outputs over SSH")
+    parser.add_argument("--skip-audio-cache", action="store_true", help="Skip startup voice downloads")
     parser.add_argument(
         "--start-node",
         default=None,
@@ -251,8 +249,12 @@ def main() -> None:
     parser.add_argument("--port", type=int, default=config.SERVER_PORT, help="Server port")
     args = parser.parse_args()
 
-    if args.pi_url:
-        config.PI_BRIDGE_URL = args.pi_url.strip()
+    if (args.driver or config.DRIVER_MODE) == "ssh-gpio":
+        config.SERVER_HOST = os.getenv("HOST", "127.0.0.1")
+        config.PI_SSH = args.pi_ssh
+        config.PI_SSH_LIVE = args.live_gpio
+    elif args.live_gpio:
+        parser.error("--live-gpio requires --driver ssh-gpio")
     if args.start_node:
         config.START_NODE = args.start_node.strip()
     if args.start_heading is not None:
@@ -263,7 +265,8 @@ def main() -> None:
     if args.distance_scale is not None:
         config.DISTANCE_SCALE = args.distance_scale
 
-    ensure_cache(overwrite=False)
+    if not args.skip_audio_cache:
+        ensure_cache(overwrite=False)
     app = create_app(
         mock_llm=True if args.mock_llm else None,
         driver_mode=args.driver,

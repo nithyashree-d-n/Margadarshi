@@ -23,8 +23,6 @@ class GpioRobotDriver(RobotDriver):
 
     def __init__(self, start_node=config.START_NODE, start_xy=(50, 90),
                  start_heading=config.START_HEADING_DEG, *, pin_factory=None):
-        from gpiozero import DigitalOutputDevice, PWMOutputDevice
-
         self._lock = threading.RLock()
         self._closed = False
         self._timer = None
@@ -33,16 +31,21 @@ class GpioRobotDriver(RobotDriver):
                            user_far_active=False, motor_pwm=0, escort_mode="Idle")
         # Claim enables first, initially low. Release them last on partial setup.
         with ExitStack() as stack:
-            self._enables = [
-                stack.enter_context(PWMOutputDevice(pin, initial_value=0, pin_factory=pin_factory))
-                for pin in (12, 13)
-            ]
-            self._inputs = [
-                stack.enter_context(DigitalOutputDevice(pin, initial_value=False, pin_factory=pin_factory))
-                for pin in (17, 27, 22, 23)
-            ]
+            self._setup_devices(stack, pin_factory)
             self.set_position(start_node, *start_xy, start_heading)
             self._devices = stack.pop_all()
+
+    def _setup_devices(self, stack, pin_factory):
+        from gpiozero import DigitalOutputDevice, PWMOutputDevice
+
+        self._enables = [
+            stack.enter_context(PWMOutputDevice(pin, initial_value=0, pin_factory=pin_factory))
+            for pin in (12, 13)
+        ]
+        self._inputs = [
+            stack.enter_context(DigitalOutputDevice(pin, initial_value=False, pin_factory=pin_factory))
+            for pin in (17, 27, 22, 23)
+        ]
 
     def _off(self):
         # Attempt every output even when one GPIO write fails.

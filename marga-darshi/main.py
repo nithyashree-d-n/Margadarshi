@@ -33,14 +33,16 @@ class MargaDarshiFSM:
     ) -> None:
         self.navigator = navigator or CampusNavigator()
         start_info = self.navigator.nodes[config.START_NODE]
+        self.driver_mode = "custom"
         if driver is not None:
             self.driver: RobotDriver = driver
         else:
             mode = (driver_mode or config.DRIVER_MODE).strip().lower()
-            if mode == "arduino":
-                from hal.arduino_driver import ArduinoRobotDriver
+            if mode == "ssh-gpio":
+                from hal.ssh_gpio_driver import SshGpioDriver
 
-                self.driver = ArduinoRobotDriver(
+                self.driver = SshGpioDriver(
+                    host=config.PI_SSH, live=config.PI_SSH_LIVE,
                     start_node=config.START_NODE,
                     start_xy=(float(start_info["x"]), float(start_info["y"])),
                     start_heading=config.START_HEADING_DEG,
@@ -53,21 +55,17 @@ class MargaDarshiFSM:
                     start_xy=(float(start_info["x"]), float(start_info["y"])),
                     start_heading=config.START_HEADING_DEG,
                 )
-            elif mode == "remote":
-                from hal.remote_arduino_driver import RemoteArduinoDriver
-
-                self.driver = RemoteArduinoDriver(
-                    bridge_url=config.PI_BRIDGE_URL,
-                    start_node=config.START_NODE,
-                    start_xy=(float(start_info["x"]), float(start_info["y"])),
-                    start_heading=config.START_HEADING_DEG,
-                )
-            else:
+            elif mode == "sim":
                 self.driver = SimRobotDriver(
                     start_node=config.START_NODE,
                     start_xy=(float(start_info["x"]), float(start_info["y"])),
                     start_heading=config.START_HEADING_DEG,
                 )
+            else:
+                raise ValueError("Choose sim, ssh-gpio or gpio for DRIVER_MODE")
+            self.driver_mode = mode
+            if mode == "ssh-gpio" and not config.PI_SSH_LIVE:
+                self.driver_mode = "ssh-gpio (dry run)"
         self.brain = brain or CampusBrain(navigator=self.navigator)
         self.hotspot = hotspot or HotspotEngine(navigator=self.navigator)
         self.gps = LiveGpsTracker(self.navigator.nodes)
@@ -664,6 +662,7 @@ class MargaDarshiFSM:
 
             return {
                 "state": effective_state,
+                "driver_mode": self.driver_mode,
                 "current_node": telemetry["current_node"],
                 "target_node": telemetry["target_node"],
                 "pending_destination": self._pending_destination,

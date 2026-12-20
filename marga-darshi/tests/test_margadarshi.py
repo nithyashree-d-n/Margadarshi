@@ -17,7 +17,6 @@ from core.brain import CampusBrain
 from core.hotspot import HotspotEngine
 from core.navigator import CampusNavigator
 from hal.sim_driver import SimRobotDriver
-from pi_motor_bridge import ArduinoSerialBridge
 
 
 class TestNavigatorAndModels(unittest.TestCase):
@@ -81,13 +80,6 @@ class TestSimDriverAndPiBridge(unittest.TestCase):
         time.sleep(0.25)
         drv.manual_drive("stop")
         self.assertEqual(drv.get_telemetry()["motor_pwm"], 0)
-
-    def test_pi_bridge_mock_accepts_all_directions(self) -> None:
-        bridge = ArduinoSerialBridge(port=None, baud=115200, mock=True)
-        for cmd in ("F:200:175", "B:200:175", "L:200:190", "R:200:190", "PAUSE", "RESUME", "S"):
-            resp = bridge.send_cmd(cmd)
-            self.assertTrue(resp["ok"], msg=f"Failed on {cmd}")
-        bridge.close()
 
 
 class TestFlaskAPI(unittest.TestCase):
