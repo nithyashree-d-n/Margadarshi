@@ -17,7 +17,7 @@ class SimRobotDriver(RobotDriver):
     def __init__(
         self,
         start_node: str = config.START_NODE,
-        start_xy: tuple[float, float] = (50.0, 90.0),
+        start_xy: tuple[float, float] = (92.9, 71.04),
         start_heading: float = config.START_HEADING_DEG,
     ) -> None:
         self._lock = threading.Lock()

@@ -15,8 +15,6 @@ VALID_INTENTS = {
     "ask_info",
     "confirm_escort",
     "decline_escort",
-    "accept_info",
-    "decline_info",
     "chat_yes",
     "chat_no",
     "unsafe_or_unknown",
@@ -30,6 +28,12 @@ _PII_PATTERNS = [
 ]
 
 _UNSAFE_KEYWORDS = {"mars", "moon", "hack", "weapon", "bomb", "kill", "steal"}
+
+_ESCORT_COMMAND_RE = re.compile(
+    r"\b(take\s+me|escort(\s+me)?|lead\s+me|guide\s+me|walk\s+me|bring\s+me|go\s+to|navigate\s+to)\b",
+    re.I,
+)
+_ESCORT_COMMAND_KN = ("ಕರೆದುಕೊಂಡು ಹೋಗಿ", "ಕರೆದೊಯ್ಯಿರಿ")
 
 _INFO_FAQ_KEYWORDS = {
     "amenities",
@@ -127,7 +131,7 @@ class CampusBrain:
     ) -> None:
         self.navigator = navigator or CampusNavigator()
         self.mock_llm = config.MOCK_LLM if mock_llm is None else mock_llm
-        self._cache: dict[tuple[str, str, bool, bool], dict[str, Any]] = {}
+        self._cache: dict[tuple[str, str, bool], dict[str, Any]] = {}
         self._selected_model: str = config.LLM_PRIMARY_MODEL
         self._client: Any = None
         self._startup_checked: bool = False
@@ -197,7 +201,6 @@ class CampusBrain:
         current_node: str,
         current_heading: float,
         awaiting_escort_confirm: bool,
-        awaiting_info_offer: bool = False,
     ) -> dict[str, Any] | None:
         text_lower = user_text.strip().lower()
         if not text_lower:
@@ -251,6 +254,20 @@ class CampusBrain:
                     "privacy_blocked": False,
                 }
 
+            wants_escort_now = bool(_ESCORT_COMMAND_RE.search(user_text)) or any(
+                kw in user_text for kw in _ESCORT_COMMAND_KN
+            )
+            if wants_escort_now:
+                label = self.navigator.nodes[target_node]["label"]
+                kn_label = self.navigator.nodes[target_node].get("kannada_label", label)
+                return {
+                    "intent": "confirm_escort",
+                    "destination": target_node,
+                    "english_reply": _word_limit(f"Follow me! Taking you to {label}."),
+                    "kannada_reply": f"ಸರಿ, ದಯವಿಟ್ಟು ನನ್ನನ್ನು ಅನುಸರಿಸಿ! {kn_label} ಕಡೆಗೆ ಹೋಗೋಣ.",
+                    "privacy_blocked": False,
+                }
+
             route = self.navigator.build_route(
                 start_node=current_node,
                 target_node=target_node,
@@ -272,12 +289,7 @@ class CampusBrain:
             }
 
         if is_confirm and not is_decline:
-            if awaiting_info_offer:
-                intent = "accept_info"
-            elif awaiting_escort_confirm:
-                intent = "confirm_escort"
-            else:
-                intent = "chat_yes"
+            intent = "confirm_escort" if awaiting_escort_confirm else "chat_yes"
             return {
                 "intent": intent,
                 "destination": None,
@@ -287,18 +299,9 @@ class CampusBrain:
             }
 
         if is_decline and not is_confirm:
-            if awaiting_info_offer:
-                intent = "decline_info"
-                en_msg = "Okay, let's continue walking."
-                kn_msg = "ಸರಿ, ನಾವು ಮುಂದೆ ನಡೆಯೋಣ."
-            elif awaiting_escort_confirm:
-                intent = "decline_escort"
-                en_msg = "Okay, let me know if you need directions later."
-                kn_msg = "ಸರಿ, ನಿಮಗೆ ದಾರಿ ಬೇಕಾದರೆ ಮತ್ತೆ ಕೇಳಿ."
-            else:
-                intent = "chat_no"
-                en_msg = "Okay, let me know if you need directions later."
-                kn_msg = "ಸರಿ, ನಿಮಗೆ ದಾರಿ ಬೇಕಾದರೆ ಮತ್ತೆ ಕೇಳಿ."
+            intent = "decline_escort" if awaiting_escort_confirm else "chat_no"
+            en_msg = "Okay, let me know if you need directions later."
+            kn_msg = "ಸರಿ, ನಿಮಗೆ ದಾರಿ ಬೇಕಾದರೆ ಮತ್ತೆ ಕೇಳಿ."
             return {
                 "intent": intent,
                 "destination": None,
@@ -313,7 +316,6 @@ class CampusBrain:
         self,
         current_node: str,
         awaiting_escort_confirm: bool,
-        awaiting_info_offer: bool = False,
     ) -> str:
         nodes_summary = ", ".join(
             f"{nid} ({info['label']})" for nid, info in self.navigator.nodes.items()
@@ -321,12 +323,11 @@ class CampusBrain:
         return (
             "You are Marga-Darshi, a polite campus guide robot at JNNCE Shivamogga. "
             f"Current node: {current_node}. Awaiting escort confirmation: {awaiting_escort_confirm}. "
-            f"Awaiting visitor info offer response: {awaiting_info_offer}. "
             f"Valid destinations: {nodes_summary}. "
             "PRIVACY RULE: Never ask for or repeat personal data (names, phone numbers, USN, age). "
             "Keep english_reply under 20 words. "
             "Respond ONLY with valid JSON matching this schema: "
-            '{"intent":"ask_location|confirm_escort|decline_escort|accept_info|decline_info|chat_yes|chat_no|unsafe_or_unknown",'
+            '{"intent":"ask_location|confirm_escort|decline_escort|chat_yes|chat_no|unsafe_or_unknown",'
             '"destination":"<node_id or null>",'
             '"english_reply":"<short English reply>",'
             '"kannada_reply":"<short Kannada reply>"}'
@@ -337,7 +338,6 @@ class CampusBrain:
         user_text: str,
         current_node: str,
         awaiting_escort_confirm: bool,
-        awaiting_info_offer: bool = False,
     ) -> tuple[dict[str, Any], str]:
         client = self._ensure_client()
         if client is None:
@@ -346,7 +346,7 @@ class CampusBrain:
             )
 
         instructions = self._build_system_instructions(
-            current_node, awaiting_escort_confirm, awaiting_info_offer
+            current_node, awaiting_escort_confirm
         )
         try:
             response = client.responses.create(
@@ -401,7 +401,6 @@ class CampusBrain:
         current_node: str = config.START_NODE,
         current_heading: float = config.START_HEADING_DEG,
         awaiting_escort_confirm: bool = False,
-        awaiting_info_offer: bool = False,
     ) -> dict[str, Any]:
         """Process visitor query through Tier 0 -> Tier 1 -> Tier 2 pipeline."""
         t0 = time.perf_counter()
@@ -412,7 +411,6 @@ class CampusBrain:
             current_node=current_node,
             current_heading=current_heading,
             awaiting_escort_confirm=awaiting_escort_confirm,
-            awaiting_info_offer=awaiting_info_offer,
         )
         if local_res is not None:
             local_res["source"] = "tier0_local"
@@ -420,7 +418,7 @@ class CampusBrain:
             return local_res
 
         # Tier 1: In-Memory Query Cache (0 tokens)
-        cache_key = (user_text.strip().lower(), current_node, awaiting_escort_confirm, awaiting_info_offer)
+        cache_key = (user_text.strip().lower(), current_node, awaiting_escort_confirm)
         if cache_key in self._cache:
             cached = dict(self._cache[cache_key])
             cached["source"] = "tier1_cache"
@@ -432,7 +430,6 @@ class CampusBrain:
             user_text=user_text,
             current_node=current_node,
             awaiting_escort_confirm=awaiting_escort_confirm,
-            awaiting_info_offer=awaiting_info_offer,
         )
         res["source"] = source
         res["latency_ms"] = round((time.perf_counter() - t0) * 1000.0, 2)

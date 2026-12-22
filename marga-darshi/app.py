@@ -120,7 +120,7 @@ def create_app(
                     last_blob = blob
                     last_beat = now
                     yield f"data: {blob}\n\n"
-                time.sleep(0.35)
+                time.sleep(0.45)
 
         return Response(
             stream_with_context(_events()),
@@ -226,7 +226,7 @@ def main() -> None:
     parser.add_argument(
         "--start-node",
         default=None,
-        help="Initial robot node ID (e.g. second_gate, new_cse_block, idea_lab)",
+        help="Initial robot node ID (e.g. gate_2, new_cse_block, idea_lab)",
     )
     parser.add_argument(
         "--start-heading",

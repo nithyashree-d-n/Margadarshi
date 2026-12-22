@@ -21,12 +21,13 @@ DIRECTIONS = {
 class GpioRobotDriver(RobotDriver):
     """Time-based pose estimates and injected alerts, without physical sensors."""
 
-    def __init__(self, start_node=config.START_NODE, start_xy=(50, 90),
+    def __init__(self, start_node=config.START_NODE, start_xy=(92.9, 71.04),
                  start_heading=config.START_HEADING_DEG, *, pin_factory=None):
         self._lock = threading.RLock()
         self._closed = False
         self._timer = None
         self._generation = 0
+        self._manual_turn = None
         self._state = dict(front_cm=None, rear_cm=None, obstacle_active=False,
                            user_far_active=False, motor_pwm=0, escort_mode="Idle")
         # Claim enables first, initially low. Release them last on partial setup.
@@ -62,12 +63,26 @@ class GpioRobotDriver(RobotDriver):
             enable.value = pwm / 255
         self._state.update(motor_pwm=pwm, escort_mode=direction.title())
 
+    def _flush_manual_turn(self):
+        if not self._manual_turn:
+            return
+        direction, started_at = self._manual_turn
+        self._manual_turn = None
+        dt = max(0.0, time.monotonic() - started_at)
+        if direction == "left":
+            deg_per_s = 90.0 / max(0.05, config.TURN_LEFT_90_MS / 1000.0)
+            self._state["heading"] = round((self._state.get("heading", 0.0) - deg_per_s * dt) % 360.0, 1)
+        elif direction == "right":
+            deg_per_s = 90.0 / max(0.05, config.TURN_RIGHT_90_MS / 1000.0)
+            self._state["heading"] = round((self._state.get("heading", 0.0) + deg_per_s * dt) % 360.0, 1)
+
     def stop(self):
         with self._lock:
             self._generation += 1
             if self._timer:
                 self._timer.cancel()
                 self._timer = None
+            self._flush_manual_turn()
             self._state["target_node"] = None
             if not self._closed:
                 self._off()
@@ -130,6 +145,8 @@ class GpioRobotDriver(RobotDriver):
                 return
             try:
                 self._drive(direction, duty)
+                if direction in ("left", "right"):
+                    self._manual_turn = (direction, time.monotonic())
                 self._timer = threading.Timer(duration / 1000, self._expire, (self._generation,))
                 self._timer.daemon = True
                 self._timer.start()
@@ -137,32 +154,53 @@ class GpioRobotDriver(RobotDriver):
                 self.stop()
                 raise
 
+    @staticmethod
+    def _compute_turn_phase(segment):
+        if segment.get("turn_deg") is not None:
+            delta = float(segment["turn_deg"])
+        else:
+            fallback = {"straight": 0.0, "left": -90.0, "right": 90.0, "u_turn": 180.0}
+            delta = fallback.get(segment.get("turn", "straight"), 0.0)
+        delta = ((delta + 180.0) % 360.0) - 180.0
+        if delta == -180.0:
+            delta = 180.0
+        if abs(delta) < 2.0:
+            return None, 0.0
+        if delta < 0:
+            turn_ms = max(40, int(round(abs(delta) / 90.0 * config.TURN_LEFT_90_MS)))
+            return ("left", turn_ms, config.TURN_PWM), delta
+        if delta > 135.0:
+            extra = (delta - 90.0) / 90.0
+            turn_ms = max(
+                40,
+                int(round(config.TURN_RIGHT_90_MS + extra * (config.TURN_180_MS - config.TURN_RIGHT_90_MS))),
+            )
+        else:
+            turn_ms = max(40, int(round(delta / 90.0 * config.TURN_RIGHT_90_MS)))
+        return ("right", turn_ms, config.TURN_PWM), delta
+
     def move_segment(self, segment, stop_event=None):
-        turns = {
-            "straight": None,
-            "left": ("left", config.TURN_LEFT_90_MS, 190),
-            "right": ("right", config.TURN_RIGHT_90_MS, 190),
-            "u_turn": ("right", config.TURN_180_MS, 190),
-        }
         with self._lock:
             self.stop()
             if self._closed or (stop_event and stop_event.is_set()):
                 return False
             generation = self._generation
-            turn = turns[segment.get("turn", "straight")]
+            turn_phase, delta = self._compute_turn_phase(segment)
             distance = float(segment.get("distance_m", config.DEMO_EDGE_METERS))
             forward_ms = config.compute_forward_ms(distance, real_distance=config.GPIO_REAL_DISTANCE)
             phases = [("forward", forward_ms, config.PWM_CRUISE)]
-            if turn:
-                phases.insert(0, turn)
+            if turn_phase:
+                phases.insert(0, turn_phase)
             x, y = segment["from_xy"]
             tx, ty = segment["to_xy"]
+            start_heading = float(self._state.get("heading", 0.0))
+            target_heading = float(segment.get("heading", start_heading))
             self._state.update(current_node=segment["from"], target_node=segment["to"],
                                x=x, y=y, segment_progress=0.0)
 
         # Only the current command may change outputs or finish a route.
         try:
-            for direction, ms, pwm in phases:
+            for idx, (direction, ms, pwm) in enumerate(phases):
                 elapsed = 0.0
                 duration = ms / 1000
                 last = time.monotonic()
@@ -179,16 +217,24 @@ class GpioRobotDriver(RobotDriver):
                             break
                         if not self._blocked() and not self._state["motor_pwm"]:
                             self._drive(direction, pwm)
-                        if direction == "forward":
-                            ratio = elapsed / duration
-                            self._state.update(heading=segment.get("heading", 0),
+                        ratio = min(1.0, elapsed / duration)
+                        if direction in ("left", "right"):
+                            self._state["heading"] = round((start_heading + delta * ratio) % 360.0, 1)
+                        elif direction == "forward":
+                            self._state.update(heading=target_heading,
                                                x=x + (tx - x) * ratio, y=y + (ty - y) * ratio,
                                                segment_progress=round(ratio, 3))
                     time.sleep(min(0.02, duration - elapsed))
+                if idx == 0 and len(phases) > 1 and config.TURN_SETTLE_S > 0:
+                    if stop_event and stop_event.wait(config.TURN_SETTLE_S):
+                        return False
+                    if not stop_event:
+                        time.sleep(config.TURN_SETTLE_S)
             with self._lock:
                 if generation != self._generation or (stop_event and stop_event.is_set()):
                     return False
-                self._state.update(current_node=segment["to"], x=tx, y=ty, segment_progress=1.0)
+                self._state.update(current_node=segment["to"], heading=target_heading,
+                                   x=tx, y=ty, segment_progress=1.0)
                 return True
         finally:
             with self._lock:

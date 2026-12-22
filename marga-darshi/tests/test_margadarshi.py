@@ -13,9 +13,11 @@ if str(APP_DIR) not in sys.path:
     sys.path.insert(0, str(APP_DIR))
 
 from app import create_app
+import config
 from core.brain import CampusBrain
 from core.hotspot import HotspotEngine
-from core.navigator import CampusNavigator
+from core.navigator import CampusNavigator, compute_turn_angle
+from hal.gpio_driver import GpioRobotDriver
 from hal.sim_driver import SimRobotDriver
 
 
@@ -47,12 +49,6 @@ class TestNavigatorAndModels(unittest.TestCase):
         self.assertTrue(blocked["privacy_blocked"])
         self.assertEqual(blocked["intent"], "unsafe_or_unknown")
 
-        acc = self.brain.understand("Yes, tell me", current_node="gate_2", awaiting_info_offer=True)
-        self.assertEqual(acc["intent"], "accept_info")
-
-        dec = self.brain.understand("No thanks", current_node="gate_2", awaiting_info_offer=True)
-        self.assertEqual(dec["intent"], "decline_info")
-
     def test_hotspot_scoring(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             hs = HotspotEngine(navigator=self.nav, demand_log_path=Path(tmp) / "demand.json")
@@ -61,6 +57,24 @@ class TestNavigatorAndModels(unittest.TestCase):
             report = hs.score_all("gate_2")
             self.assertIn("winner", report)
             self.assertGreater(len(report["ranked"]), 0)
+
+    def test_exact_turn_angles_and_proportional_gpio_phases(self) -> None:
+        self.assertEqual(compute_turn_angle(270.0, 90.0), 180.0)
+        self.assertEqual(compute_turn_angle(10.0, 350.0), -20.0)
+        self.assertEqual(compute_turn_angle(350.0, 10.0), 20.0)
+
+        route = self.nav.build_route("gate_2", "idea_lab", current_heading=270.0)
+        self.assertGreaterEqual(len(route.segments), 2)
+        last_seg = route.segments[-1].to_dict()
+        self.assertAlmostEqual(last_seg["turn_deg"], 38.4, places=1)
+
+        phase, delta = GpioRobotDriver._compute_turn_phase(last_seg)
+        self.assertIsNotNone(phase)
+        self.assertEqual(phase[0], "right")
+        expected_ms = round(38.4 / 90.0 * config.TURN_RIGHT_90_MS)
+        self.assertEqual(phase[1], expected_ms)
+        self.assertAlmostEqual(delta, 38.4, places=1)
+        self.assertTrue(config.GPIO_REAL_DISTANCE)
 
 
 class TestSimDriverAndPiBridge(unittest.TestCase):
@@ -114,42 +128,16 @@ class TestFlaskAPI(unittest.TestCase):
         self.assertEqual(res["state"]["caption"], res["english_reply"])
         self.assertEqual(res["state"]["caption_kn"], res["kannada_reply"])
 
-    def test_in_transit_info_offer_decision_loop_and_fine_tuning(self) -> None:
-        # 1. Long journey (gate_2 -> library_aiml, ~10.0s) should offer detailed visitor info
+    def test_escort_flow_and_direct_faq_without_in_transit_offer(self) -> None:
+        # 1. Confirming escort starts ESCORT directly without offering in-transit info
         self.client.post("/api/talk", json={"text": "Where is Library?"})
         escort_res = self.client.post("/api/talk", json={"text": "Yes"}).get_json()
-        self.assertTrue(escort_res["state"]["awaiting_info_offer"])
-        self.assertEqual(escort_res["state"]["info_offer_tier"], "detailed")
+        self.assertEqual(escort_res["intent"], "confirm_escort")
+        self.assertIn(escort_res["state"]["state"], ("ESCORT", "ARRIVAL"))
+        self.assertNotIn("awaiting_info_offer", escort_res["state"])
+        self.assertEqual(escort_res["state"]["current_node"], "gate_2")
 
-        # Accept offer -> delivers useful visitor info (amenities/office/contact) in EN & KN
-        info_res = self.client.post("/api/talk", json={"text": "Yes, tell me"}).get_json()
-        self.assertEqual(info_res["intent"], "accept_info")
-        self.assertFalse(info_res["state"]["awaiting_info_offer"])
-        self.assertIn("Central Library", info_res["english_reply"])
-        self.assertEqual(info_res["state"]["caption_kn"], info_res["kannada_reply"])
-
-        # 2. Reset and test declining info offer does not cancel escort
-        self.client.post("/api/reset")
-        self.client.post("/api/talk", json={"text": "Where is Library?"})
-        self.client.post("/api/talk", json={"text": "Yes"})
-        dec_res = self.client.post("/api/talk", json={"text": "No thanks"}).get_json()
-        self.assertEqual(dec_res["intent"], "decline_info")
-        self.assertFalse(dec_res["state"]["awaiting_info_offer"])
-        self.assertIn(dec_res["state"]["state"], ("ESCORT", "ARRIVAL"))
-
-        # 3. Short journey (gate_2 -> j_front_2, 1 edge < 5.0s) should skip info offer
-        self.client.post("/api/reset")
-        fsm = self.app.config["FSM"]
-        should_offer, tier = fsm._decide_info_offer("j_front_2", 3.0)
-        self.assertFalse(should_offer)
-        should_offer_short, tier_short = fsm._decide_info_offer("admin_block", 3.0)
-        self.assertFalse(should_offer_short)
-        self.assertEqual(tier_short, "skip_short")
-        should_offer_brief, tier_brief = fsm._decide_info_offer("admin_block", 7.5)
-        self.assertTrue(should_offer_brief)
-        self.assertEqual(tier_brief, "brief")
-
-        # 4. Direct FAQ button query returns visitor info for current/pending node
+        # 2. Direct FAQ button query still returns visitor info
         faq_res = self.client.post("/api/talk", json={"text": "HOD office and chamber?"}).get_json()
         self.assertEqual(faq_res["intent"], "ask_info")
         self.assertTrue(faq_res["english_reply"])
@@ -216,6 +204,15 @@ class TestFlaskAPI(unittest.TestCase):
         # GPS ping without GPS fix -> 400
         no_gps = self.client.post("/api/ping", json={"use_gps": True})
         self.assertEqual(no_gps.status_code, 400)
+
+    def test_direct_escort_command_moves_bot_immediately(self) -> None:
+        res = self.client.post("/api/talk", json={"text": "Take me to IDEA Lab"})
+        self.assertEqual(res.status_code, 200)
+        data = res.get_json()
+        self.assertEqual(data["intent"], "confirm_escort")
+        self.assertEqual(data["destination"], "idea_lab")
+        self.assertIn(data["state"]["state"], ("ESCORT", "ARRIVAL"))
+        self.assertIn("idea_lab", data["state"]["active_path"])
 
 
 if __name__ == "__main__":

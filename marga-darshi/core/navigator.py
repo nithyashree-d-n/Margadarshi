@@ -32,6 +32,7 @@ class RouteSegment:
     turn: str
     from_xy: tuple[float, float]
     to_xy: tuple[float, float]
+    turn_deg: float = 0.0
 
     def to_dict(self) -> dict[str, Any]:
         """Serialize to a JSON-friendly dict matching the HAL/UI contract."""
@@ -70,9 +71,17 @@ class RoutePlan:
         }
 
 
+def compute_turn_angle(current_heading: float, next_heading: float) -> float:
+    """Return signed shortest turn angle in degrees [-180, 180] (+right, -left)."""
+    delta = ((next_heading - current_heading + 180.0) % 360.0) - 180.0
+    if delta == -180.0:
+        return 180.0
+    return round(delta, 1)
+
+
 def compute_turn(current_heading: float, next_heading: float) -> str:
     """Classify turn direction from current heading to next edge heading."""
-    delta = ((next_heading - current_heading + 180.0) % 360.0) - 180.0
+    delta = compute_turn_angle(current_heading, next_heading)
     if abs(delta) <= 25.0:
         return "straight"
     if 25.0 < delta <= 135.0:
@@ -223,6 +232,7 @@ class CampusNavigator:
             v_info = self.nodes[v]
             edge_heading = edge["heading"]
             dist_m = edge["distance_m"]
+            turn_deg = compute_turn_angle(heading, edge_heading)
             turn = compute_turn(heading, edge_heading)
             duration_s = compute_sim_duration(dist_m)
 
@@ -238,6 +248,7 @@ class CampusNavigator:
                     turn=turn,
                     from_xy=(float(u_info["x"]), float(u_info["y"])),
                     to_xy=(float(v_info["x"]), float(v_info["y"])),
+                    turn_deg=turn_deg,
                 )
             )
 

@@ -10,7 +10,7 @@ PINS = (17, 27, 22, 23)
 ENABLES = (12, 13)
 BITS = {"forward": (1, 0, 1, 0), "backward": (0, 1, 0, 1),
         "left": (0, 1, 1, 0), "right": (1, 0, 0, 1)}
-WATCHDOG = 0.5
+WATCHDOG = 1.2
 
 
 class Motors(object):

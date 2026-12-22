@@ -11,7 +11,9 @@ class SshGpioDriver(GpioRobotDriver):
     def __init__(self, host, live=False, **kwargs):
         if not re.fullmatch(r"[\w.]+@[\w][\w.-]*", host):
             raise ValueError("Supply --pi-ssh pi@hostname or pi@IP")
-        self._command = ["ssh", "-T", "-o", "ConnectTimeout=10", host,
+        self._command = ["ssh", "-T", "-o", "ConnectTimeout=10",
+                         "-o", "ServerAliveInterval=10", "-o", "ServerAliveCountMax=3",
+                         "-o", "TCPKeepAlive=yes", host,
                          "python3", "-u", "pi_gpio_bridge.py"]
         if live:
             self._command.append("--live")
@@ -68,7 +70,7 @@ class SshGpioDriver(GpioRobotDriver):
         try:
             self._process.stdin.write(command + "\n")
             self._process.stdin.flush()
-            self._expect("OK", 0.35)
+            self._expect("OK", 1.5)
         except OSError:
             self._failed = True
             self._active = None
@@ -91,10 +93,23 @@ class SshGpioDriver(GpioRobotDriver):
         self._state.update(motor_pwm=pwm, escort_mode=label)
 
     def _heartbeat(self):
+        idle_ticks = 0
         while not self._quit.wait(0.12):
             with self._lock:
+                if self._failed:
+                    return
                 if self._active:
+                    idle_ticks = 0
                     try:
                         self._send(self._active)
                     except OSError:
                         return
+                else:
+                    idle_ticks += 1
+                    # Keep the SSH session and Pi Wi-Fi radio warm during idle pauses.
+                    if idle_ticks >= 40:
+                        idle_ticks = 0
+                        try:
+                            self._send("stop")
+                        except OSError:
+                            return

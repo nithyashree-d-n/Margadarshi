@@ -81,6 +81,16 @@ class TestGPIO(unittest.TestCase):
         state = self.driver.get_telemetry()
         self.assertEqual((state["current_node"], state["segment_progress"]), ("b", 1))
 
+    @patch.object(config, "compute_forward_ms", return_value=40)
+    @patch.object(config, "TURN_RIGHT_90_MS", 180)
+    def test_proportional_turn_angle(self, _):
+        phase, delta = GpioRobotDriver._compute_turn_phase({"turn": "right", "turn_deg": 45.0})
+        self.assertEqual(phase, ("right", 90, config.TURN_PWM))
+        self.assertEqual(delta, 45.0)
+        self.driver.set_position("a", 0, 0, heading=270.0)
+        self.assertTrue(self.driver.move_segment(dict(SEGMENT, heading=315.0, turn="right", turn_deg=45.0)))
+        self.assertEqual(self.driver.get_telemetry()["heading"], 315.0)
+
     def test_pause_resume_cancel_and_override(self):
         for override in (False, True):
             cancel = threading.Event()

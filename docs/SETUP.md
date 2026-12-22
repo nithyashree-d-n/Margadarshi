@@ -1,65 +1,111 @@
-# Margadarshi over SSH with Raspbian Stretch
+# Hardware & Software Setup Guide
 
-The laptop runs Flask and navigation. The Pi only needs SSH, Python 3.5 and,
-for live outputs, RPi.GPIO. Keep the motor supply disconnected for the dry run.
-Use an isolated private network. Stretch is obsolete. Do not expose it to the internet.
+Marga-Darshi connects the **Raspberry Pi 3B+ directly to the L298N motor driver** (no Arduino in between). Choose one of two hardware deployment options depending on your Raspberry Pi OS:
 
-## On the Pi
+- **Option A — Direct on Raspberry Pi (`--driver gpio`)**: Recommended for modern Raspberry Pi OS (Bullseye / Bookworm, Python 3.9+). Flask, AI, voice, and motor GPIO all run directly on the Pi.
+- **Option B — Laptop + Pi over SSH (`--driver ssh-gpio`)**: Useful if your Pi runs an older OS (e.g. Raspbian Stretch, Python 3.5+) or you want AI/TTS/UI on a Windows laptop while streaming motor commands to `pi_gpio_bridge.py` over OpenSSH.
 
-Run these in the existing terminal. Note the Wi-Fi IP from the first command.
+Always use an **isolated private network** (e.g. dedicated mobile hotspot) because the web control endpoints have no user authentication.
+
+---
+
+## Step 1: Wire Pi 3B+ Directly to L298N & Verify Pins
+
+1. Disconnect all power and follow the wiring table and safety checklist in [GPIO.md](../marga-darshi/GPIO.md).
+2. Before plugging in the L298N, verify the 6 GPIO outputs (`12, 13, 17, 27, 22, 23`) with a voltmeter on the Pi:
+
+```sh
+cd ~/Margadarshi/marga-darshi
+python3 pi_pin_check.py
+```
+
+---
+
+## Option A: Direct Execution on Raspberry Pi (`--driver gpio`)
+
+1. Create a virtual environment with system site-packages (so `gpiozero` sees the system GPIO backend) and install dependencies:
+
+```sh
+cd ~/Margadarshi/marga-darshi
+python3 -m venv --system-site-packages .venv
+.venv/bin/python -m pip install -r requirements.txt
+```
+
+2. (Optional) Configure `.env` for live AI:
+
+```sh
+cp .env.example .env
+# Edit .env and set ADAPTION_API_KEY=your_key_here
+```
+
+3. Start the server directly on the Pi (keep wheels raised for first test):
+
+```sh
+# Offline / mock test
+.venv/bin/python app.py --driver gpio --mock-llm --skip-audio-cache --no-ssl
+
+# Full live mode (Adaption AI + Kannada TTS + HTTPS for phone mic)
+.venv/bin/python app.py --driver gpio
+```
+
+See [GPIO.md](../marga-darshi/GPIO.md) for calibration (`METER_MS`, `TURN_*_MS`) and `--real-road`.
+
+---
+
+## Option B: Windows Laptop + Pi over SSH (`--driver ssh-gpio`)
+
+The laptop runs Flask, navigation, voice, and AI. The Pi only needs SSH, Python 3.5+, and `RPi.GPIO` (for `--live-gpio`).
+
+### 1. On the Raspberry Pi
+
+Find the Pi's Wi-Fi IP and verify `RPi.GPIO`:
 
 ```sh
 hostname -I
 python3 -c "import RPi.GPIO as GPIO; print(GPIO.VERSION)"
 ```
 
-If RPi.GPIO is missing, dry run still works. Do not enable live mode yet.
+*(If `RPi.GPIO` is missing, dry-run mode still works. Do not install Flask requirements on the Pi in this mode.)*
 
-## Windows PowerShell in the marga-darshi folder containing app.py
+### 2. On the Windows Laptop (PowerShell)
 
-Use Python 3.11 or 3.12 and Windows OpenSSH. Enter your actual Pi IP when prompted.
-Use the Pi account password when SSH prompts for it. Confirm the host fingerprint
-against the Pi on first connection. The transfer places one script in the home
-directory of the pi account. The existing marga-darshi folder stays untouched.
+Run from `D:\Margadarshi\marga-darshi`:
 
 ```powershell
-$PiIP = Read-Host "Pi IP address"
-scp .\pi_gpio_bridge.py "pi@${PiIP}:pi_gpio_bridge.py"
+Set-Location .\marga-darshi
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+
+$PiIP = Read-Host "Pi IP address"
+scp .\pi_gpio_bridge.py "pi@${PiIP}:pi_gpio_bridge.py"
+```
+
+Start in **dry run** first (motor outputs stay disabled, console prints `Pi GPIO: DRY RUN`):
+
+```powershell
 .\.venv\Scripts\python.exe app.py --driver ssh-gpio --pi-ssh "pi@$PiIP" --mock-llm --skip-audio-cache --no-ssl
 ```
 
-Open http://127.0.0.1:5000 on the laptop. Test the manual buttons. The console
-should say DRY RUN. No pins are claimed in this mode. The app automatically starts
-the bridge. Ctrl+C ends the session. If SSH fails, first test ssh pi@IP in PowerShell.
-If you lack permission to start the bridge, check the pi user's GPIO access.
-Do not replace system Python or install the Flask requirements on the Pi.
+Open `http://127.0.0.1:5000` and test the manual buttons.
 
-## Live mode
+### 3. Enable Live Motors over SSH (`--live-gpio`)
 
-Only use a verified L298N with working enable connections. Follow [GPIO.md](../marga-darshi/GPIO.md) for
-wiring only. The direct Pi app installation in that document is for modern OS
-versions and does not apply to Stretch. Keep a physical power switch nearby.
-Disconnect power before wiring. Keep the wheels off the ground. Leave motor
-power off until the bridge reports LIVE. In the same PowerShell window run:
+Keep motor power off until the console prints `Pi GPIO: LIVE`. Raise the wheels and keep a physical cutoff switch within reach:
 
 ```powershell
 .\.venv\Scripts\python.exe app.py --driver ssh-gpio --pi-ssh "pi@$PiIP" --mock-llm --skip-audio-cache --no-ssl --live-gpio
 ```
 
-Test a brief manual pulse and stop. Each manual command is limited to 2 seconds.
-If commands stop reaching the Pi while moving for 0.5 s, the bridge stops and exits.
-Restart the laptop app after a lost connection. A browser disconnect alone does
-not cancel an autonomous route. Physical cutoffs are essential if the OS hangs.
-Obstacle and visitor alerts are simulated. Route timing needs physical calibration.
+- Manual commands are capped at **2 seconds** (`2000 ms`).
+- If the SSH heartbeat stops for **0.5 s** while moving, `pi_gpio_bridge.py` halts the motors and exits. Restart the laptop app after a lost connection.
 
-## Optional Android UI
+---
 
-The default SSH mode listens on the laptop only. On a private isolated hotspot
-set $env:HOST to the laptop Wi-Fi IPv4 address in PowerShell before launch.
-Omit --no-ssl and visit https://LAPTOP_IP:5000 from the phone. The server uses
-a temporary certificate. Only allow trusted devices because the app does not
-authenticate remote users. Remove the HOST override to return to local mode.
-For voice, omit --skip-audio-cache and allow internet access on the laptop.
-For live AI, configure ADAPTION_API_KEY on the laptop and omit --mock-llm. Never put credentials in the Pi script.
+## Step 3: Live AI, Kannada Voice & Phone UI (HTTPS)
+
+1. **Live Adaption AI**: Copy `marga-darshi/.env.example` to `marga-darshi/.env`, set `ADAPTION_API_KEY`, and omit `--mock-llm`. Never copy `.env` onto a shared/public Pi.
+2. **Kannada Voice (Edge-TTS)**: Allow internet access on first run and omit `--skip-audio-cache` (or pre-warm with `generate_cache.py`).
+3. **Phone / Tablet Browser Access**:
+   - In `sim` or `gpio` mode, the server binds to `0.0.0.0:5000` by default.
+   - In `ssh-gpio` mode, it binds to `127.0.0.1` by default; to allow a phone on your private hotspot, set `$env:HOST = "<LAPTOP_WIFI_IP>"` in PowerShell before launching.
+   - Omit `--no-ssl` so Flask serves adhoc HTTPS (`https://<HOST_IP>:5000`), which browsers require for microphone (`Talk`) and GPS access.

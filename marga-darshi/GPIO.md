@@ -1,59 +1,101 @@
-# Direct Raspberry Pi 3B+ motor control
+# Direct Raspberry Pi 3B+ Motor Control (No Arduino)
 
-For laptop control, use [SSH setup](../docs/SETUP.md) and the wiring table below.
-The direct installation instructions apply only to a modern Pi running Flask.
-Simulation is still the default. Use a trusted isolated network as the manual
-control endpoints do not authenticate users.
+Marga-Darshi drives the **L298N H-bridge directly from Raspberry Pi 3B+ GPIO pins** (BCM numbering) using `gpiozero` (`--driver gpio`) when running directly on the Pi, or `RPi.GPIO` (`pi_gpio_bridge.py`) when controlled from a laptop (`--driver ssh-gpio`).
 
-## Wiring with all power disconnected
+Simulation (`--driver sim`) remains the default if no driver is specified. Always run on a trusted, isolated network because the web control endpoints do not authenticate users.
+
+## 1. Wiring (Disconnect All Power First)
 
 [View wiring diagram](../docs/Margadarshi-Pi3-Wiring.png) | [Printable PDF](../docs/Margadarshi-Pi3-Wiring.pdf)
 
-| L298N signal | BCM | Header pin |
-| --- | --- | --- |
-| ENA | 12 | 32 |
-| IN1 | 17 | 11 |
-| IN2 | 27 | 13 |
-| IN3 | 22 | 15 |
-| IN4 | 23 | 16 |
-| ENB | 13 | 33 |
-| GND | Ground | 6 |
+| L298N signal | BCM GPIO | Physical header pin | Role |
+| --- | --- | --- | --- |
+| `ENA` | 12 | 32 | Left motor PWM enable |
+| `IN1` | 17 | 11 | Left motor direction A |
+| `IN2` | 27 | 13 | Left motor direction B |
+| `IN3` | 22 | 15 | Right motor direction A |
+| `IN4` | 23 | 16 | Right motor direction B |
+| `ENB` | 13 | 33 | Right motor PWM enable |
+| `GND` | Ground | 6 | Common ground (Pi + L298N + Battery) |
 
-Use a verified driver. Remove both enable caps, check the signal side of each
-header and add a 10 kΩ pull-down from each enable signal to ground. Keep 5 V
-away from GPIO. Use separate Pi and motor supplies with a common ground.
-Set the regulator jumper according to the exact driver's voltage rating.
-Wire the left motor to OUT1/2 and the right motor to OUT3/4.
+### Electrical Safety Checklist
 
-## First run
+- Remove **both** `ENA` and `ENB` jumpers on the L298N so PWM pins 12 and 13 control speed.
+- Add a `10 kΩ` pull-down resistor from `ENA` to `GND` and from `ENB` to `GND` so motors stay off during Pi boot.
+- Keep 5 V away from Raspberry Pi GPIO pins (Pi logic is 3.3 V).
+- Use separate power supplies for the Pi (5 V power bank) and motors (battery pack) with a **common ground** (`GND` pin 6).
+- Check the L298N onboard 5 V regulator jumper against your motor battery voltage rating.
+- Wire the left motor to `OUT1`/`OUT2` and the right motor to `OUT3`/`OUT4`.
 
-From this directory, use a Raspberry Pi OS environment with access to the
-system GPIO backend (for example a virtual environment with system site packages).
-Install the app dependencies and run one server process.
+## 2. Offline Pin Verification (L298N Unplugged)
+
+Before connecting the L298N, verify each GPIO pin with a DC voltmeter using `pi_pin_check.py`:
 
 ```sh
-python3 -m pip install -r requirements.txt
-python3 app.py --driver gpio --mock-llm
+cd ~/Margadarshi/marga-darshi
+python3 pi_pin_check.py
 ```
 
-Alternatively set DRIVER_MODE=gpio in .env. Keep motor power switched off
-until startup completes. Raise the wheels and keep a physical motor cutoff
-within reach. Test short forward pulses, stop and each turn before driving.
-Manual commands expire after at most two seconds. A browser disconnect
-does not cancel an autonomous route. Software timers cannot protect against
-a frozen process or OS.
+Type `DISCONNECTED` when prompted, then probe each announced header pin against pin 6 (`GND`) to confirm `3.3 V` high and `0 V` back to low.
 
-Distance sensors are absent. Alerts are injected by the app. Clearing both
-alerts resumes a paused route, while manual motion needs a new command.
-Position is an estimate from timed route progress. Manual driving does not
-relocate the map marker. Re-establish the start position after moving by hand.
+## 3. Direct On-Pi Installation & First Run
 
-GPIO defaults to one demo metre per edge (2 s at PWM 175). Calibrate METER_MS
-and TURN_*_MS in config.py before opting into map distances with --real-road.
-Only use supervised routes in a clear area.
-
-Run the GPIO tests with virtual pins from this directory.
+On a modern Raspberry Pi OS (Bookworm/Bullseye), create a virtual environment with `--system-site-packages` so `gpiozero` can access the system GPIO backend (`lgpio` / `RPi.GPIO`):
 
 ```sh
-python3 -m unittest discover -s tests -p test_gpio_driver.py
+cd ~/Margadarshi/marga-darshi
+python3 -m venv --system-site-packages .venv
+.venv/bin/python -m pip install -r requirements.txt
+```
+
+Copy `.env.example` to `.env` if you want to set defaults (`DRIVER_MODE=gpio`, `ADAPTION_API_KEY=...`, etc.):
+
+```sh
+cp .env.example .env
+```
+
+### Run Offline / Mock Test (No Internet or API Key Needed)
+
+```sh
+.venv/bin/python app.py --driver gpio --mock-llm --skip-audio-cache --no-ssl
+```
+
+### Run Full System (Live Adaption AI + Kannada Voice + HTTPS for Phone Mic)
+
+```sh
+.venv/bin/python app.py --driver gpio
+```
+
+- Open `http://<PI_IP>:5000` (with `--no-ssl`) or `https://<PI_IP>:5000` (with HTTPS for browser microphone access).
+- To use a custom port: add `--port 5005`.
+
+## 4. Safety & Operating Behavior
+
+- Keep motor power switched **off** until startup completes and the server reports listening.
+- Raise the wheels off the ground for your first test and keep a physical motor cutoff switch within reach.
+- Test short manual pulses (`forward`, `stop`, `left`, `right`, `backward`) from the UI before running an autonomous route.
+- Manual commands auto-expire after at most **2 seconds** (`2000 ms`).
+- A browser disconnect does **not** cancel an active autonomous route; press **Stop/Reset** in the UI or `Ctrl+C` in the terminal.
+- Physical ultrasonic sensors are not wired in `gpio` mode; obstacle and visitor-far alerts are injected via the UI (`/api/sim/obstacle`, `/api/sim/user_far`). Clearing both alerts resumes a paused route.
+- Position is estimated from timed open-loop progress (`METER_MS`, `TURN_LEFT_90_MS`, `TURN_RIGHT_90_MS`, `TURN_180_MS` in `config.py`).
+
+## 5. Calibration & Distance Modes
+
+By default, `gpio` mode uses **1.0 m per graph edge** (`GPIO_REAL_DISTANCE = False`, `DEMO_EDGE_METERS = 1.0`) for safe indoor/tabletop testing:
+
+- `METER_MS = 2000` (2 s at `PWM_CRUISE = 175`)
+- `TURN_LEFT_90_MS = 550`, `TURN_RIGHT_90_MS = 550`, `TURN_180_MS = 1100`
+
+After calibrating those constants in `config.py`, opt into real `campus_map.json` edge distances with:
+
+```sh
+.venv/bin/python app.py --driver gpio --real-road --distance-scale 1.0 --start-node gate_2 --start-heading 270 --no-ssl
+```
+
+## 6. Run Virtual-Pin GPIO Tests
+
+Run unit tests safely on any machine (using `gpiozero` mock pins, no physical hardware touched):
+
+```sh
+.venv/bin/python -m unittest discover -s tests -p "test_gpio_driver.py"
 ```

@@ -368,7 +368,7 @@
 
     map.on("click", (ev) => {
       if (mode !== "add") return;
-      const id = prompt("Enter node ID (e.g. second_gate, new_cse_block, idea_lab, road_bend_1):");
+      const id = prompt("Enter node ID (e.g. gate_2, new_cse_block, idea_lab, road_bend_1):");
       if (!id) return;
       const cleanId = id.trim().toLowerCase().replace(/[^a-z0-9_]+/g, "_");
       const label = prompt("Enter display label (e.g. New CSE Block):", cleanId.replace(/_/g, " ")) || cleanId;

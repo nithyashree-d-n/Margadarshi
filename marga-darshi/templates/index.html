@@ -60,7 +60,7 @@
         radial-gradient(rgba(233, 216, 166, 0.06) 1px, transparent 1px);
       background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 24px 24px;
       color: var(--text);
-      padding: 12px 12px calc(82px + env(safe-area-inset-bottom));
+      padding: 12px;
       min-height: 100vh;
     }
 
@@ -115,7 +115,7 @@
       background: rgba(10, 147, 150, 0.16);
     }
     .badge.privacy { border-color: rgba(148, 210, 189, 0.5); color: var(--pearl-aqua); }
-    .badge.hide-mobile { display: none; }
+    .badge.hide-mobile { display: inline-flex; }
     .badge-link {
       text-decoration: none;
       color: var(--golden-orange);
@@ -180,44 +180,18 @@
       box-shadow: 0 0 8px var(--golden-orange);
     }
 
-    /* Mobile tab switching (< 820px) — 21st.dev Floating Dock */
-    .mobile-tabs {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
-      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
-      background: rgba(0, 18, 25, 0.94);
-      backdrop-filter: blur(14px);
-      border-top: 1px solid var(--border);
-    }
-    .mobile-tab {
-      font-family: var(--font-hud);
-      letter-spacing: 0.06em;
-      background: rgba(0, 42, 56, 0.55); color: var(--muted);
-      border: 1px solid var(--border);
-      border-radius: 11px; padding: 9px 6px; font-size: 0.95rem;
-      min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 5px;
-      cursor: pointer; transition: all 0.2s ease;
-    }
-    .mobile-tab.active {
-      background: rgba(10, 147, 150, 0.24);
-      color: var(--vanilla-custard);
-      border-color: var(--pearl-aqua);
-      box-shadow: 0 0 12px rgba(10, 147, 150, 0.25);
-    }
-
     @media (max-width: 819px) {
-      .tab-panel { display: none; }
-      .tab-panel.active-panel { display: block; }
-      .bot-metrics-inline { display: none; }
+      .header, .card { backdrop-filter: none; }
+      .card::before { display: none; }
+      .telemetry-sensors-dup { display: none; }
+      .remote-wrap { flex-direction: column; align-items: stretch; }
+      .dpad { margin: 0 auto; }
     }
     @media (min-width: 820px) {
       body { padding: 16px; }
       .title { font-size: 1.28rem; }
       .badge { font-size: 0.76rem; padding: 4px 11px; }
-      .badge.hide-mobile { display: inline-flex; }
       .grid { grid-template-columns: 1fr 1.18fr; }
-      .mobile-tabs { display: none; }
-      .tab-panel { display: block !important; }
       .telemetry-sensors-dup { display: none; }
     }
 
@@ -534,14 +508,6 @@
 
     /* Chips */
     .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
-    @media (max-width: 819px) {
-      .chips {
-        flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px;
-        -webkit-overflow-scrolling: touch; scrollbar-width: none;
-      }
-      .chips::-webkit-scrollbar { display: none; }
-      .chip { flex-shrink: 0; }
-    }
     .chip {
       background: rgba(5, 32, 48, 0.85); color: var(--vanilla-custard);
       border: 1px solid rgba(10, 147, 150, 0.4);
@@ -999,16 +965,6 @@
               <div class="caption-kn" id="caption-kn" lang="kn">ನಮಸ್ಕಾರ! ಮಾತನಾಡಲು ಒತ್ತಿ ಅಥವಾ JNNCE ಬ್ಲಾಕ್ ಆಯ್ಕೆ ಮಾಡಿ.</div>
             </div>
           </div>
-          <div class="info-offer-bar" id="info-offer-bar">
-            <div class="info-offer-title">
-              <span>ℹ️ Visitor Info Available / ಸಂದರ್ಶಕರ ಮಾಹಿತಿ ಲಭ್ಯ</span>
-              <span id="info-offer-tier-badge" class="badge">brief</span>
-            </div>
-            <div class="info-offer-actions">
-              <button class="accept" onclick="sendText('Yes, tell me')">Yes, tell me (ಹೌದು, ಹೇಳಿ)</button>
-              <button class="decline" onclick="sendText('No thanks')">No thanks (ಬೇಡ)</button>
-            </div>
-          </div>
         </div>
 
         <div class="talk-row">
@@ -1067,10 +1023,6 @@
                 <span class="faq-sub">Labs &amp; Branches</span>
               </span>
             </button>
-          </div>
-          <div class="faq-actions">
-            <button class="faq-action-btn more" onclick="sendText('Yes, tell me')">ℹ️ Tell me more (ಹೇಳಿ)</button>
-            <button class="faq-action-btn dismiss" onclick="sendText('No thanks')">✖️ No info (ಬೇಡ)</button>
           </div>
         </div>
 
@@ -1258,12 +1210,6 @@
     </div>
   </div>
 
-  <nav class="mobile-tabs" aria-label="Mobile Navigation">
-    <button class="mobile-tab active" data-target="bot" onclick="switchMobileTab('bot', this)">🤖 Bot</button>
-    <button class="mobile-tab" data-target="map" onclick="switchMobileTab('map', this)">🗺️ Map &amp; Remote</button>
-    <button class="mobile-tab" data-target="telemetry" onclick="switchMobileTab('telemetry', this)">📊 Telemetry</button>
-  </nav>
-
   <audio id="bot-audio" preload="auto"></audio>
 
   <script>
@@ -1284,14 +1230,16 @@
     }
     applyThemeButtonLabel();
 
-    // Aceternity Spotlight mouse tracker on Bento cards
-    document.querySelectorAll(".card").forEach((card) => {
-      card.addEventListener("pointermove", (e) => {
-        const rect = card.getBoundingClientRect();
-        card.style.setProperty("--mouse-x", `${e.clientX - rect.left}px`);
-        card.style.setProperty("--mouse-y", `${e.clientY - rect.top}px`);
+    // Aceternity Spotlight mouse tracker on Bento cards (desktop hover devices only)
+    if (window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      document.querySelectorAll(".card").forEach((card) => {
+        card.addEventListener("pointermove", (e) => {
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty("--mouse-x", `${e.clientX - rect.left}px`);
+          card.style.setProperty("--mouse-y", `${e.clientY - rect.top}px`);
+        });
       });
-    });
+    }
 
     const audioEl = document.getElementById("bot-audio");
     let audioUnlocked = false;
@@ -1384,8 +1332,20 @@
     function unlockAudio() {
       if (audioUnlocked) return;
       audioUnlocked = true;
+      audioEl.muted = true;
       audioEl.src = "/audio/cache/greeting.mp3";
-      audioEl.play().catch(() => {});
+      const p = audioEl.play();
+      if (p && typeof p.then === "function") {
+        p.then(() => {
+          audioEl.pause();
+          audioEl.currentTime = 0;
+          audioEl.muted = false;
+        }).catch(() => {
+          audioEl.muted = false;
+        });
+      } else {
+        audioEl.muted = false;
+      }
     }
 
     function playAudio(url) {
@@ -1448,11 +1408,22 @@
       applyState(data);
     }
 
+    let lastMapRenderKey = "";
     function renderMap(st) {
       lastState = st;
       if (!mapData) return;
       const overlay = document.getElementById("map-overlay-layer");
       if (!overlay) return;
+      const theme = document.documentElement.getAttribute("data-theme") || "dark";
+      const mapKey = [
+        Math.round((st.x || 0) * 10), Math.round((st.y || 0) * 10),
+        Math.round(st.heading || 0), st.current_node, st.state,
+        st.pending_destination, (st.active_path || []).join(","),
+        st.gps_active ? `${Math.round((st.gps_x || 0) * 10)},${Math.round((st.gps_y || 0) * 10)}` : "",
+        theme
+      ].join("|");
+      if (mapKey === lastMapRenderKey) return;
+      lastMapRenderKey = mapKey;
       const nodes = mapData.nodes;
       const pathSet = new Set();
       const ap = st.active_path || [];
@@ -1461,14 +1432,7 @@
         pathSet.add(ap[i + 1] + "->" + ap[i]);
       }
 
-      let html = `
-        <defs>
-          <filter id="glow-cyan" x="-40%" y="-40%" width="180%" height="180%">
-            <feGaussianBlur stdDeviation="5" result="blur" />
-            <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
-          </filter>
-        </defs>
-      `;
+      let html = "";
 
       // Highlight active navigation route on top of the exact SVG map roads
       const apPts = [];
@@ -1517,7 +1481,7 @@
       const bx = mapX(st.x), by = mapY(st.y);
       const hdg = typeof st.heading === "number" ? st.heading : 0;
       html += `<circle class="bot-pulse" cx="${bx}" cy="${by}" r="28" fill="none" stroke="#f59e0b" stroke-width="6" />`;
-      html += `<g transform="translate(${bx.toFixed(1)}, ${by.toFixed(1)}) rotate(${hdg.toFixed(1)})" filter="url(#glow-cyan)">`;
+      html += `<g transform="translate(${bx.toFixed(1)}, ${by.toFixed(1)}) rotate(${hdg.toFixed(1)})">`;
       // Directional chassis (North/Up = 0 deg)
       html += `<rect x="-22" y="-28" width="44" height="56" rx="12" fill="#dc2626" stroke="#ffffff" stroke-width="5" />`;
       html += `<polygon points="0,-38 -13,-18 13,-18" fill="#facc15" stroke="#0f172a" stroke-width="3" stroke-linejoin="round" />`;
@@ -1528,14 +1492,23 @@
 
     async function sendText(text) {
       unlockAudio();
-      const res = await fetch("/api/talk", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text })
-      });
-      const data = await res.json();
-      if (data.audio_url) playAudio(data.audio_url);
-      if (data.state) applyState(data.state);
+      try {
+        const res = await fetch("/api/talk", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text })
+        });
+        const data = await res.json();
+        if (!res.ok || data.error) {
+          document.getElementById("caption").textContent = data.error || "Request failed.";
+          if (data.audio_url) playAudio(data.audio_url);
+          return;
+        }
+        if (data.audio_url) playAudio(data.audio_url);
+        if (data.state) applyState(data.state);
+      } catch (err) {
+        document.getElementById("caption").textContent = "Connection error — check Wi-Fi.";
+      }
     }
 
     function submitTextInput() {
@@ -1550,26 +1523,59 @@
       if (e.key === "Enter") submitTextInput();
     });
 
+    function pickRecorderMime() {
+      if (typeof MediaRecorder === "undefined" || typeof MediaRecorder.isTypeSupported !== "function") {
+        return { mimeType: "", ext: "webm" };
+      }
+      const candidates = [
+        { mimeType: "audio/webm;codecs=opus", ext: "webm" },
+        { mimeType: "audio/webm", ext: "webm" },
+        { mimeType: "audio/mp4", ext: "mp4" },
+        { mimeType: "audio/ogg;codecs=opus", ext: "ogg" }
+      ];
+      for (const c of candidates) {
+        if (MediaRecorder.isTypeSupported(c.mimeType)) return c;
+      }
+      return { mimeType: "", ext: "webm" };
+    }
+
     document.getElementById("talk-btn").addEventListener("click", async () => {
       unlockAudio();
       const btn = document.getElementById("talk-btn");
       const face = document.getElementById("robot-face");
       if (!isRecording) {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
+          document.getElementById("caption").textContent = "Mic requires HTTPS — use Quick Chips or Text Box.";
+          document.getElementById("caption-kn").textContent = "ಮೈಕ್‌ಗೆ HTTPS ಅಗತ್ಯವಿದೆ — ಕ್ವಿಕ್ ಚಿಪ್ಸ್ ಅಥವಾ ಟೆಕ್ಸ್ಟ್ ಬಾಕ್ಸ್ ಬಳಸಿ.";
+          return;
+        }
         try {
           const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          mediaRecorder = new MediaRecorder(stream);
+          const recSpec = pickRecorderMime();
+          mediaRecorder = recSpec.mimeType ? new MediaRecorder(stream, { mimeType: recSpec.mimeType }) : new MediaRecorder(stream);
           audioChunks = [];
-          mediaRecorder.ondataavailable = (e) => audioChunks.push(e.data);
+          mediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) audioChunks.push(e.data); };
           mediaRecorder.onstop = async () => {
             stream.getTracks().forEach((t) => t.stop());
-            const blob = new Blob(audioChunks, { type: "audio/webm" });
+            const actualMime = mediaRecorder.mimeType || recSpec.mimeType || "audio/webm";
+            const ext = actualMime.includes("mp4") ? "mp4" : (actualMime.includes("ogg") ? "ogg" : recSpec.ext);
+            const blob = new Blob(audioChunks, { type: actualMime });
             const fd = new FormData();
-            fd.append("audio", blob, "recording.webm");
+            fd.append("audio", blob, "recording." + ext);
             playAudio("/audio/cache/thinking.mp3");
-            const res = await fetch("/api/talk", { method: "POST", body: fd });
-            const data = await res.json();
-            if (data.audio_url) playAudio(data.audio_url);
-            if (data.state) applyState(data.state);
+            try {
+              const res = await fetch("/api/talk", { method: "POST", body: fd });
+              const data = await res.json();
+              if (!res.ok || data.error) {
+                document.getElementById("caption").textContent = data.error || "Could not understand speech.";
+                if (data.audio_url) playAudio(data.audio_url);
+                return;
+              }
+              if (data.audio_url) playAudio(data.audio_url);
+              if (data.state) applyState(data.state);
+            } catch (err) {
+              document.getElementById("caption").textContent = "Upload failed — check Wi-Fi.";
+            }
           };
           mediaRecorder.start();
           isRecording = true;
@@ -1621,6 +1627,7 @@
       const dir = btn.dataset.dir;
       const startHold = (e) => {
         e.preventDefault();
+        try { if (e.pointerId != null && btn.setPointerCapture) btn.setPointerCapture(e.pointerId); } catch (_) {}
         if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
         holdStartTs = Date.now();
         btn.classList.add("pressed");
@@ -1637,7 +1644,6 @@
       btn.addEventListener("pointerdown", startHold);
       btn.addEventListener("pointerup", endHold);
       btn.addEventListener("pointercancel", endHold);
-      btn.addEventListener("pointerleave", endHold);
     });
 
     document.getElementById("dpad-stop").addEventListener("click", () => {
@@ -1656,14 +1662,6 @@
       if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") { e.preventDefault(); sendManual("right", 400); }
       if (e.key === " ") { e.preventDefault(); sendManual("stop", 0); }
     });
-
-    function switchMobileTab(tabName, btnEl) {
-      document.querySelectorAll(".mobile-tab").forEach((b) => b.classList.remove("active"));
-      if (btnEl) btnEl.classList.add("active");
-      document.querySelectorAll(".tab-panel").forEach((p) => {
-        p.classList.toggle("active-panel", p.dataset.tab === tabName);
-      });
-    }
 
     function applyState(st) {
       document.getElementById("state-badge").textContent = "STATE: " + st.state;
@@ -1689,15 +1687,6 @@
       obsBtn.textContent = st.obstacle_active ? "🛑 Obstacle Active (Tap to Clear)" : "🚧 Obstacle (O)";
       document.getElementById("far-btn").classList.toggle("active", !!st.user_far_active);
 
-      const offerBar = document.getElementById("info-offer-bar");
-      const showOffer = !!st.awaiting_info_offer && (st.state === "ESCORT" || st.state === "PAUSED_ALERT");
-      offerBar.classList.toggle("visible", showOffer);
-      if (showOffer) {
-        const tierLabel = st.info_offer_tier === "detailed" ? "Detailed" : "Brief";
-        const rem = typeof st.escort_remaining_s === "number" ? ` · ~${Math.round(st.escort_remaining_s)}s` : "";
-        document.getElementById("info-offer-tier-badge").textContent = tierLabel + rem;
-      }
-
       const gpsBadge = document.getElementById("gps-badge");
       if (st.gps_active) {
         const near = st.gps_nearest_node ? ` near ${st.gps_nearest_node} (${st.gps_nearest_dist_m}m)` : "";
@@ -1715,15 +1704,25 @@
         const rows = st.hotspot_scores.ranked.map(r =>
           `<tr class="${r.is_winner ? 'winner' : ''}"><td>${r.label}</td><td>${r.formula}</td><td>${r.total_score}</td></tr>`
         ).join("");
-        document.getElementById("hotspot-body").innerHTML = rows;
+        if (rows !== lastHotspotHtml) {
+          lastHotspotHtml = rows;
+          document.getElementById("hotspot-body").innerHTML = rows;
+        }
       }
 
       if (st.logs) {
-        document.getElementById("logs").innerHTML = st.logs.slice().reverse().map(l => `<div>${l}</div>`).join("");
+        const logsHtml = st.logs.slice().reverse().map(l => `<div>${l}</div>`).join("");
+        if (logsHtml !== lastLogsHtml) {
+          lastLogsHtml = logsHtml;
+          document.getElementById("logs").innerHTML = logsHtml;
+        }
       }
     }
 
     let gpsWatchId = null;
+
+    let lastHotspotHtml = "";
+    let lastLogsHtml = "";
     function toggleGpsStream() {
       const btn = document.getElementById("gps-btn");
       if (gpsWatchId !== null) {
@@ -1771,20 +1770,35 @@
       } catch (_) {}
     }
 
+    let liveEs = null;
+    let sseRetryTimer = null;
     function startLiveStream() {
       if (typeof EventSource === "undefined") {
-        setInterval(pollState, 500);
+        setInterval(() => { if (!document.hidden) pollState(); }, 800);
         return;
       }
-      const es = new EventSource("/api/stream");
-      es.onmessage = (ev) => {
+      if (liveEs) { liveEs.close(); liveEs = null; }
+      liveEs = new EventSource("/api/stream");
+      liveEs.onmessage = (ev) => {
         try { applyState(JSON.parse(ev.data)); } catch (_) {}
       };
-      es.onerror = () => {
-        es.close();
-        setInterval(pollState, 1000);
+      liveEs.onerror = () => {
+        if (liveEs) { liveEs.close(); liveEs = null; }
+        if (!sseRetryTimer) {
+          sseRetryTimer = setTimeout(() => {
+            sseRetryTimer = null;
+            if (!document.hidden) { pollState(); startLiveStream(); }
+          }, 2500);
+        }
       };
     }
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) {
+        pollState();
+        if (!liveEs && !sseRetryTimer) startLiveStream();
+      }
+    });
 
     loadMap().then(() => {
       pollState();
