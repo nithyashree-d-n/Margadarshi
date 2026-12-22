@@ -76,6 +76,16 @@ class TestNavigatorAndModels(unittest.TestCase):
         self.assertAlmostEqual(delta, 38.4, places=1)
         self.assertTrue(config.GPIO_REAL_DISTANCE)
 
+    def test_routes_stay_inside_campus_not_main_road(self) -> None:
+        route = self.nav.build_route("gate_2", "admin_block", current_heading=270.0)
+        self.assertEqual(route.path, ["gate_2", "j_front_2", "j_front_3", "admin_block"])
+        for node_id in self.nav.nodes:
+            if node_id in {"gate_3", "gate_4"}:
+                continue
+            path, _, _ = self.nav.find_path("gate_2", node_id)
+            self.assertNotIn("gate_3", path)
+            self.assertNotIn("gate_4", path)
+
 
 class TestSimDriverAndPiBridge(unittest.TestCase):
     def test_sim_manual_drive_updates_pose(self) -> None:

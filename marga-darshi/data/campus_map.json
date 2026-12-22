@@ -507,30 +507,6 @@
   "edges": [
     {
       "from": "gate_2",
-      "to": "gate_3",
-      "distance_m": 0.46,
-      "heading": 0.0
-    },
-    {
-      "from": "gate_3",
-      "to": "gate_2",
-      "distance_m": 0.46,
-      "heading": 180.0
-    },
-    {
-      "from": "gate_3",
-      "to": "gate_4",
-      "distance_m": 0.46,
-      "heading": 0.0
-    },
-    {
-      "from": "gate_4",
-      "to": "gate_3",
-      "distance_m": 0.46,
-      "heading": 180.0
-    },
-    {
-      "from": "gate_2",
       "to": "j_front_2",
       "distance_m": 0.42,
       "heading": 270.0
