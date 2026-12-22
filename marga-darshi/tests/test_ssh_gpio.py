@@ -68,3 +68,7 @@ class TestBridge(unittest.TestCase):
             time.sleep(0.55)
             self.assertTrue(fsm.driver._failed)
             self.assertEqual(fsm.driver.get_telemetry()['motor_pwm'], 0)
+            res2 = client.post('/api/manual', json={'direction':'forward', 'duration_ms':200})
+            self.assertEqual(res2.status_code, 200)
+            self.assertFalse(fsm.driver._failed)
+            self.assertGreater(fsm.driver.get_telemetry()['motor_pwm'], 0)

@@ -195,7 +195,10 @@ def create_app(
             pwm = int(payload["pwm"]) if payload.get("pwm") is not None else None
         except (TypeError, ValueError):
             return jsonify({"error": "Invalid numeric duration_ms or pwm."}), 400
-        return jsonify(fsm.manual_control(direction=direction, duration_ms=duration_ms, pwm=pwm))
+        try:
+            return jsonify(fsm.manual_control(direction=direction, duration_ms=duration_ms, pwm=pwm))
+        except (ValueError, ConnectionError, OSError) as exc:
+            return jsonify({"error": str(exc)}), 502
 
     @app.post("/api/reset")
     def api_reset() -> Any:

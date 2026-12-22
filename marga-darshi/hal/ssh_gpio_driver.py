@@ -22,14 +22,20 @@ class SshGpioDriver(GpioRobotDriver):
         self._failed = False
         self._quit = threading.Event()
         self._responses = queue.Queue()
+        self._hb_thread = None
         super().__init__(**kwargs)
-        threading.Thread(target=self._heartbeat, daemon=True).start()
+        self._start_heartbeat()
 
-    def _setup_devices(self, stack, pin_factory):
+    def _start_heartbeat(self):
+        if self._hb_thread is None or not self._hb_thread.is_alive():
+            self._hb_thread = threading.Thread(target=self._heartbeat, daemon=True)
+            self._hb_thread.start()
+
+    def _launch_process(self):
         process = subprocess.Popen(self._command, stdin=subprocess.PIPE,
                                    stdout=subprocess.PIPE, text=True, bufsize=1)
-        stack.callback(self._disconnect)
         self._process = process
+        self._responses = queue.Queue()
 
         def reader():
             try:
@@ -40,7 +46,48 @@ class SshGpioDriver(GpioRobotDriver):
 
         threading.Thread(target=reader, daemon=True).start()
         self._expect("LIVE" if self._live else "DRY", 90)
+
+    def _setup_devices(self, stack, pin_factory):
+        stack.callback(self._disconnect)
+        self._launch_process()
         print("Pi GPIO: " + ("LIVE" if self._live else "DRY RUN (no motor outputs)"))
+
+    def _reconnect(self):
+        with self._lock:
+            if not self._failed or self._closed:
+                return
+            proc = getattr(self, "_process", None)
+            if proc is not None:
+                for stream in (proc.stdin, proc.stdout):
+                    try:
+                        stream.close()
+                    except OSError:
+                        pass
+                try:
+                    proc.kill()
+                    proc.wait(timeout=1)
+                except Exception:
+                    pass
+            try:
+                self._launch_process()
+            except Exception as exc:
+                self._failed = True
+                self._state.update(motor_pwm=0, target_node=None, escort_mode="SSH disconnected")
+                raise ConnectionError(f"Pi bridge unavailable: {exc}") from exc
+            self._failed = False
+            self._active = None
+            self._state.update(motor_pwm=0, escort_mode="Idle")
+            self._start_heartbeat()
+
+    def manual_drive(self, direction, duration_ms=400, pwm=None):
+        if self._failed and direction.strip().lower() != "stop":
+            self._reconnect()
+        return super().manual_drive(direction, duration_ms=duration_ms, pwm=pwm)
+
+    def move_segment(self, segment, stop_event=None):
+        if self._failed:
+            self._reconnect()
+        return super().move_segment(segment, stop_event=stop_event)
 
     def _disconnect(self):
         self._quit.set()
@@ -70,7 +117,7 @@ class SshGpioDriver(GpioRobotDriver):
         try:
             self._process.stdin.write(command + "\n")
             self._process.stdin.flush()
-            self._expect("OK", 1.5)
+            self._expect("OK", 2.5)
         except OSError:
             self._failed = True
             self._active = None
@@ -107,7 +154,7 @@ class SshGpioDriver(GpioRobotDriver):
                 else:
                     idle_ticks += 1
                     # Keep the SSH session and Pi Wi-Fi radio warm during idle pauses.
-                    if idle_ticks >= 40:
+                    if idle_ticks >= 25:
                         idle_ticks = 0
                         try:
                             self._send("stop")
