@@ -56,11 +56,11 @@ ARRIVAL_DWELL_S: float = 3.0
 DRIVER_MODE: str = os.getenv("DRIVER_MODE", "sim").strip().lower()
 PI_SSH = os.getenv("PI_SSH", "pi@raspberrypi.local")
 PI_SSH_LIVE = False
-# Direct GPIO / SSH-GPIO distance & turn calibration
+# Direct GPIO / SSH-GPIO distance & turn calibration (defaults to real campus_map.json meters)
 GPIO_REAL_DISTANCE: bool = os.getenv("GPIO_REAL_DISTANCE", "true").strip().lower() in {"1", "true", "yes"}
 DEMO_EDGE_METERS: float = 1.0  # Physical demo floor distance per graph edge when real_distance=False
 USE_REAL_DISTANCE: bool = os.getenv("USE_REAL_DISTANCE", "true").strip().lower() in {"1", "true", "yes"}
-DISTANCE_SCALE: float = float(os.getenv("DISTANCE_SCALE", "1.0"))  # Scale factor when USE_REAL_DISTANCE=True
+DISTANCE_SCALE: float = float(os.getenv("DISTANCE_SCALE", "1.0"))  # Scale factor when real distance is enabled
 METER_MS: int = 2000           # Calibrated ms for 1 meter forward at PWM_CRUISE
 TURN_PWM: int = 190            # Motor PWM used for autonomous pivot turns
 TURN_BRAKE_MS: int = 60        # Active L298N short-brake pulse (ms) after each turn/stop for crisp corners

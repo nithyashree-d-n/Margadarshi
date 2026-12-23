@@ -59,8 +59,8 @@ class SimRobotDriver(RobotDriver):
     def set_obstacle(self, active: bool) -> None:
         with self._lock:
             self._obstacle_active = bool(active)
-            # Respect hysteresis thresholds: <35 cm stops, >=45 cm resumes
-            self._front_cm = 25.0 if self._obstacle_active else 180.0
+            # Use a close front reading when active (below resume threshold) and clear distance when off.
+            self._front_cm = 10.0 if self._obstacle_active else 180.0
             if self._obstacle_active:
                 self._motor_pwm = config.PWM_STOP
                 self._escort_mode = "Halted (Obstacle)"

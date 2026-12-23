@@ -69,7 +69,7 @@ python3 -c "import RPi.GPIO as GPIO; print(GPIO.VERSION)"
 
 ### 2. On the Windows Laptop (PowerShell)
 
-Run from `D:\Margadarshi\marga-darshi`:
+Run from `marga-darshi/` inside your cloned repository:
 
 ```powershell
 Set-Location .\marga-darshi
@@ -97,7 +97,7 @@ Keep motor power off until the console prints `Pi GPIO: LIVE`. Raise the wheels 
 ```
 
 - Manual commands are capped at **2 seconds** (`2000 ms`).
-- If the SSH heartbeat stops for **0.5 s** while moving, `pi_gpio_bridge.py` halts the motors and exits. Restart the laptop app after a lost connection.
+- If the SSH heartbeat stops for **1.2 s** (`WATCHDOG = 1.2`) while moving, `pi_gpio_bridge.py` halts the motors and exits. The laptop driver (`SshGpioDriver`) will automatically attempt to reconnect on the next command, or you can restart the app.
 
 ---
 

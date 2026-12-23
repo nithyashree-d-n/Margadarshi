@@ -82,16 +82,19 @@ cp .env.example .env
 
 ## 5. Calibration & Distance Modes
 
-By default, `gpio` mode uses **1.0 m per graph edge** (`GPIO_REAL_DISTANCE = False`, `DEMO_EDGE_METERS = 1.0`) for safe indoor/tabletop testing:
+By default, `gpio` and `ssh-gpio` modes use **real `campus_map.json` edge distances** (`GPIO_REAL_DISTANCE = True`, `USE_REAL_DISTANCE = True`, `DISTANCE_SCALE = 1.0`):
 
-- `METER_MS = 2000` (2 s at `PWM_CRUISE = 175`)
+- `METER_MS = 2000` (2 s per meter at `PWM_CRUISE = 175`)
+- `TURN_PWM = 190`, `TURN_BRAKE_MS = 60` (active L298N short-brake for crisp 90° corners)
 - `TURN_LEFT_90_MS = 550`, `TURN_RIGHT_90_MS = 550`, `TURN_180_MS = 1100`
 
-After calibrating those constants in `config.py`, opt into real `campus_map.json` edge distances with:
+You can scale real-road distances explicitly or override the starting pose via CLI:
 
 ```sh
 .venv/bin/python app.py --driver gpio --real-road --distance-scale 1.0 --start-node gate_2 --start-heading 270 --no-ssl
 ```
+
+To fall back to fixed `1.0 m` demo edges (`DEMO_EDGE_METERS = 1.0`), set `GPIO_REAL_DISTANCE=false` and `USE_REAL_DISTANCE=false` in `.env`.
 
 ## 6. Run Virtual-Pin GPIO Tests
 
