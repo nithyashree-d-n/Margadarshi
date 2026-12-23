@@ -29,7 +29,7 @@ class TestBridge(unittest.TestCase):
         gpio.cleanup.assert_called_once()
 
     def test_invalid_command_and_eof(self):
-        for bad in ['right 256', 'bad', '']:
+        for bad in ['right 256', 'bad', 'turn up 150 200', 'turn left 300 200', 'brake 1 2', '']:
             inbox = queue.Queue()
             inbox.put('forward 140')
             inbox.put(bad)
@@ -40,6 +40,29 @@ class TestBridge(unittest.TestCase):
             else:
                 bridge.serve(motors, inbox)
             self.assertIsNone(motors.current)
+
+    def test_pi_side_timed_turn_and_active_brake(self):
+        gpio = Mock()
+        motors = bridge.Motors(gpio)
+        pwm = gpio.PWM.return_value
+        started = time.monotonic()
+        ok = motors.run_timed_turn('right', 190, 40, 20)
+        elapsed = time.monotonic() - started
+        self.assertTrue(ok)
+        self.assertGreaterEqual(elapsed, 0.05)
+        self.assertIsNone(motors.current)
+        # Verify active L298N short-brake bits (all HIGH) and final release (all LOW)
+        output_calls = [call.args for call in gpio.output.call_args_list]
+        for pin in bridge.PINS:
+            self.assertIn((pin, 1), output_calls)
+        self.assertIn(((100.0,), {}), [(c.args, c.kwargs) for c in pwm.ChangeDutyCycle.call_args_list])
+        pwm.ChangeDutyCycle.assert_called_with(0)
+        # Verify abort via inbox stop command
+        inbox = queue.Queue()
+        inbox.put('stop')
+        aborted_ok = motors.run_timed_turn('left', 190, 500, 15, inbox=inbox)
+        self.assertFalse(aborted_ok)
+        self.assertIsNone(motors.current)
 
     def test_laptop_to_pi_process(self):
         from app import create_app

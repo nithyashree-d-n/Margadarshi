@@ -7,6 +7,25 @@ from abc import ABC, abstractmethod
 from typing import Any
 
 
+def snap_heading_90(deg: float) -> float:
+    """Snap a heading angle to the nearest exact cardinal 90° increment (0, 90, 180, 270)."""
+    norm = float(deg) % 360.0
+    quadrant = int((norm + 45.0) // 90.0) % 4
+    return float(quadrant * 90)
+
+
+def quantize_turn_90(delta_deg: float) -> float:
+    """Quantize a relative turn delta to exact perpendicular increments: -90, 0, +90, or +180."""
+    wrapped = ((float(delta_deg) + 180.0) % 360.0) - 180.0
+    if wrapped == -180.0:
+        wrapped = 180.0
+    if abs(wrapped) < 45.0:
+        return 0.0
+    if abs(wrapped) >= 135.0:
+        return 180.0
+    return 90.0 if wrapped > 0 else -90.0
+
+
 class RobotDriver(ABC):
     """Abstract robot mobility and sensor driver."""
 

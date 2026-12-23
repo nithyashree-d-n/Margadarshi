@@ -42,13 +42,47 @@ def create_app(
     def index() -> str:
         return render_template("index.html")
 
-    @app.get("/map-builder")
-    def map_builder() -> str:
-        return render_template("map_builder.html")
-
     @app.get("/api/map")
     def api_map() -> Any:
         return jsonify(fsm.get_map_data())
+
+    @app.get("/api/route")
+    def api_route() -> Any:
+        src = (request.args.get("from") or "").strip()
+        dst = (request.args.get("to") or "").strip()
+        if not src or not dst:
+            return jsonify({"error": "Query params 'from' and 'to' are required."}), 400
+        if src not in fsm.navigator.nodes:
+            return jsonify({"error": f"Unknown 'from' node: '{src}'."}), 400
+        if dst not in fsm.navigator.nodes:
+            return jsonify({"error": f"Unknown 'to' node: '{dst}'."}), 400
+
+        heading_raw = request.args.get("heading")
+        if heading_raw is not None and heading_raw.strip() != "":
+            try:
+                hdg = float(heading_raw)
+            except ValueError:
+                return jsonify({"error": f"Invalid numeric 'heading': '{heading_raw}'."}), 400
+        else:
+            telemetry = fsm.driver.get_telemetry()
+            hdg = float(telemetry.get("heading", config.START_HEADING_DEG))
+
+        motion_raw = (request.args.get("motion") or "forward").strip().lower()
+        if motion_raw not in {"forward", "backward"}:
+            return jsonify({"error": f"Invalid 'motion': '{motion_raw}'. Use 'forward' or 'backward'."}), 400
+        is_backward = motion_raw == "backward"
+
+        try:
+            route = fsm.navigator.build_route(
+                start_node=src,
+                target_node=dst,
+                current_heading=hdg,
+                allow_uturn=is_backward,
+                motion=motion_raw,
+            )
+        except ValueError as exc:
+            return jsonify({"error": str(exc)}), 400
+        return jsonify(route.to_dict()), 200
 
     @app.post("/api/map/save")
     def api_map_save() -> Any:
@@ -202,11 +236,11 @@ def create_app(
 
     @app.post("/api/reset")
     def api_reset() -> Any:
-        return jsonify(fsm.reset())
+        return jsonify(fsm.reset(navigate_home=True))
 
     @app.post("/api/stop")
     def api_stop() -> Any:
-        return jsonify(fsm.reset())
+        return jsonify(fsm.reset(navigate_home=False))
 
     @app.get("/audio/<path:subpath>")
     def serve_audio(subpath: str) -> Any:
@@ -261,7 +295,7 @@ def main() -> None:
     if args.start_node:
         config.START_NODE = args.start_node.strip()
     if args.start_heading is not None:
-        config.START_HEADING_DEG = args.start_heading
+        config.START_HEADING_DEG = (round(args.start_heading / 90.0) * 90.0) % 360.0
     if args.real_road:
         config.USE_REAL_DISTANCE = True
         config.GPIO_REAL_DISTANCE = True
@@ -277,7 +311,47 @@ def main() -> None:
     ssl_ctx = None if args.no_ssl else "adhoc"
     fsm: MargaDarshiFSM = app.config["FSM"]
     try:
-        app.run(host=config.SERVER_HOST, port=args.port, ssl_context=ssl_ctx, threaded=True)
+        if ssl_ctx is None:
+            app.run(host=config.SERVER_HOST, port=args.port, threaded=True)
+        else:
+            import ssl
+            from werkzeug.serving import ThreadedWSGIServer, generate_adhoc_ssl_context
+
+            ctx = generate_adhoc_ssl_context()
+
+            class NonBlockingSSLServer(ThreadedWSGIServer):
+                """Run TLS handshake per worker thread with a timeout so idle browser sockets cannot stall accept()."""
+
+                def __init__(self, *s_args: Any, **s_kwargs: Any) -> None:
+                    super().__init__(*s_args, **s_kwargs)
+                    self.socket = ctx.wrap_socket(
+                        self.socket,
+                        server_side=True,
+                        do_handshake_on_connect=False,
+                    )
+                    self.ssl_context = ctx
+
+                def process_request_thread(self, request: Any, client_address: Any) -> None:
+                    try:
+                        request.settimeout(5.0)
+                        request.do_handshake()
+                        request.settimeout(None)
+                    except (OSError, ssl.SSLError):
+                        self.shutdown_request(request)
+                        return
+                    super().process_request_thread(request, client_address)
+
+            server = NonBlockingSSLServer(config.SERVER_HOST, args.port, app)
+            scheme = "https"
+            print(f" * Serving Flask app '{app.name}' (non-blocking TLS)")
+            print(f" * Running on all addresses ({config.SERVER_HOST})")
+            if config.SERVER_HOST == "0.0.0.0":
+                print(f" * Running on {scheme}://127.0.0.1:{args.port}")
+            print(f" * Press CTRL+C to quit")
+            try:
+                server.serve_forever()
+            finally:
+                server.server_close()
     finally:
         fsm.shutdown()
 

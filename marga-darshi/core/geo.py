@@ -41,6 +41,12 @@ def compass_bearing_deg(lat1: float, lon1: float, lat2: float, lon2: float) -> f
     return round((math.degrees(math.atan2(y, x)) + 360.0) % 360.0, 1)
 
 
+def snap_heading_90(heading_deg: float) -> float:
+    """Snap any heading in degrees to the nearest exact cardinal angle (0, 90, 180, 270)."""
+    normalized = float(heading_deg) % 360.0
+    return float((int(math.floor((normalized + 45.0) / 90.0)) * 90) % 360)
+
+
 def compute_geo_bounds(nodes: dict[str, dict[str, Any]]) -> tuple[float, float, float, float]:
     """Compute padded (min_lat, max_lat, min_lon, max_lon) from geo-tagged nodes."""
     lats = [float(n["lat"]) for n in nodes.values() if "lat" in n and "lon" in n]

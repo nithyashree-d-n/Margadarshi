@@ -78,6 +78,7 @@ cp .env.example .env
 - A browser disconnect does **not** cancel an active autonomous route; press **Stop/Reset** in the UI or `Ctrl+C` in the terminal.
 - Physical ultrasonic sensors are not wired in `gpio` mode; obstacle and visitor-far alerts are injected via the UI (`/api/sim/obstacle`, `/api/sim/user_far`). Clearing both alerts resumes a paused route.
 - Position is estimated from timed open-loop progress (`METER_MS`, `TURN_LEFT_90_MS`, `TURN_RIGHT_90_MS`, `TURN_180_MS` in `config.py`).
+- Autonomous turns are strictly quantized to exact perpendicular increments (`0°`, `±90°`, `180°`) and headings snap to cardinal directions (`0°`, `90°`, `180°`, `270°`) to avoid diagonal drift.
 
 ## 5. Calibration & Distance Modes
 

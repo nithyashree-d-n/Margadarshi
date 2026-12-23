@@ -8,7 +8,7 @@ import time
 from typing import Any
 
 import config
-from hal.base_driver import RobotDriver
+from hal.base_driver import RobotDriver, quantize_turn_90, snap_heading_90
 
 
 class SimRobotDriver(RobotDriver):
@@ -25,7 +25,7 @@ class SimRobotDriver(RobotDriver):
         self._target_node: str | None = None
         self._x: float = float(start_xy[0])
         self._y: float = float(start_xy[1])
-        self._heading: float = float(start_heading)
+        self._heading: float = snap_heading_90(start_heading)
         self._segment_progress: float = 0.0
 
         self._front_cm: float = 180.0
@@ -51,7 +51,7 @@ class SimRobotDriver(RobotDriver):
             self._target_node = None
             self._x = float(x)
             self._y = float(y)
-            self._heading = float(heading)
+            self._heading = snap_heading_90(heading)
             self._segment_progress = 0.0
             self._motor_pwm = config.PWM_STOP
             self._escort_mode = "Idle (0 PWM)"
@@ -111,18 +111,28 @@ class SimRobotDriver(RobotDriver):
         def _run_manual() -> None:
             tick = 0.05
             elapsed = 0.0
-            # ~27.3 SVG units/s (0.5 m/s on 1.83m map) scaled by PWM ratio
-            speed_units_per_s = 27.3 * (pwm_val / max(1, config.PWM_CRUISE))
+            # 0.5 m/s scaled to 0-100 SVG units on the configured map width and PWM ratio
+            sim_speed_mps = 0.5
+            speed_units_per_s = (
+                (sim_speed_mps / max(0.5, config.MAP_WIDTH_M))
+                * 100.0
+                * (pwm_val / max(1, config.PWM_CRUISE))
+            )
             turn_deg_per_s = 90.0 / max(0.1, config.TURN_LEFT_90_MS / 1000.0)
+            with self._lock:
+                start_heading = float(self._heading)
+            turn_accum = 0.0
 
             while elapsed < dur_s and not self._manual_stop.is_set():
                 with self._lock:
                     self._motor_pwm = pwm_val
                     self._escort_mode = f"Manual: {direction.title()} ({pwm_val} PWM)"
                     if direction == "left":
-                        self._heading = round((self._heading - turn_deg_per_s * tick) % 360.0, 1)
+                        turn_accum -= turn_deg_per_s * tick
+                        self._heading = round((start_heading + turn_accum) % 360.0, 1)
                     elif direction == "right":
-                        self._heading = round((self._heading + turn_deg_per_s * tick) % 360.0, 1)
+                        turn_accum += turn_deg_per_s * tick
+                        self._heading = round((start_heading + turn_accum) % 360.0, 1)
                     else:
                         sign = 1.0 if direction == "forward" else -1.0
                         rad = math.radians(self._heading)
@@ -133,8 +143,10 @@ class SimRobotDriver(RobotDriver):
                 elapsed += tick
                 time.sleep(tick)
 
-            if not self._manual_stop.is_set():
-                with self._lock:
+            with self._lock:
+                if direction in ("left", "right"):
+                    self._heading = snap_heading_90(start_heading + turn_accum)
+                if not self._manual_stop.is_set():
                     self._motor_pwm = config.PWM_STOP
                     self._escort_mode = "Idle (0 PWM)"
 
@@ -163,17 +175,68 @@ class SimRobotDriver(RobotDriver):
         to_node = segment["to"]
         x1, y1 = float(segment["from_xy"][0]), float(segment["from_xy"][1])
         x2, y2 = float(segment["to_xy"][0]), float(segment["to_xy"][1])
-        heading = float(segment.get("heading", 0.0))
-        duration_s = max(0.1, float(segment.get("duration_s", 2.5)))
+        raw_duration = segment.get("duration_s", 2.5)
+        raw_distance = segment.get("distance_m")
+        raw_motion = str(segment.get("motion", "forward")).strip().lower()
+        motion = "backward" if raw_motion in ("backward", "reverse") else "forward"
+        is_turn_only = (raw_distance is not None and float(raw_distance) <= 0.0) or (
+            raw_duration is not None and float(raw_duration) <= 0.0
+        )
+        duration_s = 0.0 if is_turn_only else max(0.1, float(raw_duration))
+        tick = config.SIM_TICK_INTERVAL_S
 
         with self._lock:
+            start_heading = snap_heading_90(self._heading)
+            if segment.get("heading") is not None:
+                delta = quantize_turn_90(snap_heading_90(segment["heading"]) - start_heading)
+            elif segment.get("turn_deg") is not None:
+                delta = quantize_turn_90(float(segment["turn_deg"]))
+            elif segment.get("turn") is not None:
+                fallback = {"straight": 0.0, "left": -90.0, "right": 90.0, "u_turn": 180.0}
+                delta = quantize_turn_90(fallback.get(segment.get("turn", "straight"), 0.0))
+            else:
+                delta = 0.0
+            target_heading = snap_heading_90(start_heading + delta)
             self._current_node = from_node
             self._target_node = to_node
-            self._heading = heading
+            self._heading = start_heading
             self._segment_progress = 0.0
 
+        # Execute exact quantized 90° pivot turn phase before advancing straight
+        if delta != 0.0:
+            if delta == -90.0:
+                turn_duration_s = max(0.05, config.TURN_LEFT_90_MS / 1000.0)
+                turn_label = "Turning Left 90°"
+            elif delta == 90.0:
+                turn_duration_s = max(0.05, config.TURN_RIGHT_90_MS / 1000.0)
+                turn_label = "Turning Right 90°"
+            else:
+                turn_duration_s = max(0.05, config.TURN_180_MS / 1000.0)
+                turn_label = "Turning 180°"
+            turn_elapsed = 0.0
+            while turn_elapsed < turn_duration_s:
+                if stop_event is not None and stop_event.is_set():
+                    self.stop()
+                    return False
+                with self._lock:
+                    paused, pause_reason = self._is_paused_locked()
+                    if paused:
+                        self._motor_pwm = config.PWM_STOP
+                        self._escort_mode = pause_reason
+                    else:
+                        self._motor_pwm = config.TURN_PWM
+                        self._escort_mode = turn_label
+                        turn_elapsed = min(turn_duration_s, turn_elapsed + tick)
+                        ratio = turn_elapsed / turn_duration_s
+                        self._heading = round((start_heading + delta * ratio) % 360.0, 1)
+                time.sleep(min(tick, max(0.01, turn_duration_s - turn_elapsed)))
+            with self._lock:
+                self._heading = target_heading
+
+        with self._lock:
+            self._heading = target_heading
+
         elapsed = 0.0
-        tick = config.SIM_TICK_INTERVAL_S
 
         while elapsed < duration_s:
             if stop_event is not None and stop_event.is_set():
@@ -187,8 +250,11 @@ class SimRobotDriver(RobotDriver):
                     self._escort_mode = pause_reason
                 else:
                     pwm, mode_label = self._compute_active_pwm_locked()
+                    if motion == "backward":
+                        mode_label = f"Backstep ({pwm} PWM)"
                     self._motor_pwm = pwm
                     self._escort_mode = mode_label
+                    self._heading = target_heading
                     elapsed = min(duration_s, elapsed + tick)
                     ratio = elapsed / duration_s
                     self._segment_progress = round(ratio, 3)
@@ -200,6 +266,7 @@ class SimRobotDriver(RobotDriver):
         with self._lock:
             self._current_node = to_node
             self._target_node = None
+            self._heading = target_heading
             self._x = x2
             self._y = y2
             self._segment_progress = 1.0

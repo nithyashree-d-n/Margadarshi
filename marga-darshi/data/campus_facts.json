@@ -118,5 +118,53 @@
     "brief_kn": "ತುಂಗಾ ಹಾಸ್ಟೆಲ್ ಮತ್ತು ಮೆಸ್‌ನಲ್ಲಿ ಸಂದರ್ಶಕರ ಸ್ವಾಗತ ಡೆಸ್ಕ್, ಊಟದ ಹಾಲ್ ಮತ್ತು ವಾರ್ಡನ್ ಕಚೇರಿ ಇದೆ.",
     "detailed_en": "Tunga Hostel & Mess provides a visitor waiting room, guest dining coupons counter, and 24/7 security desk. For parent or guest inquiries, contact Hostel Warden Mrs. Suma Kulkarni at the entrance office.",
     "detailed_kn": "ತುಂಗಾ ಹಾಸ್ಟೆಲ್‌ನಲ್ಲಿ ಸಂದರ್ಶಕರ ವಿಶ್ರಾಂತಿ ಕೊಠಡಿ, ಅತಿಥಿ ಭೋಜನ ಕೌಂಟರ್ ಮತ್ತು 24/7 ಭದ್ರತಾ ಡೆಸ್ಕ್ ಇದೆ. ವಿಚಾರಣೆಗಾಗಿ ಪ್ರವೇಶದ್ವಾರದ ಕಚೇರಿಯಲ್ಲಿ ವಾರ್ಡನ್ ಶ್ರೀಮತಿ ಸುಮಾ ಕುಲಕರ್ಣಿ ಅವರನ್ನು ಸಂಪರ್ಕಿಸಿ."
+  },
+  "gate_1": {
+    "brief_en": "Gate 1 is the main campus entrance near MBA/MCA Block, Society, and Canteen.",
+    "brief_kn": "ಗೇಟ್ 1 ಮುಖ್ಯ ಕ್ಯಾಂಪಸ್ ಪ್ರವೇಶದ್ವಾರವಾಗಿದ್ದು ಎಂಬಿಎ/ಎಂಸಿಎ ವಿಭಾಗ, ಸೊಸೈಟಿ ಮತ್ತು ಕ್ಯಾಂಟೀನ್ ಹತ್ತಿರವಿದೆ.",
+    "detailed_en": "Gate 1 (Main) is the primary entry from Savalanga Road with a 24/7 security cabin, visitor register, and quick access to the MBA/MCA Block and campus Society.",
+    "detailed_kn": "ಗೇಟ್ 1 (ಮುಖ್ಯ) ಸಾವಳಂಗ ರಸ್ತೆಯಿಂದ ಮುಖ್ಯ ಪ್ರವೇಶದ್ವಾರವಾಗಿದ್ದು, ಭದ್ರತಾ ಕ್ಯಾಬಿನ್, ಸಂದರ್ಶಕರ ನೋಂದಣಿ ಮತ್ತು ಎಂಬಿಎ/ಎಂಸಿಎ ವಿಭಾಗ ಹಾಗೂ ಸೊಸೈಟಿಗೆ ನೇರ ದಾರಿಯನ್ನು ಹೊಂದಿದೆ."
+  },
+  "pump_house": {
+    "brief_en": "Pump House manages the campus water supply and distribution pipelines.",
+    "brief_kn": "ಪಂಪ್ ಹೌಸ್ ಕ್ಯಾಂಪಸ್ ನೀರು ಸರಬರಾಜು ಮತ್ತು ವಿತರಣಾ ವ್ಯವಸ್ಥೆಯನ್ನು ನಿರ್ವಹಿಸುತ್ತದೆ.",
+    "detailed_en": "Located between Krishna Boys Hostel and Gate 1 Inner Road, the Pump House maintains overhead tanks and daily water distribution across campus buildings and hostels.",
+    "detailed_kn": "ಕೃಷ್ಣ ಬಾಲಕರ ಹಾಸ್ಟೆಲ್ ಮತ್ತು ಗೇಟ್ 1 ಒಳ ರಸ್ತೆಯ ನಡುವೆ ಇರುವ ಪಂಪ್ ಹೌಸ್ ಕ್ಯಾಂಪಸ್ ಕಟ್ಟಡಗಳು ಮತ್ತು ಹಾಸ್ಟೆಲ್‌ಗಳಿಗೆ ದೈನಂದಿನ ನೀರು ಸರಬರಾಜನ್ನು ನಿರ್ವಹಿಸುತ್ತದೆ."
+  },
+  "bhadra_hostel": {
+    "brief_en": "Bhadra Hostel is a residential hostel near the Canteen and Krishna Hostel.",
+    "brief_kn": "ಭದ್ರಾ ಹಾಸ್ಟೆಲ್ ಕ್ಯಾಂಟೀನ್ ಮತ್ತು ಕೃಷ್ಣ ಹಾಸ್ಟೆಲ್ ಹತ್ತಿರದ ವಿದ್ಯಾರ್ಥಿ ನಿಲಯವಾಗಿದೆ.",
+    "detailed_en": "Bhadra Hostel offers student accommodation with a warden office, visitor seating at the entrance, and easy walking access to the Water Conservation Pond and Canteen.",
+    "detailed_kn": "ಭದ್ರಾ ಹಾಸ್ಟೆಲ್ ವಿದ್ಯಾರ್ಥಿ ವಸತಿ, ವಾರ್ಡನ್ ಕಚೇರಿ ಮತ್ತು ಪ್ರವೇಶದ್ವಾರದಲ್ಲಿ ಸಂದರ್ಶಕರ ಆಸನ ಸೌಲಭ್ಯವನ್ನು ಹೊಂದಿದ್ದು, ಕ್ಯಾಂಟೀನ್ ಹಾಗೂ ನೀರು ಸಂರಕ್ಷಣಾ ಕೊಳಕ್ಕೆ ಹತ್ತಿರದಲ್ಲಿದೆ."
+  },
+  "water_pond": {
+    "brief_en": "Water Conservation Pond supports rainwater harvesting and campus groundwater recharge.",
+    "brief_kn": "ನೀರು ಸಂರಕ್ಷಣಾ ಕೊಳವು ಮಳೆನೀರು ಕೊಯ್ಲು ಮತ್ತು ಅಂತರ್ಜಲ ಮರುಪೂರಣಕ್ಕೆ ಸಹಾಯ ಮಾಡುತ್ತದೆ.",
+    "detailed_en": "Situated south of Bhadra Hostel along the inner road, the Water Conservation Pond collects seasonal rainwater to sustain campus greenery and groundwater levels.",
+    "detailed_kn": "ಭದ್ರಾ ಹಾಸ್ಟೆಲ್ ದಕ್ಷಿಣ ಭಾಗದಲ್ಲಿರುವ ಈ ಕೊಳವು ಮಳೆನೀರನ್ನು ಸಂಗ್ರಹಿಸಿ ಕ್ಯಾಂಪಸ್ ಹಸಿರು ಮತ್ತು ಅಂತರ್ಜಲ ಮಟ್ಟವನ್ನು ಕಾಪಾಡಲು ನೆರವಾಗುತ್ತದೆ."
+  },
+  "canteen": {
+    "brief_en": "The Campus Canteen serves snacks, meals, tea, and cold beverages.",
+    "brief_kn": "ಕ್ಯಾಂಪಸ್ ಕ್ಯಾಂಟೀನ್‌ನಲ್ಲಿ ತಿಂಡಿ, ಊಟ, ಚಹಾ ಮತ್ತು ತಂಪು ಪಾನೀಯಗಳು ಲಭ್ಯವಿವೆ.",
+    "detailed_en": "Located near STEP Building and Society, the Canteen offers affordable breakfast, lunch, snacks, and shaded seating for students, faculty, and campus visitors.",
+    "detailed_kn": "ಸ್ಟೆಪ್ ಕಟ್ಟಡ ಮತ್ತು ಸೊಸೈಟಿ ಹತ್ತಿರ ಇರುವ ಕ್ಯಾಂಟೀನ್‌ನಲ್ಲಿ ವಿದ್ಯಾರ್ಥಿಗಳು, ಸಿಬ್ಬಂದಿ ಮತ್ತು ಸಂದರ್ಶಕರಿಗೆ ಬೆಳಗಿನ ಉಪಹಾರ, ಊಟ, ತಿಂಡಿ ಮತ್ತು ಆಸನ ಸೌಲಭ್ಯವಿದೆ."
+  },
+  "society": {
+    "brief_en": "The Campus Society stocks stationery, notebooks, printouts, and daily essentials.",
+    "brief_kn": "ಕ್ಯಾಂಪಸ್ ಸೊಸೈಟಿಯಲ್ಲಿ ಲೇಖನ ಸಾಮಗ್ರಿ, ನೋಟ್‌ಬುಕ್, ಪ್ರಿಂಟ್‌ಔಟ್ ಮತ್ತು ದಿನನಿತ್ಯದ ವಸ್ತುಗಳು ದೊರೆಯುತ್ತವೆ.",
+    "detailed_en": "Run as a cooperative store just north of Gate 1 Front Road, the Society provides academic stationery, lab records, photocopying, and basic snacks.",
+    "detailed_kn": "ಗೇಟ್ 1 ರಸ್ತೆಯ ಉತ್ತರ ಭಾಗದಲ್ಲಿರುವ ಸಹಕಾರಿ ಸೊಸೈಟಿಯಲ್ಲಿ ಲೇಖನ ಸಾಮಗ್ರಿ, ಲ್ಯಾಬ್ ರೆಕಾರ್ಡ್, ಜೆರಾಕ್ಸ್ ಮತ್ತು ಅಗತ್ಯ ವಸ್ತುಗಳು ಲಭ್ಯವಿವೆ."
+  },
+  "water_recycling": {
+    "brief_en": "Water Recycling Unit treats campus greywater for garden irrigation.",
+    "brief_kn": "ನೀರು ಮರುಬಳಕೆ ಘಟಕವು ತೋಟದ ನೀರಾವರಿಗಾಗಿ ಕ್ಯಾಂಪಸ್ ನೀರನ್ನು ಶುದ್ಧೀಕರಿಸುತ್ತದೆ.",
+    "detailed_en": "Located along the southern campus boundary near Gate 1 Inner Junction, the Water Recycling Unit processes wastewater to support sustainable landscaping.",
+    "detailed_kn": "ಗೇಟ್ 1 ಒಳ ಜಂಕ್ಷನ್ ಹತ್ತಿರದ ದಕ್ಷಿಣ ಗಡಿಯಲ್ಲಿರುವ ಈ ಘಟಕವು ನೀರನ್ನು ಶುದ್ಧೀಕರಿಸಿ ಕ್ಯಾಂಪಸ್ ತೋಟಗಾರಿಕೆಗೆ ಮರುಬಳಕೆ ಮಾಡಲು ನೆರವಾಗುತ್ತದೆ."
+  },
+  "mba_mca_block": {
+    "brief_en": "MBA / MCA Block houses postgraduate management and computer application departments.",
+    "brief_kn": "ಎಂಬಿಎ / ಎಂಸಿಎ ವಿಭಾಗದಲ್ಲಿ ಸ್ನಾತಕೋತ್ತರ ನಿರ್ವಹಣೆ ಮತ್ತು ಕಂಪ್ಯೂಟರ್ ಅಪ್ಲಿಕೇಶನ್ ಕೋರ್ಸ್‌ಗಳಿವೆ.",
+    "detailed_en": "Located near Gate 1 (Main), the MBA / MCA Block includes smart classrooms, computer labs, a seminar hall, and postgraduate faculty offices.",
+    "detailed_kn": "ಗೇಟ್ 1 (ಮುಖ್ಯ) ಹತ್ತಿರವಿರುವ ಎಂಬಿಎ / ಎಂಸಿಎ ವಿಭಾಗದಲ್ಲಿ ಸ್ಮಾರ್ಟ್ ತರಗತಿಗಳು, ಕಂಪ್ಯೂಟರ್ ಲ್ಯಾಬ್‌ಗಳು, ಸೆಮಿನಾರ್ ಹಾಲ್ ಮತ್ತು ಅಧ್ಯಾಪಕರ ಕಚೇರಿಗಳಿವೆ."
   }
 }

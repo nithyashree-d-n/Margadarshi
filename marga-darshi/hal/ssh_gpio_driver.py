@@ -111,13 +111,13 @@ class SshGpioDriver(GpioRobotDriver):
         if response != expected:
             raise ConnectionError("Pi bridge unavailable. Check SSH and restart the app.")
 
-    def _send(self, command):
+    def _send(self, command, timeout=2.5):
         if self._failed:
             raise ConnectionError("SSH session lost. Restart the app.")
         try:
             self._process.stdin.write(command + "\n")
             self._process.stdin.flush()
-            self._expect("OK", 2.5)
+            self._expect("OK", timeout)
         except OSError:
             self._failed = True
             self._active = None
@@ -132,12 +132,47 @@ class SshGpioDriver(GpioRobotDriver):
             self._send("stop")
             self._state.update(motor_pwm=0, escort_mode="Stopped")
 
+    def _brake(self, duration_ms=None):
+        import config
+        brake_ms = config.TURN_BRAKE_MS if duration_ms is None else max(0, int(duration_ms))
+        self._active = None
+        if self._failed:
+            return
+        if brake_ms <= 0:
+            self._off()
+            return
+        self._send(f"brake {brake_ms}", timeout=max(2.5, brake_ms / 1000.0 + 1.5))
+        self._state.update(motor_pwm=0, escort_mode="Stopped")
+
     def _drive(self, direction, pwm):
         command = f"{direction} {pwm}"
         self._send(command)
         self._active = command
         label = direction.title() if self._live else "Dry run: " + direction
         self._state.update(motor_pwm=pwm, escort_mode=label)
+
+    def _run_timed_turn(self, direction, ms, pwm, generation, stop_event, *,
+                        start_heading, delta, target_heading):
+        """Delegate pivot turn timing + active L298N braking to the Pi to eliminate Wi-Fi jitter."""
+        import config
+        import time
+
+        brake_ms = max(0, int(config.TURN_BRAKE_MS))
+        while True:
+            with self._lock:
+                if generation != self._generation or (stop_event and stop_event.is_set()):
+                    return False
+                if not self._blocked():
+                    self._active = None
+                    label = f"Turn {direction.title()}" if self._live else f"Dry run: turn {direction}"
+                    self._state.update(motor_pwm=pwm, escort_mode=label)
+                    timeout = max(2.5, (ms + brake_ms) / 1000.0 + 2.0)
+                    try:
+                        self._send(f"turn {direction} {int(pwm)} {int(ms)} {brake_ms}", timeout=timeout)
+                    finally:
+                        self._state.update(motor_pwm=0, escort_mode="Stopped")
+                    return generation == self._generation and not (stop_event and stop_event.is_set())
+            time.sleep(0.02)
 
     def _heartbeat(self):
         idle_ticks = 0

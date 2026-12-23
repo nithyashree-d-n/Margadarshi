@@ -4,650 +4,1274 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Marga-Darshi | JNNCE Campus Guide</title>
-  <script>
-    (function () {
-      var saved = localStorage.getItem("md-theme");
-      document.documentElement.setAttribute("data-theme", saved === "light" ? "light" : "dark");
-    })();
-  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bitcount+Grid+Double:wght@400;500;600;700&family=Cinzel:wght@600;700;800&family=Iceland&family=Noto+Sans+Kannada:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Kannada:wght@400;500;700&family=Outfit:wght@400;500;700;900&display=swap" rel="stylesheet" />
   <style>
     :root {
-      /* User-specified Core Palette */
-      --ink-black: #001219ff;
-      --dark-teal: #005f73ff;
-      --dark-cyan: #0a9396ff;
-      --pearl-aqua: #94d2bdff;
-      --vanilla-custard: #e9d8a6ff;
-      --golden-orange: #ee9b00ff;
-      --burnt-caramel: #ca6702ff;
-      --rusty-spice: #bb3e03ff;
-      --oxidized-iron: #ae2012ff;
-      --brown-red: #9b2226ff;
+      /* Bauhaus Constructivist Token System (Single Palette - Light Mode) */
+      --bg: #F0F0F0;
+      --fg: #121212;
+      --red: #D02020;
+      --blue: #1040C0;
+      --yellow: #F0C020;
+      --yellow-soft: #FFF9C4;
+      --white: #FFFFFF;
+      --muted: #E0E0E0;
+      --border-color: #121212;
 
-      /* Semantic Surface & Text Tokens */
-      --bg: var(--ink-black);
-      --surface: rgba(0, 26, 36, 0.78);
-      --surface-elevated: rgba(0, 42, 56, 0.85);
-      --surface-deep: #000b10;
-      --border: rgba(10, 147, 150, 0.28);
-      --border-strong: rgba(148, 210, 189, 0.42);
-      --text: #f3efe2;
-      --muted: #93b3b8;
+      /* Responsive Border & Hard Offset Shadow Tokens */
+      --bw: 2px;
+      --bw-major: 4px;
+      --shadow-sm: 3px 3px 0px 0px #121212;
+      --shadow-md: 4px 4px 0px 0px #121212;
+      --shadow-lg: 6px 6px 0px 0px #121212;
 
-      /* Typography Roles */
-      --font-brand: "Cinzel", Georgia, serif;
-      --font-hud: "Iceland", sans-serif;
-      --font-matrix: "Bitcount Grid Double", monospace;
-      --font-editorial: "Tobias", "Cinzel", Georgia, serif;
-      --font-ui: "Diatype", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Kannada", sans-serif;
-      --font-mono: "Diatype Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      /* Typography (Outfit + Noto Sans Kannada fallback for bilingual text) */
+      --font-display: "Outfit", "Noto Sans Kannada", sans-serif;
+      --font-body: "Outfit", "Noto Sans Kannada", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    @media (min-width: 1024px) {
+      :root {
+        --bw: 4px;
+        --shadow-sm: 4px 4px 0px 0px #121212;
+        --shadow-md: 6px 6px 0px 0px #121212;
+        --shadow-lg: 8px 8px 0px 0px #121212;
+      }
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     body {
       margin: 0;
-      font-family: var(--font-ui);
-      background-color: #030e17;
-      background-image:
-        radial-gradient(ellipse 75% 45% at 15% -5%, rgba(10, 147, 150, 0.24), transparent 60%),
-        radial-gradient(ellipse 65% 45% at 90% 5%, rgba(238, 155, 0, 0.14), transparent 55%),
-        radial-gradient(circle at 80% 85%, rgba(187, 62, 3, 0.12), transparent 50%),
-        radial-gradient(circle at 12% 78%, rgba(148, 210, 189, 0.1), transparent 45%),
-        radial-gradient(rgba(233, 216, 166, 0.06) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 24px 24px;
-      color: var(--text);
-      padding: 12px;
+      font-family: var(--font-body);
+      background-color: var(--bg);
+      color: var(--fg);
       min-height: 100vh;
+      line-height: 1.5;
+      overflow-x: hidden;
     }
 
-    .container { max-width: 1160px; margin: 0 auto; display: grid; gap: 14px; }
+    /* Inline SVG icon utility */
+    .ico {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      display: inline-block;
+      vertical-align: middle;
+    }
+    .ico-lg { width: 22px; height: 22px; }
+    .ico-sm { width: 15px; height: 15px; }
 
-    /* Header — Architectural Cinzel + Glassmorphic HUD */
+    /* Focus visibility */
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 3px solid var(--blue);
+      outline-offset: 2px;
+    }
+
+    /* Shared Section Wrapper */
+    .band {
+      width: 100%;
+      border-bottom: var(--bw-major) solid var(--border-color);
+    }
+    .band-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px 16px;
+    }
+    @media (min-width: 640px) {
+      .band-inner { padding: 24px 24px; }
+    }
+    @media (min-width: 1024px) {
+      .band-inner { padding: 32px 32px; }
+    }
+
+    /* ==========================================================================
+       HEADER / NAVIGATION BAND
+       ========================================================================== */
+    .header-band {
+      background: var(--white);
+      border-bottom: var(--bw-major) solid var(--border-color);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
     .header {
-      position: relative;
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 10px; padding: 12px 16px;
-      background: linear-gradient(135deg, rgba(0, 32, 44, 0.92), rgba(0, 18, 25, 0.95));
-      border: 1px solid var(--border);
-      border-top-color: rgba(148, 210, 189, 0.38);
-      border-radius: 16px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(233, 216, 166, 0.08);
-      backdrop-filter: blur(12px);
+      width: 100%;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px 20px;
+    }
+    @media (min-width: 640px) {
+      .header { padding: 14px 24px; }
+    }
+    @media (min-width: 1024px) {
+      .header {
+        flex-wrap: nowrap;
+        padding: 14px 28px;
+      }
     }
 
-    .brand-group { display: flex; align-items: center; gap: 10px; }
-    .brand-emblem {
-      width: 36px; height: 36px; border-radius: 10px;
-      background: linear-gradient(135deg, var(--dark-cyan), var(--golden-orange));
-      border: 1px solid var(--vanilla-custard);
-      display: grid; place-items: center;
-      font-family: var(--font-matrix); font-size: 1.05rem; color: var(--ink-black);
-      box-shadow: 0 0 16px rgba(238, 155, 0, 0.35);
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
     }
+
+    /* Hamburger Menu Toggle Button (Top Left) */
+    .hamburger-btn {
+      width: 44px;
+      height: 44px;
+      min-height: 44px;
+      padding: 0;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      background: var(--yellow);
+      color: var(--fg);
+      border: 2px solid var(--border-color);
+      box-shadow: 3px 3px 0px 0px var(--fg);
+      flex-shrink: 0;
+    }
+    .hamburger-btn:hover {
+      background: var(--yellow-soft);
+      opacity: 1;
+    }
+    .hamburger-btn .bar {
+      width: 20px;
+      height: 3px;
+      background: var(--fg);
+      display: block;
+      transition: transform 0.2s ease-out, opacity 0.2s ease-out;
+    }
+    .hamburger-btn[aria-expanded="true"] .bar:nth-child(1) {
+      transform: translateY(8px) rotate(45deg);
+    }
+    .hamburger-btn[aria-expanded="true"] .bar:nth-child(2) {
+      opacity: 0;
+    }
+    .hamburger-btn[aria-expanded="true"] .bar:nth-child(3) {
+      transform: translateY(-8px) rotate(-45deg);
+    }
+
+    /* Collapsible Left Navigation Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 18, 18, 0.52);
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease-out;
+    }
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .side-drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: min(460px, 92vw);
+      background: var(--bg);
+      border-right: var(--bw-major) solid var(--border-color);
+      box-shadow: 8px 0px 0px 0px var(--fg);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(-104%);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .side-drawer.open {
+      transform: translateX(0);
+    }
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 16px;
+      background: var(--fg);
+      color: var(--white);
+      border-bottom: var(--bw-major) solid var(--border-color);
+    }
+    .drawer-title {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .drawer-close {
+      min-height: 36px;
+      width: 36px;
+      padding: 0;
+      background: var(--red);
+      color: var(--white);
+      border: 2px solid var(--white);
+      box-shadow: none;
+      font-size: 1.2rem;
+      font-weight: 900;
+      line-height: 1;
+    }
+    .drawer-nav {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      padding: 12px 14px;
+      background: var(--white);
+      border-bottom: 3px solid var(--border-color);
+    }
+    .drawer-nav-btn {
+      min-height: 40px;
+      padding: 6px 10px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: var(--bg);
+      color: var(--fg);
+      border: 2px solid var(--border-color);
+      box-shadow: 2px 2px 0px 0px var(--fg);
+      justify-content: flex-start;
+      text-align: left;
+    }
+    .drawer-nav-btn.active {
+      background: var(--blue);
+      color: var(--white);
+    }
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 14px 24px;
+    }
+    .drawer-panel {
+      display: none;
+    }
+    .drawer-panel.active {
+      display: block;
+    }
+    .drawer-panel .faq-section {
+      margin-top: 0;
+      background: var(--white);
+    }
+    .drawer-panel .remote-wrap {
+      margin-top: 0;
+    }
+    .drawer-telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 380px) {
+      .drawer-telemetry-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .drawer-stat-card {
+      background: var(--yellow);
+      border: 2px solid var(--border-color);
+      box-shadow: 3px 3px 0px 0px var(--fg);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .drawer-stat-card .stat-shape {
+      width: 34px;
+      height: 34px;
+      border-width: 2px;
+      box-shadow: 2px 2px 0px 0px var(--fg);
+    }
+    .drawer-stat-card .stat-k {
+      font-size: 0.65rem;
+    }
+    .drawer-stat-card .stat-v {
+      font-size: 0.98rem;
+    }
+    .drawer-subcard {
+      background: var(--white);
+      border: 3px solid var(--border-color);
+      box-shadow: 4px 4px 0px 0px var(--fg);
+      padding: 14px;
+    }
+    .drawer-subcard .card-header {
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+    }
+    .drawer-subcard h3 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-left: 14px;
+      border-left: 3px solid var(--border-color);
+      min-width: 0;
+    }
+
+    .shape-circle {
+      width: 14px; height: 14px;
+      border-radius: 9999px;
+      background: var(--red);
+      border: 2px solid var(--border-color);
+    }
+    .shape-square {
+      width: 14px; height: 14px;
+      border-radius: 0;
+      background: var(--blue);
+      border: 2px solid var(--border-color);
+    }
+    .shape-triangle {
+      width: 16px; height: 14px;
+      background: var(--yellow);
+      clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+      filter: drop-shadow(0 0 0 #121212);
+      position: relative;
+    }
+    .brand-text { display: flex; flex-direction: column; gap: 1px; }
     .title {
-      font-family: var(--font-brand);
-      font-size: 1.08rem; font-weight: 700; letter-spacing: 0.05em;
-      background: linear-gradient(90deg, var(--vanilla-custard), var(--golden-orange), var(--pearl-aqua));
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: -0.04em;
+      line-height: 0.95;
+      color: var(--fg);
     }
     .subtitle {
-      font-family: var(--font-hud);
-      font-size: 0.85rem; letter-spacing: 0.1em; color: var(--pearl-aqua);
-      text-transform: uppercase; opacity: 0.85;
+      font-family: var(--font-display);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--blue);
+    }
+    @media (min-width: 640px) {
+      .title { font-size: 1.45rem; }
+      .subtitle { font-size: 0.72rem; }
     }
 
-    .badges { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+    .badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      margin-left: auto;
+    }
     .badge {
-      font-family: var(--font-mono);
-      font-size: 0.72rem; padding: 4px 10px; border-radius: 999px;
-      background: rgba(0, 42, 56, 0.75); border: 1px solid var(--border);
-      color: var(--vanilla-custard);
-      display: inline-flex; align-items: center; gap: 5px;
+      font-family: var(--font-display);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 5px 10px;
+      border-radius: 0;
+      background: var(--white);
+      border: 2px solid var(--border-color);
+      color: var(--fg);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 2px 2px 0px 0px var(--fg);
     }
     .badge#state-badge {
-      font-family: var(--font-matrix);
-      border-color: var(--dark-cyan);
-      color: var(--pearl-aqua);
-      background: rgba(10, 147, 150, 0.16);
+      background: var(--yellow);
+      color: var(--fg);
+      border-radius: 9999px;
+      padding: 5px 12px;
     }
-    .badge.privacy { border-color: rgba(148, 210, 189, 0.5); color: var(--pearl-aqua); }
-    .badge.hide-mobile { display: inline-flex; }
-    .badge-link {
-      text-decoration: none;
-      color: var(--golden-orange);
-      border-color: rgba(238, 155, 0, 0.45);
-      background: rgba(238, 155, 0, 0.1);
-      transition: all 0.25s ease;
+    .badge#state-badge.state-alert {
+      background: var(--red);
+      color: var(--white);
     }
-    .badge-link:hover {
-      background: rgba(238, 155, 0, 0.22);
-      box-shadow: 0 0 12px rgba(238, 155, 0, 0.28);
+    .badge#state-badge.state-active {
+      background: var(--blue);
+      color: var(--white);
+    }
+    .badge#state-badge.state-backstep {
+      background: var(--red);
+      color: var(--white);
+    }
+    .badge.privacy {
+      background: var(--muted);
+      color: var(--fg);
+    }
+    .hide-mobile { display: none; }
+    @media (max-width: 767px) {
+      .header {
+        flex-wrap: nowrap;
+        padding: 10px 12px;
+        gap: 10px;
+      }
+      .header-left {
+        flex: 1;
+        min-width: 0;
+        gap: 10px;
+      }
+      .hamburger-btn {
+        width: 40px;
+        height: 40px;
+        min-height: 40px;
+        gap: 4px;
+      }
+      .hamburger-btn .bar {
+        width: 18px;
+        height: 2.5px;
+      }
+      .hamburger-btn[aria-expanded="true"] .bar:nth-child(1) {
+        transform: translateY(6.5px) rotate(45deg);
+      }
+      .hamburger-btn[aria-expanded="true"] .bar:nth-child(3) {
+        transform: translateY(-6.5px) rotate(-45deg);
+      }
+      .brand-group {
+        padding-left: 10px;
+        border-left: 2px solid var(--border-color);
+      }
+      .brand-text {
+        min-width: 0;
+      }
+      .title {
+        font-size: 1.05rem;
+        line-height: 1.05;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .subtitle {
+        font-size: 0.58rem;
+        letter-spacing: 0.06em;
+        line-height: 1.15;
+      }
+      .badges {
+        flex-direction: column;
+        flex-wrap: nowrap;
+        align-items: stretch;
+        justify-content: center;
+        gap: 4px;
+        flex-shrink: 0;
+        min-width: 104px;
+        max-width: 148px;
+      }
+      .badge,
+      .badge#state-badge {
+        font-size: 0.62rem;
+        letter-spacing: 0.04em;
+        line-height: 1.1;
+        padding: 4px 8px;
+        justify-content: center;
+        text-align: center;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        box-shadow: 2px 2px 0px 0px var(--fg);
+      }
+    }
+    @media (min-width: 768px) {
+      .hide-mobile { display: inline-flex; }
     }
 
-    .grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    /* ==========================================================================
+       BUTTON BASE & BAUHAUS PRESS PHYSICS
+       ========================================================================== */
+    button {
+      cursor: pointer;
+      border: 2px solid var(--border-color);
+      border-radius: 0;
+      padding: 10px 14px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.84rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--fg);
+      background: var(--white);
+      box-shadow: var(--shadow-sm);
+      touch-action: manipulation;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.15s ease-out, box-shadow 0.15s ease-out, background-color 0.15s ease-out, color 0.15s ease-out;
+    }
+    button:hover { opacity: 0.94; }
+    button:active {
+      transform: translate(2px, 2px);
+      box-shadow: none;
+    }
 
-    /* Aceternity-inspired Spotlight Bento Card */
+    /* ==========================================================================
+       PRIMARY WORKSPACE BAND (Asymmetric 2-Col Constructivist Grid)
+       ========================================================================== */
+    .workspace-band {
+      background-color: var(--bg);
+      background-image: radial-gradient(rgba(18, 18, 18, 0.12) 1.5px, transparent 1.5px);
+      background-size: 20px 20px;
+    }
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (min-width: 1024px) {
+      .workspace-grid {
+        grid-template-columns: 1fr 1.28fr;
+        gap: 28px;
+      }
+    }
+
+    /* Bauhaus Card */
     .card {
       position: relative;
-      overflow: hidden;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(148, 210, 189, 0.12);
-      backdrop-filter: blur(10px);
-      --mouse-x: 50%;
-      --mouse-y: 0%;
+      background: var(--white);
+      border: var(--bw) solid var(--border-color);
+      border-radius: 0;
+      padding: 18px;
+      box-shadow: var(--shadow-lg);
+      transition: transform 0.2s ease-out;
     }
-    .card::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background: radial-gradient(
-        420px circle at var(--mouse-x) var(--mouse-y),
-        rgba(10, 147, 150, 0.14),
-        transparent 65%
-      );
-      opacity: 0;
-      transition: opacity 0.3s ease;
+    @media (min-width: 1024px) {
+      .card { padding: 22px; }
     }
-    .card:hover::before { opacity: 1; }
-    .card > * { position: relative; z-index: 1; }
 
     .card-header {
-      display: flex; align-items: center; justify-content: space-between;
-      margin-bottom: 12px; gap: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 3px solid var(--border-color);
     }
     .card h2 {
       margin: 0;
-      font-family: var(--font-hud);
-      font-size: 1.15rem;
-      font-weight: 400;
-      color: var(--pearl-aqua);
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      font-weight: 900;
       text-transform: uppercase;
-      letter-spacing: 0.1em;
-      display: flex; align-items: center; gap: 8px;
+      letter-spacing: -0.02em;
+      color: var(--fg);
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
-    .card h2::before {
-      content: "";
-      width: 6px; height: 6px; border-radius: 50%;
-      background: var(--golden-orange);
-      box-shadow: 0 0 8px var(--golden-orange);
-    }
-
-    @media (max-width: 819px) {
-      .header, .card { backdrop-filter: none; }
-      .card::before { display: none; }
-      .telemetry-sensors-dup { display: none; }
-      .remote-wrap { flex-direction: column; align-items: stretch; }
-      .dpad { margin: 0 auto; }
-    }
-    @media (min-width: 820px) {
-      body { padding: 16px; }
-      .title { font-size: 1.28rem; }
-      .badge { font-size: 0.76rem; padding: 4px 11px; }
-      .grid { grid-template-columns: 1fr 1.18fr; }
-      .telemetry-sensors-dup { display: none; }
+    @media (min-width: 640px) {
+      .card h2 { font-size: 1.2rem; }
     }
 
-    /* Robot Face Visor (Aceternity Animated Border + Matrix HUD) */
+    /* Small geometric corner accents */
+    .corner-shape {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+      display: inline-block;
+    }
+    .corner-circle {
+      border-radius: 9999px;
+      background: var(--red);
+      border: 2px solid var(--border-color);
+    }
+    .corner-square {
+      border-radius: 0;
+      background: var(--blue);
+      border: 2px solid var(--border-color);
+    }
+    .corner-triangle {
+      width: 16px;
+      height: 14px;
+      background: var(--yellow);
+      clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+    }
+    .corner-diamond {
+      background: var(--fg);
+      transform: rotate(45deg);
+      width: 11px;
+      height: 11px;
+    }
+
+    .status-pill-tag {
+      font-family: var(--font-display);
+      font-size: 0.7rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      background: var(--yellow);
+      color: var(--fg);
+      border: 2px solid var(--border-color);
+      box-shadow: 2px 2px 0px 0px var(--fg);
+    }
+
+    /* ==========================================================================
+       ABSTRACT GEOMETRIC ROBOT FACE (Bauhaus Blue Dot-Grid Stage)
+       ========================================================================== */
     .face-wrap {
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      background: var(--surface-deep);
-      border-radius: 14px; padding: 16px;
-      border: 1px solid rgba(0, 95, 115, 0.55);
-      box-shadow: inset 0 0 28px rgba(0, 95, 115, 0.2);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background-color: var(--blue);
+      background-image: radial-gradient(rgba(255, 255, 255, 0.35) 2px, transparent 2px);
+      background-size: 20px 20px;
+      border: var(--bw) solid var(--border-color);
+      padding: 20px 16px;
     }
+    /* Static geometric poster shapes behind the robot face */
+    .face-deco-circle {
+      position: absolute;
+      width: 86px; height: 86px;
+      border-radius: 9999px;
+      background: var(--yellow);
+      opacity: 0.25;
+      top: -24px; left: -24px;
+      pointer-events: none;
+    }
+    .face-deco-square {
+      position: absolute;
+      width: 72px; height: 72px;
+      background: var(--red);
+      opacity: 0.28;
+      bottom: -26px; right: -18px;
+      transform: rotate(45deg);
+      pointer-events: none;
+    }
+
     .face {
       position: relative;
-      width: 176px; height: 102px; border-radius: 22px;
-      background:
-        repeating-linear-gradient(0deg, rgba(10, 147, 150, 0.05) 0px, rgba(10, 147, 150, 0.05) 1px, transparent 1px, transparent 4px),
-        linear-gradient(180deg, #001a24, #000d13);
-      border: 2px solid var(--dark-cyan);
-      display: flex; flex-direction: column;
-      align-items: center; justify-content: center; gap: 14px;
-      transition: border-color 0.25s, box-shadow 0.25s;
-      box-shadow: 0 0 20px rgba(10, 147, 150, 0.25), inset 0 0 14px rgba(0, 18, 25, 0.9);
-    }
-    .face.PAUSED_ALERT {
-      border-color: var(--oxidized-iron);
-      box-shadow: 0 0 22px rgba(174, 32, 18, 0.55);
-    }
-    .face.LISTENING {
-      border-color: var(--pearl-aqua);
-      box-shadow: 0 0 24px rgba(148, 210, 189, 0.45);
-    }
-    .face.SPEAKING {
-      border-color: var(--golden-orange);
-      box-shadow: 0 0 24px rgba(238, 155, 0, 0.4);
-    }
-    .eyes { display: flex; gap: 38px; }
-    .eye {
-      width: 20px; height: 20px; border-radius: 50%;
-      background: var(--dark-cyan);
-      box-shadow: 0 0 12px var(--dark-cyan);
-      animation: blink 4s infinite;
-      transition: background 0.2s, box-shadow 0.2s;
-    }
-    .face.LISTENING .eye { background: var(--pearl-aqua); box-shadow: 0 0 14px var(--pearl-aqua); }
-    .face.SPEAKING .eye { background: var(--golden-orange); box-shadow: 0 0 14px var(--golden-orange); }
-    .face.PAUSED_ALERT .eye { background: var(--oxidized-iron); box-shadow: 0 0 14px var(--oxidized-iron); }
-    @keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.12); } }
-
-    .mouth {
-      width: 48px; height: 6px; border-radius: 999px;
-      background: var(--pearl-aqua);
-      box-shadow: 0 0 8px rgba(148, 210, 189, 0.5);
-      transition: height 0.14s ease, width 0.14s ease, background 0.2s;
-    }
-    .face.SPEAKING .mouth {
-      height: 15px; width: 54px;
-      background: var(--golden-orange);
-      animation: speakPulse 0.36s ease-in-out infinite alternate;
-    }
-    @keyframes speakPulse {
-      from { transform: scaleY(0.65); }
-      to { transform: scaleY(1.15); }
-    }
-
-    /* Editorial Bilingual Caption Box */
-    .caption-box {
-      width: 100%; margin-top: 12px; padding: 11px 13px; border-radius: 12px;
-      background: rgba(0, 26, 36, 0.72); border: 1px solid var(--border);
-      display: flex; flex-direction: column; gap: 7px;
-    }
-    .caption-row { display: flex; align-items: flex-start; gap: 9px; }
-    .lang-tag {
-      flex-shrink: 0; font-family: var(--font-mono); font-size: 0.66rem; font-weight: 700;
-      padding: 2px 7px; border-radius: 6px; margin-top: 2px; letter-spacing: 0.04em;
-    }
-    .lang-tag.en {
-      background: rgba(10, 147, 150, 0.2); color: var(--pearl-aqua);
-      border: 1px solid rgba(148, 210, 189, 0.38);
-    }
-    .lang-tag.kn {
-      background: rgba(238, 155, 0, 0.16); color: var(--vanilla-custard);
-      border: 1px solid rgba(238, 155, 0, 0.42);
-    }
-    .caption {
-      font-family: var(--font-editorial);
-      text-align: left; font-size: 0.98rem; line-height: 1.42; color: #f4f1ea; min-height: 1.4em;
-    }
-    .caption-kn {
-      font-family: var(--font-ui);
-      text-align: left; font-size: 1.02rem; line-height: 1.5; color: var(--vanilla-custard);
-      min-height: 1.5em; font-weight: 500;
-    }
-
-    .info-offer-bar {
-      display: none; width: 100%; margin-top: 10px; padding: 11px; border-radius: 12px;
-      background: rgba(10, 147, 150, 0.14); border: 1px solid var(--dark-cyan);
-      flex-direction: column; gap: 8px;
-    }
-    .info-offer-bar.visible { display: flex; }
-    .info-offer-title {
-      font-size: 0.84rem; font-weight: 600; color: var(--pearl-aqua);
-      display: flex; justify-content: space-between; align-items: center;
-    }
-    .info-offer-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .info-offer-actions button { min-height: 44px; font-size: 0.86rem; }
-    .info-offer-actions button.accept { background: var(--dark-cyan); }
-    .info-offer-actions button.decline { background: rgba(0, 42, 56, 0.9); border: 1px solid var(--border); }
-
-    /* ==========================================================================
-       From Uiverse.io by Spacious74 - https://uiverse.io/Spacious74/horrible-horse-4
-       MIT License, Copyright (c) Spacious74 (VishalS)
-       Scoped to .uiverse-glow-btn-wrap / .uiverse-glow-btn to avoid collisions.
-       ========================================================================== */
-    .uiverse-glow-btn-wrap {
-      position: relative;
-      padding: 3px;
-      background: linear-gradient(90deg, var(--dark-cyan), var(--golden-orange), var(--rusty-spice));
-      border-radius: 0.9em;
-      transition: all 0.4s ease;
-      display: flex;
-      flex: 1;
-      min-width: 180px;
       z-index: 1;
+      width: 196px;
+      height: 112px;
+      border-radius: 0;
+      background: var(--white);
+      border: 4px solid var(--border-color);
+      box-shadow: 6px 6px 0px 0px var(--fg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      overflow: hidden;
+      transition: background-color 0.2s ease-out, transform 0.2s ease-out;
     }
-    .uiverse-glow-btn-wrap::before {
+    /* Diagonal constructivist hairline inside face */
+    .face::before {
       content: "";
       position: absolute;
-      inset: 0;
-      margin: auto;
-      border-radius: 0.9em;
-      z-index: -10;
-      filter: blur(0);
-      transition: filter 0.4s ease;
+      width: 240px;
+      height: 3px;
+      background: var(--fg);
+      opacity: 0.1;
+      transform: rotate(-18deg);
+      pointer-events: none;
     }
-    .uiverse-glow-btn-wrap:hover::before {
-      background: linear-gradient(90deg, var(--dark-cyan), var(--golden-orange), var(--rusty-spice));
-      filter: blur(1.2em);
+    /* Corner Bauhaus accent triangle on visor */
+    .face::after {
+      content: "";
+      position: absolute;
+      top: 0; right: 0;
+      width: 0; height: 0;
+      border-style: solid;
+      border-width: 0 22px 22px 0;
+      border-color: transparent var(--yellow) transparent transparent;
     }
-    .uiverse-glow-btn-wrap:active::before {
-      filter: blur(0.2em);
+    .face.LISTENING {
+      background: var(--yellow);
     }
-    .uiverse-glow-btn {
+    .face.SPEAKING {
+      background: var(--yellow-soft);
+    }
+    .face.PAUSED_ALERT {
+      background: var(--red);
+    }
+
+    .eyes {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 38px;
+    }
+    .eye {
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background: var(--fg);
+      border: 3px solid var(--fg);
+      animation: blink 4.2s infinite;
+      transition: background-color 0.15s ease-out, border-radius 0.15s ease-out;
+    }
+    /* Asymmetric Bauhaus second eye: square outline feel on listening */
+    .face.LISTENING .eye {
+      background: var(--blue);
+      border-color: var(--fg);
+    }
+    .face.SPEAKING .eye {
+      background: var(--red);
+      border-color: var(--fg);
+    }
+    .face.PAUSED_ALERT .eye {
+      background: var(--white);
+      border-color: var(--fg);
+      border-radius: 0;
+      transform: rotate(45deg);
+      animation: none;
+    }
+    @keyframes blink {
+      0%, 94%, 100% { transform: scaleY(1); }
+      97% { transform: scaleY(0.14); }
+    }
+
+    .mouth {
+      position: relative;
+      z-index: 1;
+      width: 56px;
+      height: 8px;
+      border-radius: 0;
+      background: var(--fg);
+      transition: height 0.14s ease-out, width 0.14s ease-out, background-color 0.15s ease-out;
+    }
+    .face.LISTENING .mouth {
+      width: 44px;
+      height: 12px;
+      border-radius: 9999px;
+      background: var(--fg);
+    }
+    .face.SPEAKING .mouth {
+      height: 18px;
+      width: 62px;
+      background: var(--red);
+      border: 2px solid var(--fg);
+      animation: speakPulse 0.3s ease-in-out infinite alternate;
+    }
+    .face.PAUSED_ALERT .mouth {
+      width: 58px;
+      height: 10px;
+      background: var(--yellow);
+      border: 2px solid var(--fg);
+    }
+    @keyframes speakPulse {
+      from { transform: scaleY(0.6); }
+      to { transform: scaleY(1.1); }
+    }
+
+    /* Bilingual Caption Box */
+    .caption-box {
+      position: relative;
+      z-index: 1;
       width: 100%;
-      font-size: 1.05rem;
-      padding: 0.65em 0.9em;
-      border-radius: 0.55em;
-      border: none;
-      background-color: var(--ink-black);
-      color: var(--vanilla-custard);
-      cursor: pointer;
-      box-shadow: 2px 2px 3px #000000b4;
-      font-family: var(--font-ui);
+      padding: 12px 14px;
+      background: var(--white);
+      border: 3px solid var(--border-color);
+      box-shadow: 4px 4px 0px 0px var(--fg);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .caption-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .lang-tag {
+      flex-shrink: 0;
+      font-family: var(--font-display);
+      font-size: 0.68rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      margin-top: 2px;
+      border: 2px solid var(--border-color);
+    }
+    .lang-tag.en {
+      background: var(--blue);
+      color: var(--white);
+    }
+    .lang-tag.kn {
+      background: var(--yellow);
+      color: var(--fg);
+    }
+    .caption {
+      font-size: 0.96rem;
       font-weight: 700;
-      min-height: 48px;
-      transition: background-color 0.25s ease, color 0.25s ease;
+      line-height: 1.4;
+      color: var(--fg);
+      min-height: 1.4em;
     }
-    .uiverse-glow-btn.listening {
-      background-color: var(--oxidized-iron);
-      color: #fff;
-      animation: pulse-rec 1.4s infinite;
+    .caption-kn {
+      font-size: 1rem;
+      font-weight: 500;
+      line-height: 1.5;
+      color: var(--fg);
+      min-height: 1.5em;
     }
-
-    /* Controls */
-    .talk-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; align-items: stretch; }
-    button {
-      cursor: pointer; border: 1px solid transparent; border-radius: 10px; padding: 10px 14px;
-      font-family: var(--font-ui); font-weight: 600; font-size: 0.88rem; color: var(--text);
-      background: var(--dark-teal);
-      touch-action: manipulation; min-height: 44px;
-      transition: transform 0.14s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-    button:hover { border-color: var(--pearl-aqua); }
-    button:active { transform: scale(0.98); }
-
-    @keyframes pulse-rec {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(174, 32, 18, 0.6); }
-      50% { box-shadow: 0 0 0 12px rgba(174, 32, 18, 0); }
-    }
-    button.warn { background: rgba(202, 103, 2, 0.22); border-color: var(--burnt-caramel); color: var(--vanilla-custard); }
-    button.warn:hover { background: rgba(202, 103, 2, 0.36); }
-    button.warn.active {
-      background: var(--oxidized-iron); border-color: var(--golden-orange); color: #fff;
-      box-shadow: 0 0 14px rgba(174, 32, 18, 0.55);
-    }
-    button.secondary {
-      background: rgba(0, 42, 56, 0.85); border-color: var(--border); color: var(--pearl-aqua);
-    }
-    button.secondary.active {
-      background: rgba(10, 147, 150, 0.3); border-color: var(--pearl-aqua); color: var(--vanilla-custard);
-    }
-    button.danger { background: var(--brown-red); border-color: var(--oxidized-iron); }
-
-    .safety-bar { display: grid; grid-template-columns: 1.5fr 1fr 0.8fr; gap: 8px; margin-top: 10px; }
-    .safety-bar button { min-height: 46px; font-size: 0.9rem; }
-    #obs-btn { background: rgba(202, 103, 2, 0.24); border-color: var(--golden-orange); color: var(--vanilla-custard); }
-    #obs-btn:hover { background: rgba(238, 155, 0, 0.32); }
-    #far-btn { background: rgba(187, 62, 3, 0.24); border-color: var(--rusty-spice); color: var(--vanilla-custard); }
-    #far-btn:hover { background: rgba(187, 62, 3, 0.38); }
-    #reset-btn { background: rgba(0, 95, 115, 0.35); border-color: var(--pearl-aqua); color: var(--pearl-aqua); }
 
     /* ==========================================================================
-       Mario Overworld Map & Arcade Controller Gamification
+       VOICE, GPS & SAFETY CONTROLS
        ========================================================================== */
-    .mario-world-badge {
-      font-family: var(--font-matrix);
+    .talk-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+      align-items: stretch;
+    }
+    #talk-btn {
+      flex: 1;
+      min-width: 190px;
+      min-height: 54px;
+      background: var(--red);
+      color: var(--white);
+      border: var(--bw) solid var(--border-color);
+      box-shadow: var(--shadow-md);
+      font-size: 0.96rem;
+      font-weight: 900;
+      letter-spacing: 0.07em;
+      border-radius: 0;
+    }
+    #talk-btn:hover { background: #b81b1b; }
+    #talk-btn.listening {
+      background: var(--fg);
+      color: var(--yellow);
+      animation: recFlash 0.9s steps(2, start) infinite;
+    }
+    @keyframes recFlash {
+      0%, 100% { border-color: var(--yellow); }
+      50% { border-color: var(--red); }
+    }
+
+    #gps-btn {
+      background: var(--white);
+      color: var(--fg);
+      border: var(--bw) solid var(--border-color);
+      box-shadow: var(--shadow-md);
+      min-width: 112px;
+      min-height: 54px;
+      font-weight: 900;
+    }
+    #gps-btn.active {
+      background: var(--blue);
+      color: var(--white);
+    }
+
+    .safety-bar {
+      display: grid;
+      grid-template-columns: 1.35fr 1.15fr 0.9fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    @media (max-width: 480px) {
+      .safety-bar { grid-template-columns: 1fr 1fr; }
+      #reset-btn { grid-column: 1 / -1; }
+    }
+    #obs-btn {
+      background: var(--yellow);
+      color: var(--fg);
+    }
+    #far-btn {
+      background: var(--white);
+      color: var(--fg);
+    }
+    #reset-btn {
+      background: var(--blue);
+      color: var(--white);
+    }
+    #obs-btn.active,
+    #far-btn.active {
+      background: var(--red);
+      color: var(--white);
+    }
+
+    /* Quick Destination Chips (Alternating Pill & Square shapes) */
+    .section-micro-label {
+      margin: 16px 0 8px;
       font-size: 0.72rem;
-      padding: 3px 10px;
-      border-radius: 6px;
-      background: linear-gradient(180deg, var(--golden-orange), var(--burnt-caramel));
-      color: var(--ink-black);
-      border: 2px solid var(--vanilla-custard);
-      box-shadow: 0 3px 0 #000b10;
-      letter-spacing: 0.06em;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--fg);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-micro-label::after {
+      content: "";
+      flex: 1;
+      height: 2px;
+      background: var(--border-color);
     }
 
-    /* Manual Remote — Retro NES/SNES Controller Faceplate */
-    .remote-wrap {
-      position: relative;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 14px; margin-top: 12px; padding: 14px 16px;
-      background: linear-gradient(180deg, #061c29, #020e16);
-      border: 3px solid var(--dark-teal);
-      border-radius: 16px;
-      box-shadow: 0 6px 0 #000b10, inset 0 0 0 2px rgba(233, 216, 166, 0.14);
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
     }
-    .remote-wrap::before, .remote-wrap::after {
-      content: ""; position: absolute; top: 8px; width: 7px; height: 7px; border-radius: 50%;
-      background: var(--burnt-caramel); border: 1px solid var(--vanilla-custard); opacity: 0.7;
-    }
-    .remote-wrap::before { left: 10px; }
-    .remote-wrap::after { right: 10px; }
-
-    .dpad {
-      display: grid; grid-template-columns: repeat(3, 60px); grid-template-rows: repeat(3, 50px);
-      gap: 6px; margin: 0 auto;
-      padding: 8px; border-radius: 18px;
-      background: rgba(0, 11, 16, 0.75);
-      border: 2px solid rgba(148, 210, 189, 0.2);
-    }
-    .dpad button {
-      padding: 0; font-size: 1.1rem; border-radius: 10px;
-      background: linear-gradient(180deg, var(--dark-teal), #003e4d);
-      border: 2px solid var(--pearl-aqua);
-      color: var(--vanilla-custard);
-      box-shadow: 0 4px 0 #001219;
-      touch-action: none; user-select: none; -webkit-user-select: none;
-      transition: transform 0.08s ease, box-shadow 0.08s ease;
-    }
-    .dpad button:active, .dpad button.pressed {
-      background: linear-gradient(180deg, var(--golden-orange), var(--burnt-caramel));
-      border-color: var(--vanilla-custard); color: var(--ink-black);
-      transform: translateY(3px);
-      box-shadow: 0 1px 0 #001219;
-    }
-    .dpad button.dpad-stop {
-      background: linear-gradient(180deg, var(--oxidized-iron), var(--brown-red));
-      border: 2px solid #fca5a5;
-      border-radius: 50%;
-      color: var(--vanilla-custard); font-family: var(--font-matrix); font-size: 0.78rem; letter-spacing: 0.04em;
-      box-shadow: 0 4px 0 #3f080a;
-    }
-    .dpad button.dpad-stop:active {
-      background: var(--oxidized-iron);
-      transform: translateY(3px);
-      box-shadow: 0 1px 0 #3f080a;
-    }
-
-    .remote-meta { flex: 1; min-width: 175px; display: flex; flex-direction: column; gap: 8px; }
-    .remote-title {
-      font-family: var(--font-matrix); font-size: 0.85rem; letter-spacing: 0.06em;
-      color: var(--golden-orange); text-transform: uppercase;
-    }
-    .speed-row { display: flex; gap: 7px; flex-wrap: wrap; }
-    .speed-btn {
-      font-family: var(--font-mono);
-      background: rgba(0, 42, 56, 0.9); border: 2px solid var(--dark-teal);
-      color: var(--pearl-aqua);
-      padding: 6px 10px; font-size: 0.76rem; border-radius: 9px; min-height: 38px;
-      box-shadow: 0 3px 0 #001219;
-    }
-    .speed-btn.active {
-      background: linear-gradient(180deg, var(--golden-orange), var(--burnt-caramel));
-      border-color: var(--vanilla-custard); color: var(--ink-black); font-weight: 700;
-      box-shadow: 0 3px 0 var(--rusty-spice);
-    }
-
-    .ping-bar {
-      display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; padding: 10px;
-      background: rgba(2, 16, 24, 0.92);
-      border: 2px solid var(--dark-teal);
-      border-radius: 14px; align-items: center;
-      box-shadow: 0 4px 0 #000b10;
-    }
-    .ping-bar select {
-      flex: 1; min-width: 150px; padding: 9px 10px; border-radius: 10px;
-      border: 2px solid var(--dark-cyan); background: var(--ink-black); color: var(--vanilla-custard);
-      font-family: var(--font-ui); font-size: 0.9rem; font-weight: 600; min-height: 44px;
-    }
-    .ping-bar button { min-height: 44px; }
-    #ping-btn {
-      background: linear-gradient(180deg, var(--golden-orange), var(--burnt-caramel));
-      color: var(--ink-black); font-weight: 800;
-      border: 2px solid var(--vanilla-custard);
-      box-shadow: 0 4px 0 var(--rusty-spice);
-    }
-    #ping-btn:hover { box-shadow: 0 4px 0 var(--rusty-spice), 0 0 16px rgba(238, 155, 0, 0.45); }
-    #ping-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--rusty-spice); }
-    #ping-gps-btn {
-      background: linear-gradient(180deg, var(--dark-cyan), var(--dark-teal));
-      border: 2px solid var(--pearl-aqua); color: var(--vanilla-custard);
-      box-shadow: 0 4px 0 #00313d;
-    }
-    #ping-gps-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #00313d; }
-
-    /* Chips */
-    .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
     .chip {
-      background: rgba(5, 32, 48, 0.85); color: var(--vanilla-custard);
-      border: 1px solid rgba(10, 147, 150, 0.4);
-      padding: 7px 13px; border-radius: 999px; font-size: 0.81rem; min-height: 36px;
+      min-height: 38px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--white);
+      color: var(--fg);
+      border: 2px solid var(--border-color);
+      box-shadow: 3px 3px 0px 0px var(--fg);
     }
-    .chip:hover { background: rgba(10, 147, 150, 0.28); border-color: var(--pearl-aqua); transform: translateY(-1px); }
+    .chip:nth-child(odd) { border-radius: 9999px; }
+    .chip:nth-child(even) { border-radius: 0; }
+    .chip:hover {
+      background: var(--yellow-soft);
+      transform: translateY(-2px);
+    }
     .chip.yes-chip {
-      background: rgba(148, 210, 189, 0.14); border-color: var(--pearl-aqua); color: var(--pearl-aqua);
+      background: var(--blue);
+      color: var(--white);
+      border-radius: 9999px;
     }
     .chip.no-chip {
-      background: rgba(155, 34, 38, 0.2); border-color: var(--oxidized-iron); color: #fca5a5;
+      background: var(--red);
+      color: var(--white);
+      border-radius: 0;
     }
 
-    /* Visitor Info FAQs — 21st.dev Multi-Color Bento Grid */
+    /* Primary Quick Prompts Row + "See More" Collapsible Tray */
+    .chips-primary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .chips-primary .chip {
+      border-radius: 9999px;
+      min-height: 40px;
+      padding: 7px 14px;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+    .chip-see-more {
+      min-height: 40px;
+      padding: 6px 12px 6px 14px;
+      border-radius: 0;
+      font-size: 0.78rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: var(--yellow);
+      color: var(--fg);
+      border: 2px solid var(--border-color);
+      box-shadow: 3px 3px 0px 0px var(--fg);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: transform 0.16s ease-out, box-shadow 0.16s ease-out, background-color 0.16s ease-out, color 0.16s ease-out;
+    }
+    .chip-see-more:hover {
+      background: var(--yellow-soft);
+      transform: translateY(-2px);
+      opacity: 1;
+    }
+    .chip-see-more:active {
+      transform: translate(2px, 2px);
+      box-shadow: none;
+    }
+    .chip-see-more[aria-expanded="true"] {
+      background: var(--fg);
+      color: var(--yellow);
+    }
+    .see-more-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.68rem;
+      font-weight: 900;
+      line-height: 1;
+      padding: 3px 6px;
+      border-radius: 9999px;
+      background: var(--fg);
+      color: var(--white);
+      border: 1.5px solid var(--fg);
+    }
+    .chip-see-more[aria-expanded="true"] .see-more-count {
+      display: none;
+    }
+    .see-more-chevron {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .chip-see-more[aria-expanded="true"] .see-more-chevron {
+      transform: rotate(180deg);
+    }
+
+    /* Smooth grid-rows accordion panel */
+    .more-prompts-wrap {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      margin-top: 0;
+      transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease-out, margin-top 0.22s ease-out;
+    }
+    .more-prompts-wrap.open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      margin-top: 12px;
+    }
+    .more-prompts-inner {
+      overflow: hidden;
+    }
+    .more-prompts-tray {
+      background: var(--bg);
+      border: 2px solid var(--border-color);
+      box-shadow: 4px 4px 0px 0px var(--fg);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .prompt-group-label {
+      font-size: 0.66rem;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .prompt-group-label .dot {
+      width: 7px;
+      height: 7px;
+      display: inline-block;
+      border: 1.5px solid var(--fg);
+      background: var(--yellow);
+    }
+    .prompt-group:nth-child(2) .prompt-group-label { color: var(--fg); }
+    .prompt-group:nth-child(2) .prompt-group-label .dot { background: var(--blue); border-radius: 9999px; }
+    .prompt-group:nth-child(3) .prompt-group-label { color: var(--red); }
+    .prompt-group:nth-child(3) .prompt-group-label .dot { background: var(--red); }
+    .more-prompts-tray .chip {
+      min-height: 36px;
+      padding: 5px 11px;
+      font-size: 0.76rem;
+      box-shadow: 2px 2px 0px 0px var(--fg);
+    }
+
+    /* Visitor Info FAQs — Bauhaus Cards with Corner Geometric Shapes */
     .faq-section {
-      margin-top: 14px; padding: 12px; border-radius: 14px;
-      background: linear-gradient(145deg, rgba(2, 16, 26, 0.9), rgba(0, 32, 44, 0.6));
-      border: 1px solid rgba(238, 155, 0, 0.24);
+      margin-top: 18px;
+      padding: 14px;
+      background: var(--bg);
+      border: 3px solid var(--border-color);
     }
     .faq-header {
-      display: flex; align-items: center; justify-content: space-between;
-      margin-bottom: 10px; gap: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
     }
     .faq-title {
-      font-family: var(--font-hud); font-size: 1rem; letter-spacing: 0.08em;
-      text-transform: uppercase; color: var(--vanilla-custard);
-      display: flex; align-items: center; gap: 7px;
-    }
-    .faq-title::before {
-      content: ""; width: 8px; height: 8px; border-radius: 2px;
-      background: linear-gradient(135deg, var(--golden-orange), var(--rusty-spice));
-      transform: rotate(45deg);
+      font-size: 0.88rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--fg);
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
     .faq-kn-pill {
-      font-size: 0.72rem; padding: 2px 9px; border-radius: 999px;
-      background: rgba(238, 155, 0, 0.14); border: 1px solid rgba(238, 155, 0, 0.35);
-      color: var(--golden-orange); font-weight: 600;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      background: var(--yellow);
+      border: 2px solid var(--border-color);
+      color: var(--fg);
     }
     .faq-bento {
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 440px) {
+      .faq-bento { grid-template-columns: 1fr; }
     }
     .faq-card {
-      position: relative; overflow: hidden;
-      display: flex; align-items: center; gap: 10px;
-      text-align: left; padding: 10px 11px; border-radius: 12px;
-      background: rgba(4, 22, 34, 0.88);
-      border: 1px solid rgba(10, 147, 150, 0.28);
-      min-height: 54px; cursor: pointer;
-      transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 10px;
+      text-align: left;
+      padding: 10px 12px;
+      min-height: 58px;
+      background: var(--white);
+      border: 2px solid var(--border-color);
+      box-shadow: 4px 4px 0px 0px var(--fg);
+      border-radius: 0;
+      text-transform: none;
+      letter-spacing: normal;
+      transition: transform 0.18s ease-out, box-shadow 0.18s ease-out, background-color 0.18s ease-out;
     }
-    .faq-card:hover { transform: translateY(-2px); }
+    .faq-card:hover {
+      transform: translateY(-3px);
+      background: var(--yellow-soft);
+      opacity: 1;
+    }
+    .faq-card:active {
+      transform: translate(2px, 2px);
+      box-shadow: none;
+    }
+    /* Small geometric corner marker */
+    .faq-card::after {
+      content: "";
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 8px;
+      height: 8px;
+    }
+    .faq-card.c-gold::after { background: var(--yellow); border: 1.5px solid var(--fg); border-radius: 9999px; }
+    .faq-card.c-aqua::after { background: var(--blue); border: 1.5px solid var(--fg); border-radius: 0; }
+    .faq-card.c-spice::after { background: var(--red); clip-path: polygon(50% 0%, 0% 100%, 100% 100%); width: 10px; height: 9px; }
+    .faq-card.c-cyan::after { background: var(--fg); transform: rotate(45deg); width: 7px; height: 7px; top: 6px; right: 6px; }
+
     .faq-icon {
-      width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0;
-      display: grid; place-items: center; font-size: 1.05rem;
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      border: 2px solid var(--border-color);
     }
-    .faq-text { display: flex; flex-direction: column; min-width: 0; }
-    .faq-label { font-size: 0.82rem; font-weight: 700; color: var(--text); line-height: 1.2; }
-    .faq-sub { font-family: var(--font-mono); font-size: 0.66rem; color: var(--muted); margin-top: 2px; }
+    .faq-card.c-gold .faq-icon { background: var(--yellow); color: var(--fg); }
+    .faq-card.c-aqua .faq-icon { background: var(--blue); color: var(--white); }
+    .faq-card.c-spice .faq-icon { background: var(--red); color: var(--white); }
+    .faq-card.c-cyan .faq-icon { background: var(--fg); color: var(--yellow); }
 
-    .faq-card.c-gold { border-color: rgba(238, 155, 0, 0.38); }
-    .faq-card.c-gold .faq-icon { background: rgba(238, 155, 0, 0.18); border: 1px solid rgba(238, 155, 0, 0.45); }
-    .faq-card.c-gold:hover { border-color: var(--golden-orange); box-shadow: 0 6px 18px rgba(238, 155, 0, 0.18); }
+    .faq-text { display: flex; flex-direction: column; min-width: 0; padding-right: 8px; }
+    .faq-label { font-size: 0.84rem; font-weight: 900; color: var(--fg); line-height: 1.15; text-transform: uppercase; letter-spacing: 0.02em; }
+    .faq-sub { font-size: 0.7rem; font-weight: 500; color: #3a3a3a; margin-top: 2px; line-height: 1.2; }
 
-    .faq-card.c-aqua { border-color: rgba(148, 210, 189, 0.38); }
-    .faq-card.c-aqua .faq-icon { background: rgba(148, 210, 189, 0.16); border: 1px solid rgba(148, 210, 189, 0.45); }
-    .faq-card.c-aqua:hover { border-color: var(--pearl-aqua); box-shadow: 0 6px 18px rgba(148, 210, 189, 0.18); }
-
-    .faq-card.c-spice { border-color: rgba(187, 62, 3, 0.45); }
-    .faq-card.c-spice .faq-icon { background: rgba(187, 62, 3, 0.2); border: 1px solid rgba(202, 103, 2, 0.55); }
-    .faq-card.c-spice:hover { border-color: var(--burnt-caramel); box-shadow: 0 6px 18px rgba(187, 62, 3, 0.22); }
-
-    .faq-card.c-cyan { border-color: rgba(10, 147, 150, 0.45); }
-    .faq-card.c-cyan .faq-icon { background: rgba(10, 147, 150, 0.2); border: 1px solid rgba(10, 147, 150, 0.55); }
-    .faq-card.c-cyan:hover { border-color: var(--dark-cyan); box-shadow: 0 6px 18px rgba(10, 147, 150, 0.22); }
-
-    .faq-actions {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px;
+    /* Text Query Row */
+    .text-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
     }
-    .faq-action-btn {
-      min-height: 40px; padding: 7px 10px; border-radius: 10px; font-size: 0.8rem;
-      display: flex; align-items: center; justify-content: center; gap: 6px;
-    }
-    .faq-action-btn.more {
-      background: linear-gradient(135deg, rgba(0, 95, 115, 0.55), rgba(10, 147, 150, 0.35));
-      border: 1px solid var(--pearl-aqua); color: var(--vanilla-custard);
-    }
-    .faq-action-btn.dismiss {
-      background: linear-gradient(135deg, rgba(155, 34, 38, 0.35), rgba(174, 32, 18, 0.25));
-      border: 1px solid rgba(174, 32, 18, 0.65); color: #fecaca;
-    }
-    .text-row { display: flex; gap: 8px; margin-top: 10px; }
     input[type="text"] {
-      flex: 1; padding: 10px 12px; border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface-deep); color: var(--vanilla-custard);
-      font-family: var(--font-ui); font-size: 16px; min-height: 44px;
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 0;
+      border: 3px solid var(--border-color);
+      background: var(--white);
+      color: var(--fg);
+      font-family: var(--font-body);
+      font-size: 16px;
+      font-weight: 500;
+      min-height: 46px;
     }
-    input[type="text"]:focus { outline: none; border-color: var(--dark-cyan); box-shadow: 0 0 0 2px rgba(10, 147, 150, 0.25); }
+    input[type="text"]::placeholder { color: #555555; }
+    .text-row button {
+      background: var(--fg);
+      color: var(--yellow);
+      min-width: 92px;
+      font-weight: 900;
+    }
 
-    /* Improvised Mario Overworld 2D Campus Map */
+    /* Hidden compatibility slot for duplicate mobile metric IDs updated by applyState() */
+    .sr-dup-metrics {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       LIVE 2D JNNCE MAP POSTER FRAME (Bauhaus Restyle)
+       ========================================================================== */
     .map-stage {
       position: relative;
-      background: #02111a;
-      border-radius: 14px;
-      border: 3px solid var(--burnt-caramel);
-      box-shadow: 0 6px 0 #000b10, inset 0 0 0 2px rgba(238, 155, 0, 0.28);
+      background: var(--white);
+      border: 4px solid var(--border-color);
+      box-shadow: 6px 6px 0px 0px var(--fg);
       overflow: hidden;
     }
     .map-toolbar {
-      position: absolute; top: 8px; right: 8px; z-index: 5;
-      display: flex; gap: 6px;
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 5;
+      display: flex;
+      gap: 6px;
     }
     .map-tool-btn {
-      min-height: 30px; padding: 4px 10px; font-size: 0.78rem; border-radius: 7px;
-      font-family: var(--font-matrix); font-weight: 700;
-      background: linear-gradient(180deg, var(--golden-orange), var(--burnt-caramel));
-      border: 2px solid var(--vanilla-custard);
-      color: var(--ink-black);
-      box-shadow: 0 3px 0 #000b10;
+      min-height: 36px;
+      min-width: 36px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      font-weight: 900;
+      background: var(--yellow);
+      border: 2px solid var(--border-color);
+      color: var(--fg);
+      box-shadow: 3px 3px 0px 0px var(--fg);
     }
-    .map-tool-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #000b10; }
-    .map-legend {
-      display: flex; flex-wrap: wrap; gap: 10px; padding: 8px 11px;
-      border-top: 2px solid var(--burnt-caramel);
-      background: linear-gradient(90deg, rgba(0, 18, 25, 0.96), rgba(0, 42, 56, 0.85));
-      font-family: var(--font-mono); font-size: 0.7rem; color: var(--vanilla-custard);
-    }
-    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
-    .legend-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .map-tool-btn:nth-child(2) { background: var(--white); }
+    .map-tool-btn:nth-child(3) { background: var(--blue); color: var(--white); }
 
     svg#campus-map {
-      width: 100%; height: 340px; display: block;
-      background: #ffffff;
-      font-family: system-ui, -apple-system, sans-serif;
-      cursor: grab; touch-action: none;
+      width: 100%;
+      height: 360px;
+      display: block;
+      background: #F0F0F0;
+      font-family: var(--font-display);
+      cursor: grab;
+      touch-action: none;
     }
     svg#campus-map:active { cursor: grabbing; }
     @media (min-width: 820px) {
-      svg#campus-map { height: 460px; }
+      svg#campus-map { height: 470px; }
     }
+
     @keyframes dashFlow {
       to { stroke-dashoffset: -56; }
     }
@@ -656,283 +1280,570 @@
       animation: dashFlow 0.85s linear infinite;
     }
     @keyframes radarPulse {
-      0% { r: 28; opacity: 0.9; }
-      100% { r: 78; opacity: 0; }
+      0% { r: 28; opacity: 1; }
+      100% { r: 80; opacity: 0; }
     }
-    .bot-pulse { animation: radarPulse 1.8s ease-out infinite; }
+    .bot-pulse { animation: radarPulse 1.6s ease-out infinite; }
     .map-node-group { cursor: pointer; }
-    .map-node-group:hover circle.node-hit { stroke: #0ea5e9; stroke-width: 3; fill: rgba(14, 165, 233, 0.14); }
+    .map-node-group:hover circle.node-hit {
+      stroke: var(--blue);
+      stroke-width: 4;
+      fill: rgba(16, 64, 192, 0.16);
+    }
 
     .map-tooltip {
-      position: absolute; left: 10px; bottom: 38px; z-index: 6;
-      padding: 6px 10px; border-radius: 8px;
-      background: rgba(0, 18, 25, 0.92); border: 1px solid var(--dark-cyan);
-      font-size: 0.76rem; color: var(--vanilla-custard);
-      pointer-events: none; opacity: 0; transition: opacity 0.2s ease;
-      max-width: 240px;
+      position: absolute;
+      left: 10px;
+      bottom: 48px;
+      z-index: 6;
+      padding: 7px 12px;
+      background: var(--white);
+      border: 3px solid var(--border-color);
+      box-shadow: 4px 4px 0px 0px var(--fg);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--fg);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s ease-out;
+      max-width: 260px;
     }
     .map-tooltip.visible { opacity: 1; }
 
-    /* Telemetry & Metrics — Color-Coded Top Accents */
-    .metrics { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
-    .metric {
-      background: rgba(3, 18, 28, 0.85); border: 1px solid var(--border);
-      border-top: 2px solid var(--dark-cyan);
-      border-radius: 10px; padding: 8px 11px;
+    .map-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 12px;
+      border-top: 4px solid var(--border-color);
+      background: var(--fg);
+      color: var(--white);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
     }
-    .metric:nth-child(2) { border-top-color: var(--pearl-aqua); }
-    .metric:nth-child(3) { border-top-color: var(--golden-orange); }
-    .metric:nth-child(4) { border-top-color: var(--rusty-spice); }
-    .metric .k {
-      font-family: var(--font-hud); font-size: 0.82rem; letter-spacing: 0.06em;
-      color: var(--muted); text-transform: uppercase;
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-swatch {
+      width: 11px;
+      height: 11px;
+      display: inline-block;
+      border: 1.5px solid var(--white);
     }
-    .metric .v {
-      font-family: var(--font-matrix); font-size: 0.96rem;
-      color: var(--vanilla-custard); margin-top: 2px;
+    .legend-swatch.bot { background: var(--red); }
+    .legend-swatch.cur { background: var(--yellow); border-radius: 9999px; }
+    .legend-swatch.route { background: var(--blue); }
+    .legend-swatch.backstep { background: var(--red); border-style: dashed; }
+
+    /* Compact Node + Heading + Path Strip below Map */
+    .map-metrics {
+      display: grid;
+      grid-template-columns: 1fr 0.85fr 1.55fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    @media (max-width: 600px) {
+      .map-metrics { grid-template-columns: 1fr 1fr; }
+      .map-metrics .map-metric:last-child { grid-column: 1 / -1; }
+    }
+    .map-metric {
+      background: var(--bg);
+      border: 2px solid var(--border-color);
+      box-shadow: 3px 3px 0px 0px var(--fg);
+      padding: 10px 12px;
+    }
+    .map-metric .k {
+      font-size: 0.68rem;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--blue);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .map-metric:nth-child(2) .k { color: var(--fg); }
+    .map-metric:nth-child(3) .k { color: var(--red); }
+    .map-metric .v {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--fg);
+      margin-top: 3px;
+      word-break: break-word;
     }
 
-    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
-    th {
-      font-family: var(--font-hud); letter-spacing: 0.07em; text-transform: uppercase;
-      color: var(--pearl-aqua); font-weight: 400; font-size: 0.92rem;
+    /* Ping Dispatch Bar */
+    .ping-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      padding: 12px;
+      background: var(--muted);
+      border: 3px solid var(--border-color);
+      align-items: stretch;
     }
-    th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid rgba(10, 147, 150, 0.18); }
-    td:nth-child(2), td:nth-child(3) { font-family: var(--font-mono); font-size: 0.78rem; }
-    tr.winner { background: rgba(148, 210, 189, 0.14); color: var(--pearl-aqua); font-weight: 600; }
-
-    .logs {
-      max-height: 150px; overflow-y: auto; font-family: var(--font-mono);
-      font-size: 0.74rem; line-height: 1.5; color: var(--pearl-aqua);
-      background: var(--surface-deep); padding: 10px; border-radius: 10px;
-      border: 1px solid var(--border);
+    .ping-bar select {
+      flex: 1;
+      min-width: 160px;
+      padding: 9px 10px;
+      border-radius: 0;
+      border: 2px solid var(--border-color);
+      background: var(--white);
+      color: var(--fg);
+      font-family: var(--font-display);
+      font-size: 0.9rem;
+      font-weight: 700;
+      min-height: 44px;
+    }
+    #ping-btn {
+      background: var(--yellow);
+      color: var(--fg);
+      font-weight: 900;
+    }
+    #ping-gps-btn {
+      background: var(--blue);
+      color: var(--white);
+      font-weight: 900;
     }
 
-    .theme-toggle {
-      cursor: pointer;
-      min-height: 30px;
-      padding: 4px 11px;
+    /* Route Preview Bar (From -> To) */
+    .route-preview-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+      padding: 12px;
+      background: var(--white);
+      border: 3px solid var(--border-color);
+      box-shadow: 3px 3px 0px 0px var(--fg);
+    }
+    .route-preview-title {
+      font-size: 0.72rem;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--blue);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .route-preview-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: stretch;
+    }
+    .route-field {
+      flex: 1;
+      min-width: 135px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .route-field label {
+      font-size: 0.66rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--fg);
+    }
+    .route-field select {
+      width: 100%;
+      padding: 7px 9px;
+      border-radius: 0;
+      border: 2px solid var(--border-color);
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-display);
+      font-size: 0.85rem;
+      font-weight: 700;
+      min-height: 40px;
+    }
+    .route-preview-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: flex-end;
+    }
+    .route-preview-actions button {
+      min-height: 40px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 900;
+    }
+    #route-preview-btn {
+      background: var(--blue);
+      color: var(--white);
+    }
+    #route-go-btn {
+      background: var(--yellow);
+      color: var(--fg);
+    }
+    #route-clear-btn {
+      background: var(--white);
+      color: var(--fg);
+    }
+    .route-preview-info {
+      padding: 9px 11px;
+      background: var(--yellow-soft);
+      border: 2px solid var(--border-color);
+      font-size: 0.8rem;
+      line-height: 1.45;
+      color: var(--fg);
+    }
+    .route-preview-info .rp-summary {
+      font-weight: 900;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+    .route-preview-info .rp-dist {
+      background: var(--fg);
+      color: var(--yellow);
       font-family: var(--font-mono);
       font-size: 0.74rem;
-      font-weight: 700;
-      border-radius: 999px;
-      background: rgba(233, 216, 166, 0.14);
-      border: 1px solid var(--vanilla-custard);
-      color: var(--vanilla-custard);
-      display: inline-flex; align-items: center; gap: 5px;
-      transition: all 0.2s ease;
+      padding: 1px 6px;
     }
-    .theme-toggle:hover {
-      background: rgba(238, 155, 0, 0.24);
-      border-color: var(--golden-orange);
+    .route-preview-info ol {
+      margin: 4px 0 0 18px;
+      padding: 0;
+      font-size: 0.76rem;
+      font-weight: 500;
+    }
+    .route-preview-info ol li {
+      margin-bottom: 2px;
+    }
+    .preview-route-flow {
+      stroke-dasharray: 12 10;
+      animation: dashFlow 1.05s linear infinite;
+    }
+
+    /* Manual Remote — Bauhaus Architectural Control Panel */
+    .remote-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 12px;
+      padding: 16px;
+      background: var(--white);
+      border: 3px solid var(--border-color);
+      box-shadow: 4px 4px 0px 0px var(--fg);
+    }
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 56px);
+      grid-template-rows: repeat(3, 52px);
+      gap: 6px;
+      margin: 0 auto;
+      padding: 8px;
+      background: var(--bg);
+      border: 2px solid var(--border-color);
+    }
+    .dpad button {
+      padding: 0;
+      min-height: 0;
+      font-size: 1rem;
+      font-weight: 900;
+      background: var(--white);
+      border: 2px solid var(--border-color);
+      color: var(--fg);
+      box-shadow: 3px 3px 0px 0px var(--fg);
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .dpad button:hover {
+      background: var(--yellow-soft);
+    }
+    .dpad button:active,
+    .dpad button.pressed {
+      background: var(--blue);
+      color: var(--white);
+      transform: translate(2px, 2px);
+      box-shadow: none;
+    }
+    .dpad button.dpad-stop {
+      background: var(--red);
+      color: var(--white);
+      border-radius: 9999px;
+      font-size: 0.7rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+    }
+    .dpad button.dpad-stop:hover { background: #b81b1b; }
+    .dpad button.dpad-stop:active {
+      background: var(--fg);
+      color: var(--yellow);
+    }
+
+    .remote-meta {
+      flex: 1;
+      min-width: 195px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .remote-title {
+      font-size: 0.88rem;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--fg);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .remote-hint {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: #3a3a3a;
+    }
+    .speed-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+    .speed-btn {
+      font-family: var(--font-display);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      min-height: 38px;
+      background: var(--white);
+      color: var(--fg);
+      border: 2px solid var(--border-color);
+      box-shadow: 2px 2px 0px 0px var(--fg);
+    }
+    .speed-btn.active {
+      background: var(--yellow);
+      color: var(--fg);
+      font-weight: 900;
     }
 
     /* ==========================================================================
-       LIGHT MODE THEME OVERRIDES ([data-theme="light"])
+       COLOR-BLOCKED STATS / TELEMETRY BAND (Bauhaus Yellow #F0C020)
        ========================================================================== */
-    [data-theme="light"] {
-      --bg: #f7f2e4;
-      --surface: rgba(255, 252, 245, 0.92);
-      --surface-elevated: #ffffff;
-      --surface-deep: #ede4cc;
-      --border: rgba(0, 95, 115, 0.24);
-      --border-strong: rgba(0, 95, 115, 0.48);
-      --text: #001219;
-      --muted: #3b5d66;
+    .stats-band {
+      background: var(--yellow);
+      border-bottom: var(--bw-major) solid var(--border-color);
     }
-    [data-theme="light"] body {
-      background-color: #f7f2e4;
-      background-image:
-        radial-gradient(ellipse 75% 45% at 15% -5%, rgba(10, 147, 150, 0.14), transparent 60%),
-        radial-gradient(ellipse 65% 45% at 90% 5%, rgba(238, 155, 0, 0.16), transparent 55%),
-        radial-gradient(circle at 80% 85%, rgba(187, 62, 3, 0.08), transparent 50%),
-        radial-gradient(circle at 12% 78%, rgba(148, 210, 189, 0.18), transparent 45%),
-        radial-gradient(rgba(0, 95, 115, 0.09) 1px, transparent 1px);
-      color: var(--ink-black);
+    .stats-grid {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr;
     }
-    [data-theme="light"] .header {
-      background: linear-gradient(135deg, rgba(255, 253, 248, 0.96), rgba(244, 236, 216, 0.96));
-      border-color: rgba(0, 95, 115, 0.26);
-      box-shadow: 0 10px 28px rgba(0, 18, 25, 0.09), inset 0 1px 0 #ffffff;
+    @media (min-width: 640px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
     }
-    [data-theme="light"] .title {
-      background: linear-gradient(90deg, var(--ink-black), var(--dark-teal), var(--rusty-spice));
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    @media (min-width: 1024px) {
+      .stats-grid { grid-template-columns: repeat(4, 1fr); }
     }
-    [data-theme="light"] .subtitle { color: var(--dark-teal); opacity: 0.95; }
-    [data-theme="light"] .badge {
-      background: #ffffff; border-color: rgba(0, 95, 115, 0.28); color: var(--ink-black);
+    .stat-cell {
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      border-bottom: 3px solid var(--border-color);
     }
-    [data-theme="light"] .badge#state-badge {
-      background: rgba(10, 147, 150, 0.14); border-color: var(--dark-cyan); color: #004b5c;
+    .stat-cell:last-child { border-bottom: none; }
+    @media (min-width: 640px) {
+      .stat-cell:nth-child(odd) { border-right: 3px solid var(--border-color); }
+      .stat-cell:nth-child(3) { border-bottom: none; }
     }
-    [data-theme="light"] .badge.privacy {
-      background: rgba(148, 210, 189, 0.28); border-color: var(--dark-teal); color: #004b5c;
+    @media (min-width: 1024px) {
+      .stat-cell { border-bottom: none; border-right: 3px solid var(--border-color); }
+      .stat-cell:last-child { border-right: none; }
     }
-    [data-theme="light"] .badge-link {
-      background: rgba(238, 155, 0, 0.18); border-color: var(--burnt-caramel); color: #7a3b00;
+    .stat-shape {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      border: 3px solid var(--border-color);
+      background: var(--white);
+      color: var(--fg);
+      box-shadow: 3px 3px 0px 0px var(--fg);
     }
-    [data-theme="light"] .theme-toggle {
-      background: var(--ink-black); border-color: var(--dark-teal); color: var(--vanilla-custard);
+    .stat-shape.s-circle { border-radius: 9999px; background: var(--red); color: var(--white); }
+    .stat-shape.s-square { border-radius: 0; background: var(--blue); color: var(--white); }
+    .stat-shape.s-diamond { border-radius: 0; transform: rotate(45deg); background: var(--fg); color: var(--yellow); }
+    .stat-shape.s-diamond > * { transform: rotate(-45deg); }
+    .stat-shape.s-tri { border-radius: 0; background: var(--white); color: var(--fg); }
+
+    .stat-k {
+      font-size: 0.72rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--fg);
     }
-    [data-theme="light"] .card {
-      background: rgba(255, 252, 246, 0.92);
-      border-color: rgba(0, 95, 115, 0.22);
-      box-shadow: 0 10px 26px rgba(0, 18, 25, 0.08), inset 0 1px 0 #ffffff;
+    .stat-v {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: var(--fg);
+      line-height: 1.15;
+      margin-top: 2px;
+      word-break: break-word;
     }
-    [data-theme="light"] .card h2 { color: var(--dark-teal); }
-    [data-theme="light"] .mobile-tabs {
-      background: rgba(247, 242, 228, 0.96); border-top-color: rgba(0, 95, 115, 0.24);
+
+    /* ==========================================================================
+       HOTSPOT SCOREBOARD & AUDIT LOG BAND
+       ========================================================================== */
+    .data-band {
+      background: var(--blue);
+      background-image: radial-gradient(rgba(255, 255, 255, 0.22) 2px, transparent 2px);
+      background-size: 20px 20px;
     }
-    [data-theme="light"] .mobile-tab {
-      background: #ffffff; color: var(--muted); border-color: rgba(0, 95, 115, 0.22);
+    .data-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
     }
-    [data-theme="light"] .mobile-tab.active {
-      background: rgba(10, 147, 150, 0.16); color: var(--ink-black); border-color: var(--dark-cyan);
+    @media (min-width: 1024px) {
+      .data-grid {
+        grid-template-columns: 1.15fr 1fr;
+        gap: 28px;
+      }
     }
-    [data-theme="light"] .face-wrap {
-      background: #ebe2ca; border-color: rgba(0, 95, 115, 0.3);
-      box-shadow: inset 0 2px 10px rgba(0, 18, 25, 0.08);
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 2px solid var(--border-color);
     }
-    [data-theme="light"] .caption-box {
-      background: #ffffff; border-color: rgba(0, 95, 115, 0.22);
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      background: var(--white);
     }
-    [data-theme="light"] .caption { color: var(--ink-black); }
-    [data-theme="light"] .caption-kn { color: var(--rusty-spice); }
-    [data-theme="light"] .lang-tag.en {
-      background: rgba(10, 147, 150, 0.14); color: var(--dark-teal); border-color: rgba(10, 147, 150, 0.4);
+    th {
+      font-family: var(--font-display);
+      font-size: 0.76rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: var(--fg);
+      color: var(--white);
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 3px solid var(--border-color);
     }
-    [data-theme="light"] .lang-tag.kn {
-      background: rgba(238, 155, 0, 0.18); color: #7a3b00; border-color: rgba(202, 103, 2, 0.45);
+    td {
+      text-align: left;
+      padding: 9px 12px;
+      border-bottom: 2px solid var(--border-color);
+      color: var(--fg);
+      font-weight: 500;
     }
-    [data-theme="light"] .info-offer-bar {
-      background: rgba(10, 147, 150, 0.12); border-color: var(--dark-cyan);
+    tr:last-child td { border-bottom: none; }
+    td:nth-child(2), td:nth-child(3) {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
     }
-    [data-theme="light"] .info-offer-title { color: var(--dark-teal); }
-    [data-theme="light"] .info-offer-actions button.decline {
-      background: #ffffff; color: var(--ink-black); border-color: rgba(0, 95, 115, 0.3);
+    tr.winner td {
+      background: var(--yellow);
+      color: var(--fg);
+      font-weight: 900;
     }
-    [data-theme="light"] .uiverse-glow-btn {
-      background-color: #ffffff; color: var(--ink-black);
-      box-shadow: 2px 2px 6px rgba(0, 18, 25, 0.22);
+
+    .logs {
+      max-height: 220px;
+      overflow-y: auto;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      line-height: 1.6;
+      color: var(--white);
+      background: var(--fg);
+      padding: 12px 14px;
+      border: 3px solid var(--border-color);
     }
-    [data-theme="light"] .uiverse-glow-btn.listening {
-      background-color: var(--oxidized-iron); color: #ffffff;
+    .logs div {
+      padding: 3px 0;
+      border-bottom: 1px dashed rgba(240, 240, 240, 0.2);
     }
-    [data-theme="light"] button.secondary {
-      background: #ffffff; border-color: rgba(0, 95, 115, 0.32); color: var(--dark-teal);
+    .logs div:first-child { color: var(--yellow); font-weight: 700; }
+    .logs div:last-child { border-bottom: none; }
+
+    /* ==========================================================================
+       FOOTER BAND (Stark Black #121212)
+       ========================================================================== */
+    .footer-band {
+      background: var(--fg);
+      color: var(--white);
     }
-    [data-theme="light"] button.secondary.active {
-      background: rgba(10, 147, 150, 0.18); border-color: var(--dark-cyan); color: var(--ink-black);
+    .footer-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
     }
-    [data-theme="light"] #obs-btn {
-      background: rgba(238, 155, 0, 0.18); border-color: var(--burnt-caramel); color: #743b00;
+    @media (min-width: 640px) {
+      .footer-inner { padding: 20px 24px; }
     }
-    [data-theme="light"] #far-btn {
-      background: rgba(187, 62, 3, 0.14); border-color: var(--rusty-spice); color: #7d2100;
+    @media (min-width: 1024px) {
+      .footer-inner { padding: 22px 32px; }
     }
-    [data-theme="light"] #reset-btn {
-      background: rgba(0, 95, 115, 0.12); border-color: var(--dark-teal); color: var(--dark-teal);
+    .footer-title {
+      font-size: 0.82rem;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--white);
     }
-    [data-theme="light"] #obs-btn.active,
-    [data-theme="light"] #far-btn.active {
-      background: var(--oxidized-iron); color: #ffffff;
+    .footer-sub {
+      font-size: 0.74rem;
+      font-weight: 500;
+      color: #cfcfcf;
     }
-    [data-theme="light"] .chip {
-      background: #ffffff; color: var(--ink-black); border-color: rgba(0, 95, 115, 0.28);
+    .footer-shapes {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
     }
-    [data-theme="light"] .chip:hover {
-      background: rgba(10, 147, 150, 0.14); border-color: var(--dark-cyan);
+    .footer-shapes .shape-circle,
+    .footer-shapes .shape-square {
+      border-color: var(--white);
     }
-    [data-theme="light"] .chip.yes-chip {
-      background: rgba(10, 147, 150, 0.14); border-color: var(--dark-cyan); color: #004b5c;
-    }
-    [data-theme="light"] .chip.no-chip {
-      background: rgba(174, 32, 18, 0.12); border-color: var(--oxidized-iron); color: var(--brown-red);
-    }
-    [data-theme="light"] .faq-section {
-      background: linear-gradient(145deg, rgba(255, 251, 240, 0.96), rgba(233, 216, 166, 0.34));
-      border-color: rgba(202, 103, 2, 0.34);
-    }
-    [data-theme="light"] .faq-title { color: var(--ink-black); }
-    [data-theme="light"] .faq-kn-pill {
-      background: rgba(238, 155, 0, 0.2); border-color: var(--burnt-caramel); color: #7a3b00;
-    }
-    [data-theme="light"] .faq-card {
-      background: #ffffff; box-shadow: 0 2px 8px rgba(0, 18, 25, 0.05);
-    }
-    [data-theme="light"] .faq-label { color: var(--ink-black); }
-    [data-theme="light"] .faq-action-btn.more {
-      background: linear-gradient(135deg, rgba(10, 147, 150, 0.18), rgba(148, 210, 189, 0.32));
-      border-color: var(--dark-teal); color: var(--ink-black);
-    }
-    [data-theme="light"] .faq-action-btn.dismiss {
-      background: linear-gradient(135deg, rgba(174, 32, 18, 0.14), rgba(155, 34, 38, 0.1));
-      border-color: var(--oxidized-iron); color: var(--brown-red);
-    }
-    [data-theme="light"] input[type="text"] {
-      background: #ffffff; color: var(--ink-black); border-color: rgba(0, 95, 115, 0.32);
-    }
-    [data-theme="light"] .map-stage {
-      background: #e4f3ef;
-      border-color: var(--burnt-caramel);
-      box-shadow: 0 5px 0 rgba(0, 95, 115, 0.28), inset 0 0 0 2px rgba(238, 155, 0, 0.32);
-    }
-    [data-theme="light"] .map-legend {
-      background: linear-gradient(90deg, #f3ebd3, #e4f3ef);
-      color: var(--ink-black);
-    }
-    [data-theme="light"] .map-tooltip {
-      background: #ffffff; color: var(--ink-black); border-color: var(--dark-teal);
-      box-shadow: 0 6px 16px rgba(0, 18, 25, 0.16);
-    }
-    [data-theme="light"] .ping-bar {
-      background: #f3ebd3; border-color: var(--dark-teal);
-      box-shadow: 0 4px 0 rgba(0, 95, 115, 0.22);
-    }
-    [data-theme="light"] .ping-bar select {
-      background: #ffffff; color: var(--ink-black); border-color: var(--dark-teal);
-    }
-    [data-theme="light"] .remote-wrap {
-      background: linear-gradient(180deg, #f2ead5, #e2d7bc);
-      border-color: var(--dark-teal);
-      box-shadow: 0 6px 0 rgba(0, 95, 115, 0.24), inset 0 0 0 2px #ffffff;
-    }
-    [data-theme="light"] .dpad {
-      background: rgba(0, 95, 115, 0.14); border-color: rgba(0, 95, 115, 0.3);
-    }
-    [data-theme="light"] .remote-title { color: var(--rusty-spice); }
-    [data-theme="light"] .remote-meta > div:nth-child(2) { color: var(--dark-teal) !important; }
-    [data-theme="light"] .speed-btn {
-      background: #ffffff; color: var(--ink-black); border-color: var(--dark-teal);
-      box-shadow: 0 3px 0 rgba(0, 95, 115, 0.25);
-    }
-    [data-theme="light"] .speed-btn.active {
-      background: linear-gradient(180deg, var(--golden-orange), var(--burnt-caramel));
-      color: var(--ink-black); border-color: var(--ink-black);
-    }
-    [data-theme="light"] .metric {
-      background: #ffffff; border-color: rgba(0, 95, 115, 0.24);
-    }
-    [data-theme="light"] .metric .v { color: var(--ink-black); }
-    [data-theme="light"] th { color: var(--dark-teal); }
-    [data-theme="light"] td { color: var(--ink-black); border-bottom-color: rgba(0, 95, 115, 0.15); }
-    [data-theme="light"] tr.winner {
-      background: rgba(10, 147, 150, 0.15); color: #004252;
-    }
-    [data-theme="light"] .logs {
-      background: #f3ebd3; color: #003847; border-color: rgba(0, 95, 115, 0.24);
+
+    @media (max-width: 819px) {
+      .remote-wrap { flex-direction: column; align-items: stretch; }
+      .dpad { margin: 0 auto; }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header class="header">
-      <div class="brand-group">
-        <div class="brand-emblem" aria-hidden="true">MD</div>
-        <div>
-          <div class="title">Marga-Darshi — JNNCE Campus Guide</div>
-          <div class="subtitle">Autonomous Bilingual Escort &amp; Navigation Unit</div>
+  <!-- HEADER -->
+  <header class="header-band">
+    <div class="header">
+      <div class="header-left">
+        <button id="nav-toggle-btn" class="hamburger-btn" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="side-drawer">
+          <span class="bar"></span>
+          <span class="bar"></span>
+          <span class="bar"></span>
+        </button>
+        <div class="brand-group">
+          <div class="brand-text">
+            <div class="title">Marga-Darshi</div>
+            <div class="subtitle">JNNCE Autonomous Bilingual Campus Guide</div>
+          </div>
         </div>
       </div>
       <div class="badges">
@@ -940,84 +1851,83 @@
         <span class="badge" id="gps-badge">GPS: OFF</span>
         <span class="badge privacy hide-mobile">PII Stored: 0 bytes</span>
         <span class="badge hide-mobile" id="privacy-badge">Blocked: 0</span>
-        <a class="badge badge-link" href="/map-builder">Map Builder</a>
-        <button type="button" class="theme-toggle" id="theme-toggle" onclick="toggleTheme()" aria-label="Toggle Light or Dark Mode">☀️ Light</button>
       </div>
-    </header>
+    </div>
+  </header>
 
-    <div class="grid">
-      <div class="card tab-panel active-panel" data-tab="bot">
-        <div class="card-header">
-          <h2>Voice &amp; Robot Face</h2>
-        </div>
-        <div class="face-wrap">
-          <div class="face" id="robot-face">
-            <div class="eyes"><div class="eye"></div><div class="eye"></div></div>
-            <div class="mouth"></div>
-          </div>
-          <div class="caption-box" aria-live="polite">
-            <div class="caption-row">
-              <span class="lang-tag en">EN</span>
-              <div class="caption" id="caption">Namaskara! Tap Talk or choose a JNNCE block.</div>
-            </div>
-            <div class="caption-row">
-              <span class="lang-tag kn">ಕನ್ನಡ</span>
-              <div class="caption-kn" id="caption-kn" lang="kn">ನಮಸ್ಕಾರ! ಮಾತನಾಡಲು ಒತ್ತಿ ಅಥವಾ JNNCE ಬ್ಲಾಕ್ ಆಯ್ಕೆ ಮಾಡಿ.</div>
-            </div>
-          </div>
-        </div>
+  <!-- COLLAPSIBLE LEFT NAVIGATION DRAWER -->
+  <div id="drawer-backdrop" class="drawer-backdrop" onclick="closeDrawer()" aria-hidden="true"></div>
+  <aside id="side-drawer" class="side-drawer" aria-label="Navigation Menu" aria-hidden="true">
+    <div class="drawer-header">
+      <div class="drawer-title">
+        <span class="corner-shape corner-triangle" aria-hidden="true"></span>
+        Campus Menu
+      </div>
+      <button id="drawer-close-btn" class="drawer-close" type="button" onclick="closeDrawer()" aria-label="Close navigation menu">×</button>
+    </div>
 
-        <div class="talk-row">
-          <div class="uiverse-glow-btn-wrap">
-            <button id="talk-btn" class="uiverse-glow-btn">🎙️ Tap to Talk (kn-IN)</button>
-          </div>
-          <button id="gps-btn" class="secondary" onclick="toggleGpsStream()">GPS: OFF</button>
-        </div>
+    <nav class="drawer-nav" aria-label="Menu Sections">
+      <button type="button" class="drawer-nav-btn active" data-drawer-tab="faq" onclick="switchDrawerTab('faq')">
+        <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        Visitor Info &amp; FAQ
+      </button>
+      <button type="button" class="drawer-nav-btn" data-drawer-tab="remote" onclick="switchDrawerTab('remote')">
+        <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true"><rect x="2" y="6" width="20" height="12"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="15.5" cy="13" r="1" fill="currentColor"/><circle cx="18.5" cy="11" r="1" fill="currentColor"/></svg>
+        Remote Control
+      </button>
+      <button type="button" class="drawer-nav-btn" data-drawer-tab="telemetry" onclick="switchDrawerTab('telemetry')">
+        <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Telemetry
+      </button>
+      <button type="button" class="drawer-nav-btn" data-drawer-tab="hotspot" onclick="switchDrawerTab('hotspot')">
+        <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Hotspot Scoreboard
+      </button>
+    </nav>
 
-        <div class="safety-bar">
-          <button id="obs-btn" class="warn">🚧 Obstacle (O)</button>
-          <button id="far-btn" class="warn">👣 Visitor Far (F)</button>
-          <button id="reset-btn" class="secondary">↺ Reset (R)</button>
-        </div>
-
-        <div class="chips">
-          <button class="chip" onclick="sendText('New CSE Block?')">New CSE?</button>
-          <button class="chip" onclick="sendText('IDEA Lab?')">IDEA Lab?</button>
-          <button class="chip" onclick="sendText('Library?')">Library?</button>
-          <button class="chip" onclick="sendText('Admin Block?')">Admin Block?</button>
-          <button class="chip yes-chip" onclick="sendText('Karkond hogi')">Yes (ಕರೆದುಕೊಂಡು ಹೋಗಿ)</button>
-          <button class="chip no-chip" onclick="sendText('Beda')">No (ಬೇಡ)</button>
-        </div>
-
+    <div class="drawer-body">
+      <!-- PANEL: VISITOR INFO & FAQ -->
+      <div class="drawer-panel active" id="panel-faq">
         <div class="faq-section">
           <div class="faq-header">
-            <div class="faq-title">Visitor Info FAQs</div>
+            <div class="faq-title">
+              <span class="corner-shape corner-triangle" aria-hidden="true"></span>
+              Visitor Info FAQs
+            </div>
             <span class="faq-kn-pill" lang="kn">ಸಂದರ್ಶಕರ ಮಾಹಿತಿ</span>
           </div>
           <div class="faq-bento faq-chips">
-            <button class="faq-card c-gold" onclick="sendText('HOD office and chamber?')">
-              <span class="faq-icon">🏢</span>
+            <button class="faq-card c-gold" type="button" onclick="sendText('HOD office and chamber?'); closeDrawer();">
+              <span class="faq-icon" aria-hidden="true">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><rect x="4" y="3" width="16" height="18"/><line x1="9" y1="7" x2="9" y2="7.01"/><line x1="15" y1="7" x2="15" y2="7.01"/><line x1="9" y1="11" x2="9" y2="11.01"/><line x1="15" y1="11" x2="15" y2="11.01"/><rect x="10" y="16" width="4" height="5"/></svg>
+              </span>
               <span class="faq-text">
                 <span class="faq-label">HOD &amp; Office</span>
                 <span class="faq-sub">Chamber &amp; Timings</span>
               </span>
             </button>
-            <button class="faq-card c-aqua" onclick="sendText('What amenities and facilities are there?')">
-              <span class="faq-icon">🚰</span>
+            <button class="faq-card c-aqua" type="button" onclick="sendText('What amenities and facilities are there?'); closeDrawer();">
+              <span class="faq-icon" aria-hidden="true">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><path d="M12 2.7l5.6 5.6a8 8 0 1 1-11.2 0L12 2.7z"/></svg>
+              </span>
               <span class="faq-text">
                 <span class="faq-label">Amenities</span>
                 <span class="faq-sub">Water, Restrooms, Wi-Fi</span>
               </span>
             </button>
-            <button class="faq-card c-spice" onclick="sendText('Whom to contact for help?')">
-              <span class="faq-icon">📞</span>
+            <button class="faq-card c-spice" type="button" onclick="sendText('Whom to contact for help?'); closeDrawer();">
+              <span class="faq-icon" aria-hidden="true">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 3.1 5.2 2 2 0 0 1 5.1 3h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.8a2 2 0 0 1-.5 2.1L9.1 10.9a16 16 0 0 0 4 4l1.3-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>
+              </span>
               <span class="faq-text">
                 <span class="faq-label">Whom to Contact</span>
                 <span class="faq-sub">Helpdesk &amp; Faculty</span>
               </span>
             </button>
-            <button class="faq-card c-cyan" onclick="sendText('Which departments are inside?')">
-              <span class="faq-icon">🎓</span>
+            <button class="faq-card c-cyan" type="button" onclick="sendText('Which departments are inside?'); closeDrawer();">
+              <span class="faq-icon" aria-hidden="true">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><polygon points="12 3 22 9 12 15 2 9 12 3"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg>
+              </span>
               <span class="faq-text">
                 <span class="faq-label">Departments</span>
                 <span class="faq-sub">Labs &amp; Branches</span>
@@ -1025,231 +1935,554 @@
             </button>
           </div>
         </div>
-
-        <div class="text-row">
-          <input id="text-input" type="text" placeholder="Type Kannada / English query..." />
-          <button onclick="submitTextInput()">Send</button>
-        </div>
-
-        <div class="metrics bot-metrics-inline">
-          <div class="metric"><div class="k">Front Ultrasonic</div><div class="v" id="m-front">180 cm</div></div>
-          <div class="metric"><div class="k">Rear Pacing</div><div class="v" id="m-rear">80 cm</div></div>
-          <div class="metric"><div class="k">Escort Mode</div><div class="v" id="m-mode">Idle (0 PWM)</div></div>
-          <div class="metric"><div class="k">Last AI Latency</div><div class="v" id="m-ai">0 ms</div></div>
-        </div>
       </div>
 
-      <div class="card tab-panel mario-world-card" data-tab="map">
-        <div class="card-header">
-          <h2>Live 2D JNNCE Map &amp; Path</h2>
-          <span class="mario-world-badge">WORLD 1-1 · JNNCE</span>
-        </div>
-        <div class="map-stage">
-          <div class="map-toolbar">
-            <button type="button" class="map-tool-btn" onclick="zoomMap(0.82)" title="Zoom In">+</button>
-            <button type="button" class="map-tool-btn" onclick="zoomMap(1.22)" title="Zoom Out">-</button>
-            <button type="button" class="map-tool-btn" onclick="resetMapView()" title="Reset View">Fit</button>
-          </div>
-          <svg id="campus-map" viewBox="0 0 1068 1043" preserveAspectRatio="xMidYMid meet">
-            <g id="base-map-layer">
-              <text x="530" y="34" text-anchor="middle" font-size="22" font-weight="800" fill="#0f172a">JNNCE SHIVAMOGGA — 6 ft × 6 ft (183 cm × 183 cm) PROTOTYPE</text>
-              <text x="530" y="56" text-anchor="middle" font-size="12.5" fill="#475569">Robot: 0.75×0.5 ft (22.9×15.2 cm) | All Roads: 28 cm Wide (Full Turn Clearance) | North-Up</text>
-              <rect x="75.0" y="90.0" width="878.4" height="878.4" fill="#f8fafc" stroke="#0f172a" stroke-width="3.5"/>
-              <line x1="75.0" y1="90.0" x2="75.0" y2="968.4" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="5 5"/>
-              <line x1="75.0" y1="90.0" x2="953.4" y2="90.0" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="5 5"/>
-              <text x="75.0" y="80.0" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">0ft (0cm)</text>
-              <text x="65.0" y="94.0" text-anchor="end" font-size="11" font-weight="700" fill="#1e293b">0ft (0)</text>
-              <line x1="221.4" y1="90.0" x2="221.4" y2="968.4" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="5 5"/>
-              <line x1="75.0" y1="236.4" x2="953.4" y2="236.4" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="5 5"/>
-              <text x="221.4" y="80.0" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">1ft (30cm)</text>
-              <text x="65.0" y="240.4" text-anchor="end" font-size="11" font-weight="700" fill="#1e293b">1ft (30)</text>
-              <line x1="367.8" y1="90.0" x2="367.8" y2="968.4" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="5 5"/>
-              <line x1="75.0" y1="382.8" x2="953.4" y2="382.8" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="5 5"/>
-              <text x="367.8" y="80.0" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">2ft (61cm)</text>
-              <text x="65.0" y="386.8" text-anchor="end" font-size="11" font-weight="700" fill="#1e293b">2ft (61)</text>
-              <line x1="513.7" y1="90.0" x2="513.7" y2="968.4" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="5 5"/>
-              <line x1="75.0" y1="528.7" x2="953.4" y2="528.7" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="5 5"/>
-              <text x="513.7" y="80.0" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">3ft (91cm)</text>
-              <text x="65.0" y="532.7" text-anchor="end" font-size="11" font-weight="700" fill="#1e293b">3ft (91)</text>
-              <line x1="660.1" y1="90.0" x2="660.1" y2="968.4" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="5 5"/>
-              <line x1="75.0" y1="675.1" x2="953.4" y2="675.1" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="5 5"/>
-              <text x="660.1" y="80.0" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">4ft (122cm)</text>
-              <text x="65.0" y="679.1" text-anchor="end" font-size="11" font-weight="700" fill="#1e293b">4ft (122)</text>
-              <line x1="806.5" y1="90.0" x2="806.5" y2="968.4" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="5 5"/>
-              <line x1="75.0" y1="821.5" x2="953.4" y2="821.5" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="5 5"/>
-              <text x="806.5" y="80.0" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">5ft (152cm)</text>
-              <text x="65.0" y="825.5" text-anchor="end" font-size="11" font-weight="700" fill="#1e293b">5ft (152)</text>
-              <line x1="952.9" y1="90.0" x2="952.9" y2="968.4" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="5 5"/>
-              <line x1="75.0" y1="967.9" x2="953.4" y2="967.9" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="5 5"/>
-              <text x="952.9" y="80.0" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">6ft (183cm)</text>
-              <text x="65.0" y="971.9" text-anchor="end" font-size="11" font-weight="700" fill="#1e293b">6ft (183)</text>
-              <polyline points="891.0,109.2 891.0,949.2" fill="none" stroke="#334155" stroke-width="124.8" stroke-linecap="round" stroke-linejoin="round"/>
-              <polyline points="891.0,109.2 891.0,949.2" fill="none" stroke="#fde047" stroke-width="2" stroke-dasharray="8 8"/>
-              <polyline points="286.2,272.4 891.0,272.4" fill="none" stroke="#64748b" stroke-width="134.4" stroke-linecap="round" stroke-linejoin="round"/>
-              <polyline points="286.2,493.2 891.0,493.2" fill="none" stroke="#64748b" stroke-width="134.4" stroke-linecap="round" stroke-linejoin="round"/>
-              <polyline points="286.2,714.0 891.0,714.0" fill="none" stroke="#64748b" stroke-width="134.4" stroke-linecap="round" stroke-linejoin="round"/>
-              <polyline points="286.2,901.2 689.4,901.2" fill="none" stroke="#64748b" stroke-width="124.8" stroke-linecap="round" stroke-linejoin="round"/>
-              <polyline points="286.2,272.4 286.2,901.2" fill="none" stroke="#64748b" stroke-width="134.4" stroke-linecap="round" stroke-linejoin="round"/>
-              <polyline points="689.4,272.4 689.4,901.2" fill="none" stroke="#64748b" stroke-width="134.4" stroke-linecap="round" stroke-linejoin="round"/>
-              <rect x="89.4" y="104.4" width="120.0" height="91.2" rx="3" fill="#e9d5ff" stroke="#7e22ce" stroke-width="1.8"/>
-              <text x="151.8" y="149.6" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0f172a">Tunga Hostel &amp; Mess</text>
-              <rect x="233.4" y="104.4" width="115.2" height="91.2" rx="3" fill="#dcfce7" stroke="#15803d" stroke-width="1.8"/>
-              <text x="291.0" y="149.6" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0f172a">Basketball Court</text>
-              <ellipse cx="593.4000000000001" cy="150.0" rx="220.8" ry="45.6" fill="#bbf7d0" stroke="#16a34a" stroke-width="1.8"/>
-              <text x="593.4" y="149.6" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0f172a">JNNCE Cricket Ground</text>
-              <rect x="89.4" y="349.2" width="120.0" height="72.0" rx="3" fill="#fed7aa" stroke="#c2410c" stroke-width="1.8"/>
-              <text x="151.8" y="389.6" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0f172a">Civil Block</text>
-              <rect x="363.0" y="349.2" width="62.4" height="72.0" rx="3" fill="#bbf7d0" stroke="#16a34a" stroke-width="1.8"/>
-              <text x="391.8" y="389.6" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0f172a">Lawn</text>
-              <rect x="439.8" y="349.2" width="172.8" height="72.0" rx="3" fill="#fed7aa" stroke="#c2410c" stroke-width="1.8"/>
-              <text x="526.2" y="389.6" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0f172a">OB Block</text>
-              <rect x="766.2" y="344.4" width="62.4" height="38.4" rx="3" fill="#fed7aa" stroke="#c2410c" stroke-width="1.8"/>
-              <text x="795.0" y="365.6" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0f172a">IS / EC / ETE</text>
-              <rect x="766.2" y="387.6" width="62.4" height="38.4" rx="3" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="1.8"/>
-              <text x="795.0" y="408.8" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0f172a">Admin Block</text>
-              <rect x="89.4" y="570.0" width="120.0" height="72.0" rx="3" fill="#99f6e4" stroke="#0f766e" stroke-width="1.8"/>
-              <text x="151.8" y="610.4" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0f172a">Library &amp; AI/ML</text>
-              <rect x="363.0" y="570.0" width="86.4" height="72.0" rx="3" fill="#e2e8f0" stroke="#475569" stroke-width="1.8"/>
-              <text x="406.2" y="610.4" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0f172a">Bus Shelter</text>
-              <rect x="459.0" y="565.2" width="158.4" height="33.6" rx="3" fill="#fed7aa" stroke="#c2410c" stroke-width="1.8"/>
-              <text x="535.8" y="581.6" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0f172a">EEE Block</text>
-              <rect x="459.0" y="603.6" width="62.4" height="38.4" rx="3" fill="#fed7aa" stroke="#c2410c" stroke-width="1.8"/>
-              <text x="487.8" y="624.8" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0f172a">Mech</text>
-              <rect x="531.0" y="603.6" width="86.4" height="38.4" rx="3" fill="#fde68a" stroke="#b45309" stroke-width="1.8"/>
-              <text x="574.2" y="624.8" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0f172a">IDEA Lab</text>
-              <rect x="766.2" y="570.0" width="62.4" height="72.0" rx="3" fill="#fed7aa" stroke="#c2410c" stroke-width="1.8"/>
-              <text x="795.0" y="610.4" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0f172a">CS &amp; DS</text>
-              <rect x="89.4" y="790.8" width="120.0" height="57.6" rx="3" fill="#e9d5ff" stroke="#7e22ce" stroke-width="1.8"/>
-              <text x="151.8" y="821.6" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0f172a">Krishna Hostel</text>
-              <rect x="391.8" y="786.0" width="192.0" height="52.8" rx="3" fill="#fde68a" stroke="#b45309" stroke-width="1.8"/>
-              <text x="487.8" y="812.0" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0f172a">New CSE Block</text>
-              <rect x="766.2" y="790.8" width="62.4" height="72.0" rx="3" fill="#fed7aa" stroke="#c2410c" stroke-width="1.8"/>
-              <text x="795.0" y="831.2" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0f172a">STEP</text>
-              <circle cx="891.0" cy="272.4" r="8" fill="#0ea5e9" stroke="#0f172a" stroke-width="2"/>
-              <rect x="903.0" y="262.4" width="66" height="20" rx="4" fill="#0ea5e9" stroke="#0f172a" stroke-width="1"/>
-              <text x="936.0" y="276.4" text-anchor="middle" font-size="10" font-weight="800" fill="#ffffff">GATE 4</text>
-              <circle cx="891.0" cy="493.2" r="8" fill="#eab308" stroke="#0f172a" stroke-width="2"/>
-              <rect x="903.0" y="483.2" width="66" height="20" rx="4" fill="#eab308" stroke="#0f172a" stroke-width="1"/>
-              <text x="936.0" y="497.2" text-anchor="middle" font-size="10" font-weight="800" fill="#ffffff">GATE 3</text>
-              <circle cx="891.0" cy="714.0" r="8" fill="#ef4444" stroke="#0f172a" stroke-width="2"/>
-              <rect x="903.0" y="704.0" width="66" height="20" rx="4" fill="#ef4444" stroke="#0f172a" stroke-width="1"/>
-              <text x="936.0" y="718.0" text-anchor="middle" font-size="10" font-weight="800" fill="#ffffff">GATE 2</text>
-              <text x="891.0" y="608.4" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fde047" transform="rotate(-90 891.0 608.4)">SAVALANGA ROAD</text>
-              <g transform="translate(1010, 125)"><circle r="22" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/><text y="-8" text-anchor="middle" font-size="12" font-weight="800" fill="#dc2626">N</text><text y="16" text-anchor="middle" font-size="9" font-weight="700" fill="#334155">S</text><text x="13" y="4" text-anchor="middle" font-size="9" font-weight="700" fill="#334155">E</text><text x="-13" y="4" text-anchor="middle" font-size="9" font-weight="700" fill="#334155">W</text></g>
-              <text x="75.0" y="1002.4" font-size="11.5" font-weight="700" fill="#0f172a">Outer Box: 6 ft × 6 ft (183 × 183 cm) | Robot: 0.75 × 0.5 ft (22.9 × 15.2 cm) | Drivable Roads: 28 cm wide</text>
-            </g>
-            <g id="map-overlay-layer"></g>
-          </svg>
-          <div class="map-tooltip" id="map-tooltip"></div>
-          <div class="map-legend">
-            <span class="legend-item">🍄 Bot</span>
-            <span class="legend-item">🟢 Stage / GPS</span>
-            <span class="legend-item">⭐ Quest Route</span>
-            <span class="legend-item" style="margin-left:auto; color:var(--pearl-aqua);">Tap node to warp</span>
-          </div>
-        </div>
-
-        <div class="metrics">
-          <div class="metric"><div class="k">🚩 Current Node</div><div class="v" id="m-node">gate_2</div></div>
-          <div class="metric"><div class="k">⭐ Path Efficiency</div><div class="v" id="m-path">Ready at Gate 2</div></div>
-        </div>
-
-        <div class="ping-bar">
-          <select id="ping-node" aria-label="Select your current campus location"></select>
-          <button id="ping-btn" onclick="pingBot()">📍 Call Bot Here</button>
-          <button id="ping-gps-btn" class="secondary" onclick="pingViaGps()" title="Call bot to nearest GPS node">📡 Ping GPS</button>
-        </div>
-
+      <!-- PANEL: MANUAL REMOTE CONTROL -->
+      <div class="drawer-panel" id="panel-remote">
         <div class="remote-wrap">
           <div class="dpad" aria-label="Robot Remote Controller">
             <div></div>
-            <button data-dir="forward" title="Forward (Up / W)">▲</button>
+            <button type="button" data-dir="forward" title="Forward (Up / W)" aria-label="Forward">▲</button>
             <div></div>
-            <button data-dir="left" title="Turn Left (Left / A)">◀</button>
-            <button id="dpad-stop" class="dpad-stop" title="Stop (Space)">STOP</button>
-            <button data-dir="right" title="Turn Right (Right / D)">▶</button>
+            <button type="button" data-dir="left" title="Turn Left (Left / A)" aria-label="Turn Left">◀</button>
+            <button type="button" id="dpad-stop" class="dpad-stop" title="Stop (Space)">STOP</button>
+            <button type="button" data-dir="right" title="Turn Right (Right / D)" aria-label="Turn Right">▶</button>
             <div></div>
-            <button data-dir="backward" title="Backward (Down / S)">▼</button>
+            <button type="button" data-dir="backward" title="Backward (Down / S)" aria-label="Backward">▼</button>
             <div></div>
           </div>
           <div class="remote-meta">
-            <div class="remote-title">🎮 Manual Remote (No-Sensor Override)</div>
-            <div style="font-size:0.78rem; color:var(--pearl-aqua);">Hold or tap D-pad to steer around obstacles.</div>
+            <div class="remote-title">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true"><rect x="2" y="6" width="20" height="12"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="15.5" cy="13" r="1" fill="currentColor"/><circle cx="18.5" cy="11" r="1" fill="currentColor"/></svg>
+              Manual Remote Override
+            </div>
+            <div class="remote-hint">Hold or tap D-pad (or WASD / Arrows / Space) to steer directly.</div>
             <div class="speed-row">
-              <button class="speed-btn" data-pwm="140">🐢 Slow (140)</button>
-              <button class="speed-btn active" data-pwm="175">🏃 Cruise (175)</button>
-              <button class="speed-btn" data-pwm="220">⭐ Brisk (220)</button>
+              <button type="button" class="speed-btn" data-pwm="140">Slow (140)</button>
+              <button type="button" class="speed-btn active" data-pwm="175">Cruise (175)</button>
+              <button type="button" class="speed-btn" data-pwm="220">Brisk (220)</button>
             </div>
           </div>
         </div>
       </div>
-    </div>
 
-    <div class="grid">
-      <div class="card tab-panel" data-tab="telemetry">
-        <div class="card-header">
-          <h2>Sensors &amp; Hotspot Scoreboard</h2>
+      <!-- PANEL: TELEMETRY & LIVE AUDIT LOG -->
+      <div class="drawer-panel" id="panel-telemetry" aria-label="Live Sensor Telemetry">
+        <div class="drawer-telemetry-grid">
+          <div class="drawer-stat-card">
+            <span class="stat-shape s-circle" aria-hidden="true">
+              <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><path d="M5 12h14"/><polyline points="12 5 19 12 12 19"/></svg>
+            </span>
+            <div>
+              <div class="stat-k">Front Ultrasonic</div>
+              <div class="stat-v" id="m-front">180 cm</div>
+            </div>
+          </div>
+          <div class="drawer-stat-card">
+            <span class="stat-shape s-square" aria-hidden="true">
+              <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><path d="M19 12H5"/><polyline points="12 19 5 12 12 5"/></svg>
+            </span>
+            <div>
+              <div class="stat-k">Rear Pacing</div>
+              <div class="stat-v" id="m-rear">80 cm</div>
+            </div>
+          </div>
+          <div class="drawer-stat-card">
+            <span class="stat-shape s-diamond" aria-hidden="true">
+              <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><circle cx="12" cy="12" r="9"/><path d="M12 12l4-3"/></svg>
+            </span>
+            <div>
+              <div class="stat-k">Escort Mode</div>
+              <div class="stat-v" id="m-mode">Idle (0 PWM)</div>
+            </div>
+          </div>
+          <div class="drawer-stat-card">
+            <span class="stat-shape s-tri" aria-hidden="true">
+              <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            </span>
+            <div>
+              <div class="stat-k">Last AI Latency</div>
+              <div class="stat-v" id="m-ai">0 ms</div>
+            </div>
+          </div>
         </div>
-        <div class="metrics telemetry-sensors-dup" style="margin-bottom: 12px; margin-top: 0;">
-          <div class="metric"><div class="k">Front Ultrasonic</div><div class="v" id="m-front-mob">180 cm</div></div>
-          <div class="metric"><div class="k">Rear Pacing</div><div class="v" id="m-rear-mob">80 cm</div></div>
-          <div class="metric"><div class="k">Escort Mode</div><div class="v" id="m-mode-mob">Idle (0 PWM)</div></div>
-          <div class="metric"><div class="k">Last AI Latency</div><div class="v" id="m-ai-mob">0 ms</div></div>
+        <!-- Preserved hidden duplicate IDs so applyState() needs zero JS edits -->
+        <div class="sr-dup-metrics" aria-hidden="true">
+          <span id="m-front-mob"></span>
+          <span id="m-rear-mob"></span>
+          <span id="m-mode-mob"></span>
+          <span id="m-ai-mob"></span>
         </div>
-        <table>
-          <thead><tr><th>Node</th><th>Formula</th><th>Score</th></tr></thead>
-          <tbody id="hotspot-body"><tr><td colspan="3" style="color:var(--muted)">Runs automatically after arrival.</td></tr></tbody>
-        </table>
+        <div class="drawer-subcard">
+          <div class="card-header">
+            <h3>
+              <span class="corner-shape corner-circle" aria-hidden="true"></span>
+              Live Audit &amp; Telemetry Log
+            </h3>
+            <span class="status-pill-tag" style="background:var(--red); color:var(--white);">Stream</span>
+          </div>
+          <div class="logs" id="logs"></div>
+        </div>
       </div>
-      <div class="card tab-panel" data-tab="telemetry">
-        <div class="card-header">
-          <h2>Live Audit &amp; Telemetry Log</h2>
+
+      <!-- PANEL: HOTSPOT SCOREBOARD -->
+      <div class="drawer-panel" id="panel-hotspot">
+        <div class="drawer-subcard">
+          <div class="card-header">
+            <h3>
+              <span class="corner-shape corner-diamond" aria-hidden="true"></span>
+              Hotspot Scoreboard
+            </h3>
+            <span class="status-pill-tag" style="background:var(--white);">Auto-Ranked</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Node</th><th>Formula</th><th>Score</th></tr></thead>
+              <tbody id="hotspot-body"><tr><td colspan="3" style="color:#555555;">Runs automatically after arrival.</td></tr></tbody>
+            </table>
+          </div>
         </div>
-        <div class="logs" id="logs"></div>
       </div>
     </div>
-  </div>
+  </aside>
+
+  <!-- PRIMARY WORKSPACE BAND -->
+  <section class="band workspace-band">
+    <div class="band-inner">
+      <div class="workspace-grid">
+        <!-- LEFT: VOICE & ROBOT FACE -->
+        <div class="card">
+          <div class="card-header">
+            <h2>
+              <span class="corner-shape corner-circle" aria-hidden="true"></span>
+              Voice &amp; Robot Face
+            </h2>
+            <span class="status-pill-tag">kn-IN · EN</span>
+          </div>
+
+          <div class="face-wrap">
+            <span class="face-deco-circle" aria-hidden="true"></span>
+            <span class="face-deco-square" aria-hidden="true"></span>
+            <div class="face" id="robot-face">
+              <div class="eyes"><div class="eye"></div><div class="eye"></div></div>
+              <div class="mouth"></div>
+            </div>
+            <div class="caption-box" aria-live="polite">
+              <div class="caption-row">
+                <span class="lang-tag en">EN</span>
+                <div class="caption" id="caption">Namaskara! Tap Talk or choose a JNNCE block.</div>
+              </div>
+              <div class="caption-row">
+                <span class="lang-tag kn">ಕನ್ನಡ</span>
+                <div class="caption-kn" id="caption-kn" lang="kn">ನಮಸ್ಕಾರ! ಮಾತನಾಡಲು ಒತ್ತಿ ಅಥವಾ JNNCE ಬ್ಲಾಕ್ ಆಯ್ಕೆ ಮಾಡಿ.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="talk-row">
+            <button id="talk-btn" type="button">
+              <svg class="ico ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+              Tap to Talk (kn-IN)
+            </button>
+            <button id="gps-btn" type="button" onclick="toggleGpsStream()">GPS: OFF</button>
+          </div>
+
+          <div class="safety-bar">
+            <button id="obs-btn" type="button">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true"><polygon points="12 3 22 20 2 20 12 3"/><line x1="12" y1="9" x2="12" y2="14"/><circle cx="12" cy="17.5" r="0.8" fill="currentColor"/></svg>
+              Obstacle (O)
+            </button>
+            <button id="far-btn" type="button">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true"><circle cx="12" cy="5" r="3"/><path d="M12 8v6l-4 7"/><path d="M12 14l4 7"/><path d="M7 11h10"/></svg>
+              Visitor Far (F)
+            </button>
+            <button id="reset-btn" type="button">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><polyline points="3 3 3 8 8 8"/></svg>
+              Reset (R)
+            </button>
+          </div>
+
+          <div class="section-micro-label">Quick Prompts</div>
+          <div class="chips chips-primary">
+            <button class="chip yes-chip" type="button" onclick="sendText('Karkond hogi')">Yes (ಕರೆದುಕೊಂಡು ಹೋಗಿ)</button>
+            <button class="chip no-chip" type="button" onclick="sendText('Beda')">No (ಬೇಡ)</button>
+            <button class="chip" type="button" onclick="sendText('IDEA Lab?')">IDEA Lab?</button>
+            <button class="chip" type="button" onclick="sendText('Library?')">Library?</button>
+            <button class="chip" type="button" onclick="sendText('Admin Block?')">Admin Block?</button>
+            <button
+              id="see-more-prompts-btn"
+              class="chip-see-more"
+              type="button"
+              aria-expanded="false"
+              aria-controls="more-prompts-panel"
+              onclick="toggleMorePrompts()"
+            >
+              <span id="see-more-label">See More</span>
+              <span class="see-more-count">+16</span>
+              <svg class="see-more-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </button>
+          </div>
+
+          <div id="more-prompts-panel" class="more-prompts-wrap" aria-hidden="true">
+            <div class="more-prompts-inner">
+              <div class="more-prompts-tray">
+                <div class="prompt-group">
+                  <div class="prompt-group-label"><span class="dot" aria-hidden="true"></span>Departments &amp; Blocks</div>
+                  <div class="chips">
+                    <button class="chip" type="button" onclick="sendText('New CSE Block?')">New CSE?</button>
+                    <button class="chip" type="button" onclick="sendText('CS and DS Block?')">CS &amp; DS?</button>
+                    <button class="chip" type="button" onclick="sendText('IS EC ETE Block?')">IS / EC / ETE?</button>
+                    <button class="chip" type="button" onclick="sendText('EEE Block?')">EEE Block?</button>
+                    <button class="chip" type="button" onclick="sendText('Civil Block?')">Civil Block?</button>
+                    <button class="chip" type="button" onclick="sendText('Mechanical Workshop?')">Mech Workshop?</button>
+                    <button class="chip" type="button" onclick="sendText('OB Block?')">OB Block?</button>
+                    <button class="chip" type="button" onclick="sendText('STEP Building?')">STEP Building?</button>
+                  </div>
+                </div>
+                <div class="prompt-group">
+                  <div class="prompt-group-label"><span class="dot" aria-hidden="true"></span>Campus &amp; Hostels</div>
+                  <div class="chips">
+                    <button class="chip" type="button" onclick="sendText('Bus Shelter?')">Bus Shelter?</button>
+                    <button class="chip" type="button" onclick="sendText('Cricket Ground?')">Cricket Ground?</button>
+                    <button class="chip" type="button" onclick="sendText('Basketball Court?')">Basketball Court?</button>
+                    <button class="chip" type="button" onclick="sendText('Krishna Hostel?')">Krishna Hostel?</button>
+                    <button class="chip" type="button" onclick="sendText('Tunga Hostel?')">Tunga Hostel?</button>
+                  </div>
+                </div>
+                <div class="prompt-group">
+                  <div class="prompt-group-label"><span class="dot" aria-hidden="true"></span>Gates</div>
+                  <div class="chips">
+                    <button class="chip" type="button" onclick="sendText('Gate 2?')">Gate 2?</button>
+                    <button class="chip" type="button" onclick="sendText('Gate 3?')">Gate 3?</button>
+                    <button class="chip" type="button" onclick="sendText('Gate 4?')">Gate 4?</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="text-row">
+            <input id="text-input" type="text" placeholder="Type Kannada / English query..." aria-label="Type Kannada or English query" />
+            <button type="button" onclick="submitTextInput()">
+              Send
+              <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- RIGHT: LIVE 2D JNNCE MAP & MANUAL CONTROL -->
+        <div class="card">
+          <div class="card-header">
+            <h2>
+              <span class="corner-shape corner-square" aria-hidden="true"></span>
+              Live 2D JNNCE Map &amp; Path
+            </h2>
+            <span class="status-pill-tag">300 CM × 300 CM · NORTH-UP</span>
+          </div>
+
+          <div class="map-stage">
+            <div class="map-toolbar">
+              <button type="button" class="map-tool-btn" onclick="zoomMap(0.82)" title="Zoom In" aria-label="Zoom In">+</button>
+              <button type="button" class="map-tool-btn" onclick="zoomMap(1.22)" title="Zoom Out" aria-label="Zoom Out">−</button>
+              <button type="button" class="map-tool-btn" onclick="resetMapView()" title="Reset View">Fit</button>
+            </div>
+            <svg id="campus-map" viewBox="0 0 1068 1043" preserveAspectRatio="xMidYMid meet">
+              <g id="base-map-layer">
+                <text x="514.2" y="32" text-anchor="middle" font-size="19.5" font-weight="900" fill="#121212" letter-spacing="0.3">JNNCE SHIVAMOGGA — 300 CM × 300 CM (3.0 M × 3.0 M) FLOOR PROTOTYPE</text>
+                <text x="514.2" y="54" text-anchor="middle" font-size="12" font-weight="700" fill="#1040C0" letter-spacing="0.4">4 GATES · 24 LANDMARKS · DRIVABLE ROBOT ROADS · NORTH-UP</text>
+                <rect x="75.0" y="90.0" width="878.4" height="878.4" fill="#FFFFFF" stroke="#121212" stroke-width="4.5"/>
+
+                <!-- 7 evenly spaced gridlines for 0, 50, 100, 150, 200, 250, 300 cm -->
+                <line x1="75.0" y1="90.0" x2="75.0" y2="968.4" stroke="#CCCCCC" stroke-width="1.2" stroke-dasharray="6 6"/>
+                <line x1="75.0" y1="90.0" x2="953.4" y2="90.0" stroke="#CCCCCC" stroke-width="1.2" stroke-dasharray="6 6"/>
+                <text x="75.0" y="79.0" text-anchor="middle" font-size="11" font-weight="700" fill="#121212">0 cm</text>
+                <text x="65.0" y="94.0" text-anchor="end" font-size="11" font-weight="700" fill="#121212">0 cm</text>
+
+                <line x1="221.4" y1="90.0" x2="221.4" y2="968.4" stroke="#CCCCCC" stroke-width="1.2" stroke-dasharray="6 6"/>
+                <line x1="75.0" y1="236.4" x2="953.4" y2="236.4" stroke="#CCCCCC" stroke-width="1.2" stroke-dasharray="6 6"/>
+                <text x="221.4" y="79.0" text-anchor="middle" font-size="11" font-weight="700" fill="#121212">50 cm</text>
+                <text x="65.0" y="240.4" text-anchor="end" font-size="11" font-weight="700" fill="#121212">50</text>
+
+                <line x1="367.8" y1="90.0" x2="367.8" y2="968.4" stroke="#CCCCCC" stroke-width="1.2" stroke-dasharray="6 6"/>
+                <line x1="75.0" y1="382.8" x2="953.4" y2="382.8" stroke="#CCCCCC" stroke-width="1.2" stroke-dasharray="6 6"/>
+                <text x="367.8" y="79.0" text-anchor="middle" font-size="11" font-weight="700" fill="#121212">100 cm</text>
+                <text x="65.0" y="386.8" text-anchor="end" font-size="11" font-weight="700" fill="#121212">100</text>
+
+                <line x1="514.2" y1="90.0" x2="514.2" y2="968.4" stroke="#CCCCCC" stroke-width="1.2" stroke-dasharray="6 6"/>
+                <line x1="75.0" y1="529.2" x2="953.4" y2="529.2" stroke="#CCCCCC" stroke-width="1.2" stroke-dasharray="6 6"/>
+                <text x="514.2" y="79.0" text-anchor="middle" font-size="11" font-weight="700" fill="#121212">150 cm</text>
+                <text x="65.0" y="533.2" text-anchor="end" font-size="11" font-weight="700" fill="#121212">150</text>
+
+                <line x1="660.6" y1="90.0" x2="660.6" y2="968.4" stroke="#CCCCCC" stroke-width="1.2" stroke-dasharray="6 6"/>
+                <line x1="75.0" y1="675.6" x2="953.4" y2="675.6" stroke="#CCCCCC" stroke-width="1.2" stroke-dasharray="6 6"/>
+                <text x="660.6" y="79.0" text-anchor="middle" font-size="11" font-weight="700" fill="#121212">200 cm</text>
+                <text x="65.0" y="679.6" text-anchor="end" font-size="11" font-weight="700" fill="#121212">200</text>
+
+                <line x1="807.0" y1="90.0" x2="807.0" y2="968.4" stroke="#CCCCCC" stroke-width="1.2" stroke-dasharray="6 6"/>
+                <line x1="75.0" y1="822.0" x2="953.4" y2="822.0" stroke="#CCCCCC" stroke-width="1.2" stroke-dasharray="6 6"/>
+                <text x="807.0" y="79.0" text-anchor="middle" font-size="11" font-weight="700" fill="#121212">250 cm</text>
+                <text x="65.0" y="826.0" text-anchor="end" font-size="11" font-weight="700" fill="#121212">250</text>
+
+                <line x1="953.4" y1="90.0" x2="953.4" y2="968.4" stroke="#CCCCCC" stroke-width="1.2" stroke-dasharray="6 6"/>
+                <line x1="75.0" y1="968.4" x2="953.4" y2="968.4" stroke="#CCCCCC" stroke-width="1.2" stroke-dasharray="6 6"/>
+                <text x="953.4" y="79.0" text-anchor="middle" font-size="11" font-weight="700" fill="#121212">300 cm</text>
+                <text x="65.0" y="972.4" text-anchor="end" font-size="11" font-weight="700" fill="#121212">300</text>
+
+                <!-- Savalanga Road (External Road: x_cm=284, y_cm=20..290) -->
+                <polyline points="906.6,148.6 906.6,939.1" fill="none" stroke="#121212" stroke-width="88" stroke-linecap="butt" stroke-linejoin="miter"/>
+                <polyline points="906.6,148.6 906.6,939.1" fill="none" stroke="#F0C020" stroke-width="3" stroke-dasharray="10 10"/>
+
+                <!-- Internal Campus Roads (~30 cm wide = ~88px) -->
+                <!-- Horizontal Gate 4 Rd: y=50, x=69..284 -->
+                <polyline points="233.0,236.4 906.6,236.4" fill="none" stroke="#303030" stroke-width="88" stroke-linecap="butt" stroke-linejoin="miter"/>
+                <!-- Horizontal Gate 3 Rd: y=114, x=69..284 -->
+                <polyline points="233.0,423.8 906.6,423.8" fill="none" stroke="#303030" stroke-width="88" stroke-linecap="butt" stroke-linejoin="miter"/>
+                <!-- Horizontal Gate 2 Rd: y=174, x=69..284 -->
+                <polyline points="233.0,599.5 906.6,599.5" fill="none" stroke="#303030" stroke-width="88" stroke-linecap="butt" stroke-linejoin="miter"/>
+                <!-- Horizontal Parallel Rd: y=220, x=69..223 -->
+                <polyline points="233.0,734.2 771.9,734.2" fill="none" stroke="#303030" stroke-width="88" stroke-linecap="butt" stroke-linejoin="miter"/>
+                <!-- Horizontal Gate 1 Rd: y=276, x=69..284 -->
+                <polyline points="233.0,898.1 906.6,898.1" fill="none" stroke="#303030" stroke-width="88" stroke-linecap="butt" stroke-linejoin="miter"/>
+                <!-- Vertical Inner Rd: x=69, y=50..276 -->
+                <polyline points="277.0,192.4 277.0,942.1" fill="none" stroke="#303030" stroke-width="88" stroke-linecap="butt" stroke-linejoin="miter"/>
+                <!-- Vertical Front Rd: x=223, y=50..276 -->
+                <polyline points="727.9,192.4 727.9,942.1" fill="none" stroke="#303030" stroke-width="88" stroke-linecap="butt" stroke-linejoin="miter"/>
+
+                <!-- Subtle dashed center guides on internal roads -->
+                <polyline points="277.0,236.4 906.6,236.4" fill="none" stroke="#F0F0F0" stroke-width="1.5" stroke-dasharray="8 10" opacity="0.35"/>
+                <polyline points="277.0,423.8 906.6,423.8" fill="none" stroke="#F0F0F0" stroke-width="1.5" stroke-dasharray="8 10" opacity="0.35"/>
+                <polyline points="277.0,599.5 906.6,599.5" fill="none" stroke="#F0F0F0" stroke-width="1.5" stroke-dasharray="8 10" opacity="0.35"/>
+                <polyline points="277.0,734.2 727.9,734.2" fill="none" stroke="#F0F0F0" stroke-width="1.5" stroke-dasharray="8 10" opacity="0.35"/>
+                <polyline points="277.0,898.1 906.6,898.1" fill="none" stroke="#F0F0F0" stroke-width="1.5" stroke-dasharray="8 10" opacity="0.35"/>
+                <polyline points="277.0,236.4 277.0,898.1" fill="none" stroke="#F0F0F0" stroke-width="1.5" stroke-dasharray="8 10" opacity="0.35"/>
+                <polyline points="727.9,236.4 727.9,898.1" fill="none" stroke="#F0F0F0" stroke-width="1.5" stroke-dasharray="8 10" opacity="0.35"/>
+
+                <!-- === 24 LANDMARKS (exact 300x300 cm layout) === -->
+                <!-- Row 1 (y_cm ~ 21 -> sy ~ 151.5) -->
+                <rect x="92.0" y="109.0" width="141.7" height="72.0" fill="#E0E0E0" stroke="#121212" stroke-width="3"/>
+                <text x="162.8" y="141.5" text-anchor="middle" font-size="9.2" font-weight="900" fill="#121212">Tunga Hostel</text>
+                <text x="162.8" y="154.0" text-anchor="middle" font-size="8.6" font-weight="700" fill="#121212">&amp; Mess</text>
+
+                <rect x="249.0" y="109.0" width="126.4" height="72.0" fill="#FFFFFF" stroke="#121212" stroke-width="3"/>
+                <text x="312.2" y="141.5" text-anchor="middle" font-size="9.2" font-weight="900" fill="#121212">Basketball</text>
+                <text x="312.2" y="154.0" text-anchor="middle" font-size="8.8" font-weight="900" fill="#121212">Court</text>
+
+                <ellipse cx="619.6" cy="145.0" rx="224.0" ry="39.5" fill="#FFF9C4" stroke="#121212" stroke-width="3"/>
+                <text x="619.6" y="148.5" text-anchor="middle" font-size="10.5" font-weight="900" fill="#121212" letter-spacing="0.4">JNNCE CRICKET GROUND</text>
+
+                <!-- Row 2 (y_cm ~ 70-91 -> between 280.4 and 379.8) -->
+                <rect x="92.0" y="292.0" width="131.0" height="76.0" fill="#FFFFFF" stroke="#121212" stroke-width="3"/>
+                <text x="157.5" y="333.5" text-anchor="middle" font-size="10" font-weight="900" fill="#121212">Civil Block</text>
+
+                <rect x="331.0" y="292.0" width="114.0" height="76.0" fill="#FFF9C4" stroke="#121212" stroke-width="3"/>
+                <text x="388.0" y="326.5" text-anchor="middle" font-size="9.2" font-weight="900" fill="#121212">Lawn &amp;</text>
+                <text x="388.0" y="339.5" text-anchor="middle" font-size="8.4" font-weight="700" fill="#121212">Double Rd</text>
+
+                <rect x="459.0" y="292.0" width="214.0" height="76.0" fill="#E0E0E0" stroke="#121212" stroke-width="3"/>
+                <text x="566.0" y="333.5" text-anchor="middle" font-size="10.5" font-weight="900" fill="#121212">OB Block</text>
+
+                <rect x="780.0" y="286.0" width="76.5" height="39.0" fill="#FFFFFF" stroke="#121212" stroke-width="3"/>
+                <text x="818.3" y="309.0" text-anchor="middle" font-size="8.2" font-weight="900" fill="#121212">IS/EC/ETE</text>
+
+                <rect x="780.0" y="332.0" width="76.5" height="39.0" fill="#1040C0" stroke="#121212" stroke-width="3"/>
+                <text x="818.3" y="355.0" text-anchor="middle" font-size="8.6" font-weight="900" fill="#FFFFFF">Admin Block</text>
+
+                <!-- Row 3 (y_cm ~ 132-150 -> between 467.8 and 555.5) -->
+                <rect x="92.0" y="473.0" width="131.0" height="77.0" fill="#1040C0" stroke="#121212" stroke-width="3"/>
+                <text x="157.5" y="508.0" text-anchor="middle" font-size="9.5" font-weight="900" fill="#FFFFFF">Library &amp;</text>
+                <text x="157.5" y="521.0" text-anchor="middle" font-size="9.2" font-weight="900" fill="#FFFFFF">AI/ML</text>
+
+                <rect x="331.0" y="473.0" width="96.0" height="77.0" fill="#E0E0E0" stroke="#121212" stroke-width="3"/>
+                <text x="379.0" y="508.0" text-anchor="middle" font-size="9.0" font-weight="900" fill="#121212">Bus</text>
+                <text x="379.0" y="521.0" text-anchor="middle" font-size="9.0" font-weight="900" fill="#121212">Shelter</text>
+
+                <rect x="438.0" y="470.0" width="235.0" height="34.0" fill="#FFFFFF" stroke="#121212" stroke-width="3"/>
+                <text x="555.5" y="490.5" text-anchor="middle" font-size="9.5" font-weight="900" fill="#121212">EEE Block</text>
+
+                <rect x="438.0" y="510.0" width="110.0" height="41.0" fill="#FFFFFF" stroke="#121212" stroke-width="3"/>
+                <text x="493.0" y="528.0" text-anchor="middle" font-size="8.2" font-weight="900" fill="#121212">Mech</text>
+                <text x="493.0" y="539.5" text-anchor="middle" font-size="8.0" font-weight="700" fill="#121212">Workshop</text>
+
+                <rect x="556.0" y="510.0" width="117.0" height="41.0" fill="#F0C020" stroke="#121212" stroke-width="3"/>
+                <text x="614.5" y="528.0" text-anchor="middle" font-size="8.3" font-weight="900" fill="#121212">AICTE</text>
+                <text x="614.5" y="539.5" text-anchor="middle" font-size="8.3" font-weight="900" fill="#121212">IDEA Lab</text>
+
+                <rect x="780.0" y="473.0" width="76.5" height="77.0" fill="#FFFFFF" stroke="#121212" stroke-width="3"/>
+                <text x="818.3" y="508.0" text-anchor="middle" font-size="8.8" font-weight="900" fill="#121212">CS &amp; DS</text>
+                <text x="818.3" y="521.0" text-anchor="middle" font-size="8.2" font-weight="700" fill="#121212">Block</text>
+
+                <!-- Row 4 (y_cm ~ 198-202 -> between 643.5 and 690.2) -->
+                <rect x="92.0" y="649.0" width="131.0" height="43.0" fill="#E0E0E0" stroke="#121212" stroke-width="3"/>
+                <text x="157.5" y="667.5" text-anchor="middle" font-size="8.6" font-weight="900" fill="#121212">Krishna Boys</text>
+                <text x="157.5" y="679.5" text-anchor="middle" font-size="8.4" font-weight="700" fill="#121212">Hostel</text>
+
+                <rect x="380.0" y="648.0" width="248.0" height="44.0" fill="#F0C020" stroke="#121212" stroke-width="3"/>
+                <text x="504.0" y="673.5" text-anchor="middle" font-size="10.2" font-weight="900" fill="#121212">New CSE Block</text>
+
+                <rect x="780.0" y="649.0" width="76.5" height="43.0" fill="#FFFFFF" stroke="#121212" stroke-width="3"/>
+                <text x="818.3" y="667.5" text-anchor="middle" font-size="8.8" font-weight="900" fill="#121212">STEP</text>
+                <text x="818.3" y="679.5" text-anchor="middle" font-size="7.8" font-weight="700" fill="#121212">Building</text>
+
+                <!-- Row 5 (y_cm ~ 239-255 -> between 778.2 and 854.1) -->
+                <rect x="92.0" y="784.0" width="131.0" height="58.0" fill="#E0E0E0" stroke="#121212" stroke-width="3"/>
+                <text x="157.5" y="816.5" text-anchor="middle" font-size="9.2" font-weight="900" fill="#121212">Pump House</text>
+
+                <rect x="331.0" y="781.0" width="134.0" height="32.0" fill="#FFFFFF" stroke="#121212" stroke-width="3"/>
+                <text x="398.0" y="800.5" text-anchor="middle" font-size="8.8" font-weight="900" fill="#121212">Bhadra Hostel</text>
+
+                <ellipse cx="398.0" cy="836.0" rx="66.0" ry="17.5" fill="#DBEAFE" stroke="#121212" stroke-width="2.5"/>
+                <text x="398.0" y="839.2" text-anchor="middle" font-size="7.6" font-weight="900" fill="#1040C0">Water Cons. Pond</text>
+
+                <rect x="530.0" y="781.0" width="143.0" height="32.0" fill="#FFF9C4" stroke="#121212" stroke-width="3"/>
+                <text x="601.5" y="800.5" text-anchor="middle" font-size="9.0" font-weight="900" fill="#121212">Canteen</text>
+
+                <rect x="530.0" y="820.0" width="143.0" height="32.0" fill="#FFFFFF" stroke="#121212" stroke-width="3"/>
+                <text x="601.5" y="839.5" text-anchor="middle" font-size="9.0" font-weight="900" fill="#121212">Society</text>
+
+                <!-- Row 6 (y_cm ~ 293 -> south edge) -->
+                <rect x="331.0" y="936.0" width="166.0" height="29.0" fill="#E0E0E0" stroke="#121212" stroke-width="2.5"/>
+                <text x="414.0" y="954.0" text-anchor="middle" font-size="8.6" font-weight="900" fill="#121212">Water Recycling Unit</text>
+
+                <rect x="530.0" y="936.0" width="194.0" height="29.0" fill="#1040C0" stroke="#121212" stroke-width="2.5"/>
+                <text x="627.0" y="954.0" text-anchor="middle" font-size="8.8" font-weight="900" fill="#FFFFFF">MBA / MCA Block</text>
+
+                <!-- === 4 GATES (x_cm = 284 -> sx = 906.6) === -->
+                <circle cx="906.6" cy="236.4" r="9" fill="#1040C0" stroke="#FFFFFF" stroke-width="2.5"/>
+                <rect x="920.0" y="224.4" width="68" height="24" fill="#1040C0" stroke="#121212" stroke-width="2.5"/>
+                <text x="954.0" y="240.4" text-anchor="middle" font-size="10" font-weight="900" fill="#FFFFFF">GATE 4</text>
+
+                <circle cx="906.6" cy="423.8" r="9" fill="#F0C020" stroke="#121212" stroke-width="2.5"/>
+                <rect x="920.0" y="411.8" width="68" height="24" fill="#F0C020" stroke="#121212" stroke-width="2.5"/>
+                <text x="954.0" y="427.8" text-anchor="middle" font-size="10" font-weight="900" fill="#121212">GATE 3</text>
+
+                <circle cx="906.6" cy="599.5" r="9" fill="#D02020" stroke="#FFFFFF" stroke-width="2.5"/>
+                <rect x="920.0" y="587.5" width="68" height="24" fill="#D02020" stroke="#121212" stroke-width="2.5"/>
+                <text x="954.0" y="603.5" text-anchor="middle" font-size="10" font-weight="900" fill="#FFFFFF">GATE 2</text>
+
+                <circle cx="906.6" cy="898.1" r="9" fill="#16a34a" stroke="#FFFFFF" stroke-width="2.5"/>
+                <rect x="920.0" y="886.1" width="68" height="24" fill="#16a34a" stroke="#121212" stroke-width="2.5"/>
+                <text x="954.0" y="902.1" text-anchor="middle" font-size="10" font-weight="900" fill="#FFFFFF">GATE 1</text>
+
+                <text x="906.6" y="750.0" text-anchor="middle" font-size="11" font-weight="900" fill="#F0C020" letter-spacing="1.4" transform="rotate(-90 906.6 750.0)">SAVALANGA ROAD</text>
+
+                <!-- Bauhaus Compass Rose -->
+                <g transform="translate(1016, 128)">
+                  <circle r="24" fill="#FFFFFF" stroke="#121212" stroke-width="3"/>
+                  <polygon points="0,-18 -5,-4 5,-4" fill="#D02020"/>
+                  <text y="-28" text-anchor="middle" font-size="12" font-weight="900" fill="#D02020">N</text>
+                  <text y="16" text-anchor="middle" font-size="9" font-weight="900" fill="#121212">S</text>
+                  <text x="14" y="3.5" text-anchor="middle" font-size="9" font-weight="900" fill="#121212">E</text>
+                  <text x="-14" y="3.5" text-anchor="middle" font-size="9" font-weight="900" fill="#121212">W</text>
+                </g>
+
+                <text x="75.0" y="1002.4" font-size="11.5" font-weight="900" fill="#121212">OUTER BOX: 300 × 300 CM (3.0 × 3.0 M) · 4 GATES · 24 LANDMARKS · NORTH-UP</text>
+              </g>
+              <g id="map-overlay-layer"></g>
+            </svg>
+            <div class="map-tooltip" id="map-tooltip"></div>
+            <div class="map-legend">
+              <span class="legend-item"><span class="legend-swatch bot"></span>Bot</span>
+              <span class="legend-item"><span class="legend-swatch cur"></span>Current / Pickup</span>
+              <span class="legend-item"><span class="legend-swatch route"></span>Active Route</span>
+              <span class="legend-item"><span class="legend-swatch backstep"></span>Backstep Return</span>
+              <span class="legend-item" style="margin-left:auto; color:var(--yellow);">Tap node to select</span>
+            </div>
+          </div>
+
+          <div class="route-preview-bar" aria-label="Route Preview">
+            <div class="route-preview-title">
+              <span class="corner-shape corner-triangle" style="width:12px;height:10px;" aria-hidden="true"></span>
+              Route Preview (From → To)
+            </div>
+            <div class="route-preview-controls">
+              <div class="route-field">
+                <label for="route-from">From</label>
+                <select id="route-from" aria-label="Start location for route preview"></select>
+              </div>
+              <div class="route-field">
+                <label for="route-to">To</label>
+                <select id="route-to" aria-label="Destination location for route preview"></select>
+              </div>
+              <div class="route-preview-actions">
+                <button id="route-preview-btn" type="button" onclick="previewRouteAction()">Preview</button>
+                <button id="route-go-btn" type="button" onclick="goToRouteDestination()">Go Here</button>
+                <button id="route-clear-btn" type="button" onclick="clearPreviewRoute()">Clear</button>
+              </div>
+            </div>
+            <div id="route-preview-info" class="route-preview-info" hidden></div>
+          </div>
+
+          <div class="map-metrics">
+            <div class="map-metric">
+              <div class="k">
+                <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+                Current Node
+              </div>
+              <div class="v" id="m-node">gate_2</div>
+            </div>
+            <div class="map-metric">
+              <div class="k">
+                <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="12 6 14.5 12 12 11 9.5 12"/></svg>
+                Heading
+              </div>
+              <div class="v" id="heading-indicator">W 270°</div>
+            </div>
+            <div class="map-metric">
+              <div class="k">
+                <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>
+                Path Efficiency
+              </div>
+              <div class="v" id="m-path">300×300 cm ready</div>
+            </div>
+          </div>
+
+          <div class="ping-bar">
+            <select id="ping-node" aria-label="Select your current campus location"></select>
+            <button id="ping-btn" type="button" onclick="pingBot()">
+              <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true"><path d="M12 21s-7-6.3-7-11.5a7 7 0 0 1 14 0C19 14.7 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+              Call Bot Here
+            </button>
+            <button id="ping-gps-btn" type="button" onclick="pingViaGps()" title="Call bot to nearest GPS node">
+              <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.5M7.8 16.2a6 6 0 0 1 0-8.5M19 5a10 10 0 0 1 0 14M5 19A10 10 0 0 1 5 5"/></svg>
+              Ping GPS
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER BAND -->
+  <footer class="footer-band">
+    <div class="footer-inner">
+      <div>
+        <div class="footer-title">Marga-Darshi · JNNCE Shivamogga</div>
+        <div class="footer-sub">Autonomous Campus Guide · Zero-PII Bilingual Navigation · Bauhaus Interface</div>
+      </div>
+      <div class="footer-shapes" aria-hidden="true">
+        <span class="shape-circle"></span>
+        <span class="shape-square"></span>
+        <span class="shape-triangle"></span>
+      </div>
+    </div>
+  </footer>
 
   <audio id="bot-audio" preload="auto"></audio>
 
   <script>
-    function applyThemeButtonLabel() {
-      const btn = document.getElementById("theme-toggle");
-      if (!btn) return;
-      const isLight = document.documentElement.getAttribute("data-theme") === "light";
-      btn.textContent = isLight ? "🌙 Dark" : "☀️ Light";
-    }
-
-    function toggleTheme() {
-      const cur = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
-      const next = cur === "light" ? "dark" : "light";
-      document.documentElement.setAttribute("data-theme", next);
-      localStorage.setItem("md-theme", next);
-      applyThemeButtonLabel();
-      renderMap(lastState);
-    }
-    applyThemeButtonLabel();
-
-    // Aceternity Spotlight mouse tracker on Bento cards (desktop hover devices only)
-    if (window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-      document.querySelectorAll(".card").forEach((card) => {
-        card.addEventListener("pointermove", (e) => {
-          const rect = card.getBoundingClientRect();
-          card.style.setProperty("--mouse-x", `${e.clientX - rect.left}px`);
-          card.style.setProperty("--mouse-y", `${e.clientY - rect.top}px`);
-        });
-      });
-    }
-
     const audioEl = document.getElementById("bot-audio");
     let audioUnlocked = false;
     let mapData = null;
-    let lastState = { x: 92.9, y: 71.04, active_path: [], current_node: "gate_2" };
+    let previewRoute = null;
+    let lastState = { x: 94.67, y: 58.0, heading: 270, active_path: [], active_segments: [], current_node: "gate_2" };
     let mediaRecorder = null;
     let audioChunks = [];
     let isRecording = false;
 
-    // Exact jnnce_6ftx6ft_map.svg coordinate space (0..1068 x 0..1043)
+    // 300 cm x 300 cm floor prototype SVG coordinate space (0..1068 x 0..1043)
     const SVG_W = 1068;
     const SVG_H = 1043;
     const MAP_ORIGIN_X = 75.0;
@@ -1258,6 +2491,68 @@
 
     function mapX(x) { return MAP_ORIGIN_X + (x / 100) * MAP_SPAN; }
     function mapY(y) { return MAP_ORIGIN_Y + (y / 100) * MAP_SPAN; }
+    function cmToSvgX(cm) { return MAP_ORIGIN_X + (cm / 300) * MAP_SPAN; }
+    function cmToSvgY(cm) { return MAP_ORIGIN_Y + (cm / 300) * MAP_SPAN; }
+
+    function formatHeadingCardinal(deg) {
+      const d = ((Number(deg) || 0) % 360 + 360) % 360;
+      const dirs = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+      const idx = Math.round(d / 45) % 8;
+      return `${dirs[idx]} ${Math.round(d)}°`;
+    }
+
+    function buildOrthogonalRoute(activePath, nodes) {
+      const pts = [];
+      if (!activePath || !nodes) return pts;
+      const pushPt = (x, y) => {
+        const prev = pts[pts.length - 1];
+        if (!prev || Math.abs(prev[0] - x) > 0.2 || Math.abs(prev[1] - y) > 0.2) {
+          pts.push([x, y]);
+        }
+      };
+      for (let i = 0; i < activePath.length; i++) {
+        const cur = nodes[activePath[i]];
+        if (!cur) continue;
+        const cx = mapX(cur.x), cy = mapY(cur.y);
+        if (pts.length === 0) {
+          pushPt(cx, cy);
+        } else {
+          const [px, py] = pts[pts.length - 1];
+          const dx = Math.abs(cx - px);
+          const dy = Math.abs(cy - py);
+          if (dx > 0.5 && dy > 0.5) {
+            // Decompose any diagonal pair into 90-degree Manhattan legs
+            if (dx >= dy) {
+              pushPt(cx, py);
+            } else {
+              pushPt(px, cy);
+            }
+          }
+          pushPt(cx, cy);
+        }
+      }
+      return pts;
+    }
+
+    function segmentsToSvgPts(segments) {
+      const pts = [];
+      if (!Array.isArray(segments) || segments.length === 0) return pts;
+      const pushPt = (x, y) => {
+        const prev = pts[pts.length - 1];
+        if (!prev || Math.abs(prev[0] - x) > 0.2 || Math.abs(prev[1] - y) > 0.2) {
+          pts.push([x, y]);
+        }
+      };
+      for (const seg of segments) {
+        if (Array.isArray(seg.from_xy) && seg.from_xy.length === 2) {
+          pushPt(mapX(seg.from_xy[0]), mapY(seg.from_xy[1]));
+        }
+        if (Array.isArray(seg.to_xy) && seg.to_xy.length === 2) {
+          pushPt(mapX(seg.to_xy[0]), mapY(seg.to_xy[1]));
+        }
+      }
+      return pts;
+    }
 
     // Interactive SVG Pan & Zoom state
     let viewBox = { x: 0, y: 0, w: SVG_W, h: SVG_H };
@@ -1312,8 +2607,9 @@
       if (!mapData || !mapData.nodes || !mapData.nodes[id]) return;
       const n = mapData.nodes[id];
       const tip = document.getElementById("map-tooltip");
-      const isLight = document.documentElement.getAttribute("data-theme") === "light";
-      tip.innerHTML = `<strong style="color:${isLight ? 'var(--dark-teal)' : 'var(--pearl-aqua)'}">${n.label}</strong>${n.kannada_label ? `<br><span style="color:${isLight ? 'var(--rusty-spice)' : 'var(--vanilla-custard)'}">${n.kannada_label}</span>` : ""}`;
+      const xCm = typeof n.x_cm === "number" ? Math.round(n.x_cm) : Math.round((n.x || 0) * 3);
+      const yCm = typeof n.y_cm === "number" ? Math.round(n.y_cm) : Math.round((n.y || 0) * 3);
+      tip.innerHTML = `<strong style="color:var(--blue);text-transform:uppercase;">${n.label || id}</strong>${n.kannada_label ? `<br><span style="color:var(--fg)">${n.kannada_label}</span>` : ""}<br><span style="font-family:var(--font-mono);font-size:0.7rem;color:#555;">(${xCm}, ${yCm}) cm</span>`;
       tip.classList.add("visible");
     }
 
@@ -1325,6 +2621,10 @@
       const sel = document.getElementById("ping-node");
       if (sel && mapData && mapData.nodes && mapData.nodes[id]) {
         sel.value = id;
+      }
+      const toSel = document.getElementById("route-to");
+      if (toSel && mapData && mapData.nodes && mapData.nodes[id] && !id.startsWith("j_")) {
+        toSel.value = id;
       }
       showNodeTooltip(id);
     }
@@ -1366,14 +2666,107 @@
 
     function populatePingNodes() {
       if (!mapData || !mapData.nodes) return;
-      const sel = document.getElementById("ping-node");
-      const entries = Object.entries(mapData.nodes).sort((a, b) =>
+      const allEntries = Object.entries(mapData.nodes).sort((a, b) =>
         (a[1].label || a[0]).localeCompare(b[1].label || b[0])
       );
-      sel.innerHTML = entries
+      const sel = document.getElementById("ping-node");
+      sel.innerHTML = allEntries
         .map(([id, n]) => `<option value="${id}">${n.label || id}</option>`)
         .join("");
       if (mapData.nodes.gate_2) sel.value = "gate_2";
+
+      // Named non-junction locations (28 nodes: 4 gates + 24 landmarks)
+      const namedEntries = allEntries.filter(([id, n]) => !id.startsWith("j_") && n.type !== "junction");
+      const namedOpts = namedEntries
+        .map(([id, n]) => `<option value="${id}">${n.label || id}</option>`)
+        .join("");
+      const fromSel = document.getElementById("route-from");
+      const toSel = document.getElementById("route-to");
+      if (fromSel && toSel) {
+        fromSel.innerHTML = namedOpts;
+        toSel.innerHTML = namedOpts;
+        const curNode = lastState && lastState.current_node;
+        if (curNode && mapData.nodes[curNode] && !curNode.startsWith("j_")) {
+          fromSel.value = curNode;
+        } else if (mapData.nodes.gate_2) {
+          fromSel.value = "gate_2";
+        }
+        if (mapData.nodes.new_cse_block) {
+          toSel.value = "new_cse_block";
+        } else if (namedEntries.length > 1) {
+          toSel.value = namedEntries[1][0];
+        }
+      }
+    }
+
+    async function previewRouteAction() {
+      const fromId = document.getElementById("route-from").value;
+      const toId = document.getElementById("route-to").value;
+      const info = document.getElementById("route-preview-info");
+      if (!fromId || !toId) return;
+      try {
+        const res = await fetch(`/api/route?from=${encodeURIComponent(fromId)}&to=${encodeURIComponent(toId)}`);
+        const data = await res.json();
+        if (!res.ok || data.error) {
+          info.hidden = false;
+          info.innerHTML = `<strong style="color:var(--red);">${data.error || "Could not compute route."}</strong>`;
+          return;
+        }
+        previewRoute = data;
+        lastMapRenderKey = "";
+        renderMap(lastState);
+
+        const distM = typeof data.total_distance_m === "number" ? data.total_distance_m : 0;
+        const distCm = Math.round(distM * 100);
+        const fromLabel = (mapData && mapData.nodes[fromId] && mapData.nodes[fromId].label) || fromId;
+        const toLabel = (mapData && mapData.nodes[toId] && mapData.nodes[toId].label) || toId;
+        const turnWord = { straight: "Go straight", right: "Turn right", left: "Turn left", u_turn: "Turn around" };
+        const steps = Array.isArray(data.segments)
+          ? data.segments.map((s) => {
+              const t = turnWord[s.turn] || "Proceed";
+              const dst = s.to_label || s.to || s.to_node || "";
+              const dm = typeof s.distance_m === "number" ? `${Math.round(s.distance_m * 100)} cm` : "";
+              return `${t} → ${dst}${dm ? ` (${dm})` : ""}`;
+            }).filter(Boolean)
+          : [];
+        const stepsHtml = steps.length
+          ? `<ol>${steps.map((s) => `<li>${s}</li>`).join("")}</ol>`
+          : (data.english_directions ? `<div>${data.english_directions}</div>` : `<div>Already at <strong>${toLabel}</strong>.</div>`);
+        info.hidden = false;
+        const motionTag = data.motion === "backward" ? `<span class="rp-dist" style="background:var(--red);color:var(--white);">BACKSTEP</span>` : "";
+        info.innerHTML = `<div class="rp-summary"><span>${fromLabel} → ${toLabel}</span><span class="rp-dist">${distM.toFixed(2)} m (${distCm} cm)</span>${motionTag}</div>${stepsHtml}`;
+      } catch (err) {
+        info.hidden = false;
+        info.innerHTML = `<strong style="color:var(--red);">Network error fetching route.</strong>`;
+      }
+    }
+
+    async function goToRouteDestination() {
+      unlockAudio();
+      const toId = document.getElementById("route-to").value;
+      if (!toId) return;
+      const res = await fetch("/api/ping", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ node_id: toId })
+      });
+      const data = await res.json();
+      if (data.error) {
+        document.getElementById("caption").textContent = data.error;
+        return;
+      }
+      applyState(data);
+    }
+
+    function clearPreviewRoute() {
+      previewRoute = null;
+      const info = document.getElementById("route-preview-info");
+      if (info) {
+        info.hidden = true;
+        info.innerHTML = "";
+      }
+      lastMapRenderKey = "";
+      renderMap(lastState);
     }
 
     async function pingBot() {
@@ -1414,57 +2807,90 @@
       if (!mapData) return;
       const overlay = document.getElementById("map-overlay-layer");
       if (!overlay) return;
-      const theme = document.documentElement.getAttribute("data-theme") || "dark";
+      const previewKey = previewRoute ? (previewRoute.path || []).join(",") + ":" + (previewRoute.total_distance_m || 0) + ":" + (previewRoute.motion || "forward") : "";
+      const segKey = Array.isArray(st.active_segments) ? st.active_segments.length : 0;
+      const isBackstep = st.journey_type === "reset_return" || st.journey_motion === "backward";
       const mapKey = [
         Math.round((st.x || 0) * 10), Math.round((st.y || 0) * 10),
         Math.round(st.heading || 0), st.current_node, st.state,
-        st.pending_destination, (st.active_path || []).join(","),
-        st.gps_active ? `${Math.round((st.gps_x || 0) * 10)},${Math.round((st.gps_y || 0) * 10)}` : "",
-        theme
+        st.journey_type || "", st.journey_motion || "forward",
+        st.pending_destination, (st.active_path || []).join(","), segKey, previewKey,
+        st.gps_active ? `${Math.round((st.gps_x || 0) * 10)},${Math.round((st.gps_y || 0) * 10)}` : ""
       ].join("|");
       if (mapKey === lastMapRenderKey) return;
       lastMapRenderKey = mapKey;
       const nodes = mapData.nodes;
-      const pathSet = new Set();
-      const ap = st.active_path || [];
-      for (let i = 0; i < ap.length - 1; i++) {
-        pathSet.add(ap[i] + "->" + ap[i + 1]);
-        pathSet.add(ap[i + 1] + "->" + ap[i]);
-      }
 
       let html = "";
 
-      // Highlight active navigation route on top of the exact SVG map roads
-      const apPts = [];
-      for (const nodeId of ap) {
-        const n = nodes[nodeId];
-        if (n) apPts.push(`${mapX(n.x).toFixed(1)},${mapY(n.y).toFixed(1)}`);
-      }
-      if (apPts.length >= 2) {
-        const ptsStr = apPts.join(" ");
-        html += `<polyline points="${ptsStr}" fill="none" stroke="#0f172a" stroke-width="28" stroke-linecap="round" stroke-linejoin="round" opacity="0.45" />`;
-        html += `<polyline points="${ptsStr}" fill="none" stroke="#f59e0b" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" opacity="0.7" />`;
-        html += `<polyline class="route-flow" points="${ptsStr}" fill="none" stroke="#fef08a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />`;
-        const destNode = nodes[ap[ap.length - 1]];
-        if (destNode) {
-          const dx = mapX(destNode.x), dy = mapY(destNode.y);
-          html += `<circle cx="${dx}" cy="${dy}" r="22" fill="rgba(250,204,21,0.28)" stroke="#f59e0b" stroke-width="5" />`;
-          html += `<circle cx="${dx}" cy="${dy}" r="8" fill="#fef08a" stroke="#0f172a" stroke-width="3" />`;
+      // Visual entrance connectors (building_x / building_y) — non-drivable building-to-stop hints
+      for (const n of Object.values(nodes)) {
+        if (typeof n.building_x === "number" && typeof n.building_y === "number") {
+          const sx = mapX(n.x), sy = mapY(n.y);
+          const bx = mapX(n.building_x), by = mapY(n.building_y);
+          if (Math.abs(bx - sx) > 0.5 || Math.abs(by - sy) > 0.5) {
+            html += `<line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}" stroke="#121212" stroke-width="2.5" stroke-dasharray="5 5" stroke-linecap="round" opacity="0.55" pointer-events="none" />`;
+            html += `<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="4" fill="#FFFFFF" stroke="#121212" stroke-width="1.8" opacity="0.8" pointer-events="none" />`;
+          }
         }
       }
 
-      // Subtle interactive node hit-targets (preserves exact SVG map visuals without node clutter)
+      // Preview Route (distinct dashed style separate from active escort route)
+      if (previewRoute) {
+        const prPts = (Array.isArray(previewRoute.segments) && previewRoute.segments.length > 0)
+          ? segmentsToSvgPts(previewRoute.segments)
+          : buildOrthogonalRoute(previewRoute.path || [], nodes);
+        if (prPts.length >= 2) {
+          const prStr = prPts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+          const isPreviewBackward = previewRoute.motion === "backward";
+          const previewStroke = isPreviewBackward ? "#D02020" : "#00A8E8";
+          const previewEndText = isPreviewBackward ? "#FFFFFF" : "#121212";
+          html += `<polyline points="${prStr}" fill="none" stroke="#121212" stroke-width="22" stroke-linecap="square" stroke-linejoin="miter" opacity="0.88" />`;
+          html += `<polyline class="preview-route-flow" points="${prStr}" fill="none" stroke="${previewStroke}" stroke-width="11" stroke-linecap="butt" stroke-linejoin="miter" />`;
+          const [sx0, sy0] = prPts[0];
+          const [ex0, ey0] = prPts[prPts.length - 1];
+          html += `<circle cx="${sx0.toFixed(1)}" cy="${sy0.toFixed(1)}" r="15" fill="#16a34a" stroke="#121212" stroke-width="3" />`;
+          html += `<text x="${sx0.toFixed(1)}" y="${(sy0 + 4.5).toFixed(1)}" fill="#FFFFFF" font-size="12" font-weight="900" text-anchor="middle">S</text>`;
+          html += `<circle cx="${ex0.toFixed(1)}" cy="${ey0.toFixed(1)}" r="16" fill="${previewStroke}" stroke="#121212" stroke-width="3" />`;
+          html += `<text x="${ex0.toFixed(1)}" y="${(ey0 + 4.5).toFixed(1)}" fill="${previewEndText}" font-size="12" font-weight="900" text-anchor="middle">E</text>`;
+        }
+      }
+
+      // Bauhaus Active Navigation Route (Forward: Blue #1040C0; Backstep/Reset Return: Red #D02020)
+      const ap = st.active_path || [];
+      const apPts = (Array.isArray(st.active_segments) && st.active_segments.length > 0)
+        ? segmentsToSvgPts(st.active_segments)
+        : buildOrthogonalRoute(ap, nodes);
+      if (apPts.length >= 2) {
+        const ptsStr = apPts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+        const routeCoreColor = isBackstep ? "#D02020" : "#1040C0";
+        html += `<polyline points="${ptsStr}" fill="none" stroke="#121212" stroke-width="30" stroke-linecap="square" stroke-linejoin="miter" />`;
+        html += `<polyline points="${ptsStr}" fill="none" stroke="${routeCoreColor}" stroke-width="20" stroke-linecap="square" stroke-linejoin="miter" />`;
+        html += `<polyline class="route-flow" points="${ptsStr}" fill="none" stroke="#F0C020" stroke-width="8" stroke-linecap="butt" stroke-linejoin="miter" />`;
+        const [dx, dy] = apPts[apPts.length - 1];
+        html += `<circle cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="22" fill="#F0C020" stroke="#121212" stroke-width="4" />`;
+        html += `<circle cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="8" fill="#D02020" stroke="#121212" stroke-width="3" />`;
+      }
+
+      // Interactive node marker dots & hit-targets for ALL 38 nodes
       for (const [id, n] of Object.entries(nodes)) {
         const sx = mapX(n.x), sy = mapY(n.y);
         const isCur = st.current_node === id;
+        const isJunction = id.startsWith("j_") || n.type === "junction";
+        const isGate = id.startsWith("gate_") || n.type === "gate";
         const isPickup = st.state === "DISPATCH" && st.pending_destination === id;
         html += `<g class="map-node-group" onclick="selectMapNode('${id}')" onmouseenter="showNodeTooltip('${id}')" onmouseleave="hideNodeTooltip()">`;
-        html += `<circle class="node-hit" cx="${sx}" cy="${sy}" r="20" fill="transparent" />`;
+        html += `<circle class="node-hit" cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="19" fill="transparent" />`;
         if (isPickup) {
-          html += `<circle cx="${sx}" cy="${sy}" r="24" fill="rgba(238,155,0,0.3)" stroke="#ee9b00" stroke-width="4" />`;
-          html += `<text x="${sx}" y="${sy + 7}" fill="#0f172a" font-size="20" font-weight="800" text-anchor="middle">?</text>`;
+          html += `<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="23" fill="#F0C020" stroke="#121212" stroke-width="4" />`;
+          html += `<text x="${sx.toFixed(1)}" y="${(sy + 7).toFixed(1)}" fill="#121212" font-size="20" font-weight="900" text-anchor="middle">?</text>`;
         } else if (isCur) {
-          html += `<circle cx="${sx}" cy="${sy}" r="18" fill="rgba(16,185,129,0.22)" stroke="#10b981" stroke-width="3.5" />`;
+          html += `<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="17" fill="rgba(240,192,32,0.38)" stroke="#F0C020" stroke-width="3.5" />`;
+        }
+        if (isJunction) {
+          html += `<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="4.5" fill="#F0F0F0" stroke="#121212" stroke-width="1.6" opacity="0.85" />`;
+        } else if (!isGate) {
+          html += `<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="5.5" fill="#D02020" stroke="#FFFFFF" stroke-width="1.8" />`;
         }
         html += `</g>`;
       }
@@ -1473,19 +2899,18 @@
       if (st.gps_active && typeof st.gps_x === "number" && typeof st.gps_y === "number") {
         const gx = mapX(st.gps_x), gy = mapY(st.gps_y);
         const accR = Math.min(90, Math.max(24, (st.gps_accuracy_m || 5) * 3.0));
-        html += `<circle cx="${gx}" cy="${gy}" r="${accR}" fill="rgba(14,165,233,0.16)" stroke="#0ea5e9" stroke-width="3" />`;
-        html += `<circle cx="${gx}" cy="${gy}" r="13" fill="#0ea5e9" stroke="#0f172a" stroke-width="3" />`;
+        html += `<circle cx="${gx}" cy="${gy}" r="${accR}" fill="rgba(16,64,192,0.16)" stroke="#1040C0" stroke-width="3" stroke-dasharray="8 6" />`;
+        html += `<circle cx="${gx}" cy="${gy}" r="13" fill="#1040C0" stroke="#FFFFFF" stroke-width="3" />`;
       }
 
-      // Live Robot marker (oriented by st.heading, scaled to 1068x1043 road width)
+      // Live Bauhaus Geometric Robot Marker (Red Square + Yellow Triangle + White Circle)
       const bx = mapX(st.x), by = mapY(st.y);
       const hdg = typeof st.heading === "number" ? st.heading : 0;
-      html += `<circle class="bot-pulse" cx="${bx}" cy="${by}" r="28" fill="none" stroke="#f59e0b" stroke-width="6" />`;
+      html += `<circle class="bot-pulse" cx="${bx}" cy="${by}" r="28" fill="none" stroke="#F0C020" stroke-width="6" />`;
       html += `<g transform="translate(${bx.toFixed(1)}, ${by.toFixed(1)}) rotate(${hdg.toFixed(1)})">`;
-      // Directional chassis (North/Up = 0 deg)
-      html += `<rect x="-22" y="-28" width="44" height="56" rx="12" fill="#dc2626" stroke="#ffffff" stroke-width="5" />`;
-      html += `<polygon points="0,-38 -13,-18 13,-18" fill="#facc15" stroke="#0f172a" stroke-width="3" stroke-linejoin="round" />`;
-      html += `<circle cx="0" cy="4" r="9" fill="#fef08a" stroke="#0f172a" stroke-width="3" />`;
+      html += `<rect x="-22" y="-26" width="44" height="54" fill="#D02020" stroke="#121212" stroke-width="4.5" />`;
+      html += `<polygon points="0,-42 -15,-18 15,-18" fill="#F0C020" stroke="#121212" stroke-width="3.5" stroke-linejoin="miter" />`;
+      html += `<circle cx="0" cy="5" r="9" fill="#FFFFFF" stroke="#121212" stroke-width="3.5" />`;
       html += `</g>`;
       overlay.innerHTML = html;
     }
@@ -1539,6 +2964,11 @@
       return { mimeType: "", ext: "webm" };
     }
 
+    const TALK_IDLE_HTML = `<svg class="ico ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>Tap to Talk (kn-IN)`;
+    const TALK_STOP_HTML = `<svg class="ico ico-lg" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="6" y="6" width="12" height="12"/></svg>Tap to Stop`;
+    const OBS_IDLE_HTML = `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true"><polygon points="12 3 22 20 2 20 12 3"/><line x1="12" y1="9" x2="12" y2="14"/><circle cx="12" cy="17.5" r="0.8" fill="currentColor"/></svg>Obstacle (O)`;
+    const OBS_ACTIVE_HTML = `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true"><polygon points="7.9 2 16.1 2 22 7.9 22 16.1 16.1 22 7.9 22 2 16.1 2 7.9 7.9 2"/><line x1="12" y1="8" x2="12" y2="13"/><circle cx="12" cy="16.5" r="0.8" fill="currentColor"/></svg>Clear Obstacle`;
+
     document.getElementById("talk-btn").addEventListener("click", async () => {
       unlockAudio();
       const btn = document.getElementById("talk-btn");
@@ -1579,7 +3009,7 @@
           };
           mediaRecorder.start();
           isRecording = true;
-          btn.textContent = "Tap to Stop";
+          btn.innerHTML = TALK_STOP_HTML;
           btn.classList.add("listening");
           face.classList.add("LISTENING");
         } catch (err) {
@@ -1588,7 +3018,7 @@
         }
       } else {
         isRecording = false;
-        btn.textContent = "🎙️ Tap to Talk (kn-IN)";
+        btn.innerHTML = TALK_IDLE_HTML;
         btn.classList.remove("listening");
         face.classList.remove("LISTENING");
         if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
@@ -1651,7 +3081,61 @@
       sendManual("stop", 0);
     });
 
+    const navToggleBtn = document.getElementById("nav-toggle-btn");
+    const sideDrawer = document.getElementById("side-drawer");
+    const drawerBackdrop = document.getElementById("drawer-backdrop");
+
+    function openDrawer(tab) {
+      if (tab) switchDrawerTab(tab);
+      sideDrawer.classList.add("open");
+      sideDrawer.setAttribute("aria-hidden", "false");
+      drawerBackdrop.classList.add("open");
+      drawerBackdrop.setAttribute("aria-hidden", "false");
+      navToggleBtn.setAttribute("aria-expanded", "true");
+    }
+
+    function closeDrawer() {
+      sideDrawer.classList.remove("open");
+      sideDrawer.setAttribute("aria-hidden", "true");
+      drawerBackdrop.classList.remove("open");
+      drawerBackdrop.setAttribute("aria-hidden", "true");
+      navToggleBtn.setAttribute("aria-expanded", "false");
+    }
+
+    function toggleDrawer() {
+      if (sideDrawer.classList.contains("open")) {
+        closeDrawer();
+      } else {
+        openDrawer();
+      }
+    }
+
+    function switchDrawerTab(tab) {
+      document.querySelectorAll(".drawer-nav-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.drawerTab === tab);
+      });
+      document.querySelectorAll(".drawer-panel").forEach((panel) => {
+        panel.classList.toggle("active", panel.id === "panel-" + tab);
+      });
+    }
+
+    navToggleBtn.addEventListener("click", toggleDrawer);
+
+    function toggleMorePrompts() {
+      const btn = document.getElementById("see-more-prompts-btn");
+      const panel = document.getElementById("more-prompts-panel");
+      const label = document.getElementById("see-more-label");
+      const isOpen = panel.classList.toggle("open");
+      btn.setAttribute("aria-expanded", String(isOpen));
+      panel.setAttribute("aria-hidden", String(!isOpen));
+      label.textContent = isOpen ? "Show Less" : "See More";
+    }
+
     document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && sideDrawer.classList.contains("open")) {
+        closeDrawer();
+        return;
+      }
       if (document.activeElement.tagName === "INPUT") return;
       if (e.key.toLowerCase() === "o") document.getElementById("obs-btn").click();
       if (e.key.toLowerCase() === "f") document.getElementById("far-btn").click();
@@ -1664,7 +3148,14 @@
     });
 
     function applyState(st) {
-      document.getElementById("state-badge").textContent = "STATE: " + st.state;
+      const stateBadge = document.getElementById("state-badge");
+      const isResetReturn = st.journey_type === "reset_return";
+      const isBackstep = isResetReturn || st.journey_motion === "backward";
+      stateBadge.textContent = isResetReturn ? `STATE: ${st.state} · RESET RETURN` : (isBackstep ? `STATE: ${st.state} · BACKSTEP` : "STATE: " + st.state);
+      stateBadge.classList.toggle("state-alert", st.state === "PAUSED_ALERT");
+      stateBadge.classList.toggle("state-backstep", st.state !== "PAUSED_ALERT" && isBackstep);
+      stateBadge.classList.toggle("state-active", st.state !== "IDLE" && st.state !== "PAUSED_ALERT" && !isBackstep);
+
       document.getElementById("privacy-badge").textContent = "Blocked: " + st.privacy_blocked_count;
       document.getElementById("caption").textContent = st.caption || "";
       document.getElementById("caption-kn").textContent = st.caption_kn || "";
@@ -1678,22 +3169,26 @@
       document.getElementById("m-mode-mob").textContent = st.escort_mode;
       document.getElementById("m-ai-mob").textContent = aiText;
       document.getElementById("m-node").textContent = st.current_node;
+      const hdgEl = document.getElementById("heading-indicator");
+      if (hdgEl) hdgEl.textContent = formatHeadingCardinal(st.heading);
       document.getElementById("m-path").textContent = st.last_path_summary;
 
       const face = document.getElementById("robot-face");
       face.classList.toggle("PAUSED_ALERT", st.state === "PAUSED_ALERT");
       const obsBtn = document.getElementById("obs-btn");
       obsBtn.classList.toggle("active", !!st.obstacle_active);
-      obsBtn.textContent = st.obstacle_active ? "🛑 Obstacle Active (Tap to Clear)" : "🚧 Obstacle (O)";
+      obsBtn.innerHTML = st.obstacle_active ? OBS_ACTIVE_HTML : OBS_IDLE_HTML;
       document.getElementById("far-btn").classList.toggle("active", !!st.user_far_active);
 
       const gpsBadge = document.getElementById("gps-badge");
       if (st.gps_active) {
         const near = st.gps_nearest_node ? ` near ${st.gps_nearest_node} (${st.gps_nearest_dist_m}m)` : "";
         gpsBadge.textContent = `GPS: ±${st.gps_accuracy_m}m${near}`;
-        gpsBadge.style.color = document.documentElement.getAttribute("data-theme") === "light" ? "var(--dark-teal)" : "var(--pearl-aqua)";
+        gpsBadge.style.background = "var(--blue)";
+        gpsBadge.style.color = "var(--white)";
       } else {
         gpsBadge.textContent = gpsWatchId !== null ? "GPS: Waiting..." : "GPS: OFF";
+        gpsBadge.style.background = "";
         gpsBadge.style.color = "";
       }
 
@@ -1720,7 +3215,6 @@
     }
 
     let gpsWatchId = null;
-
     let lastHotspotHtml = "";
     let lastLogsHtml = "";
     function toggleGpsStream() {

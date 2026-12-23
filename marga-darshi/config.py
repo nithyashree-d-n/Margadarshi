@@ -38,8 +38,14 @@ AUDIO_TMP_MAX_AGE_S: int = 300  # 5 minutes SD card hygiene cleanup
 ALERT_AUDIO_COOLDOWN_S: float = 4.0  # Rate-limit obstacle / wait_check audio
 
 # Navigation & 2D Simulation settings
-START_NODE: str = os.getenv("START_NODE", "gate_2").strip()
+MAP_WIDTH_CM: float = float(os.getenv("MAP_WIDTH_CM", "300.0"))
+MAP_HEIGHT_CM: float = float(os.getenv("MAP_HEIGHT_CM", "300.0"))
+MAP_WIDTH_M: float = MAP_WIDTH_CM / 100.0
+MAP_HEIGHT_M: float = MAP_HEIGHT_CM / 100.0
+ROAD_WIDTH_CM: float = float(os.getenv("ROAD_WIDTH_CM", "30.0"))
+START_NODE: str = os.getenv("START_NODE", "gate_2").strip()  # Initial spawn/reset node only (bot stays at drop-off node until pinged)
 START_HEADING_DEG: float = float(os.getenv("START_HEADING_DEG", "270.0"))  # 0=N, 90=E, 180=S, 270=W
+CARDINAL_TURN_STEP_DEG: float = 90.0  # Exact perpendicular turn increment (0, +-90, 180)
 WALK_SPEED_MPS: float = 1.2
 SIM_EDGE_MIN_DURATION_S: float = 2.5
 SIM_EDGE_MAX_DURATION_S: float = 4.0
@@ -57,7 +63,9 @@ USE_REAL_DISTANCE: bool = os.getenv("USE_REAL_DISTANCE", "true").strip().lower()
 DISTANCE_SCALE: float = float(os.getenv("DISTANCE_SCALE", "1.0"))  # Scale factor when USE_REAL_DISTANCE=True
 METER_MS: int = 2000           # Calibrated ms for 1 meter forward at PWM_CRUISE
 TURN_PWM: int = 190            # Motor PWM used for autonomous pivot turns
-TURN_SETTLE_S: float = 0.08    # Brief pause after a turn before driving forward
+TURN_BRAKE_MS: int = 60        # Active L298N short-brake pulse (ms) after each turn/stop for crisp corners
+PRE_TURN_SETTLE_S: float = 0.08  # Brief dead-stop pause before starting a pivot turn
+TURN_SETTLE_S: float = 0.15    # Pause after active-braking a turn so chassis inertia settles before driving forward
 TURN_LEFT_90_MS: int = 550     # Calibrated ms for 90-deg left spin
 TURN_RIGHT_90_MS: int = 550    # Calibrated ms for 90-deg right spin
 TURN_180_MS: int = 1100        # Calibrated ms for 180-deg u-turn
@@ -70,7 +78,7 @@ def compute_forward_ms(distance_m: float, *, real_distance: bool | None = None) 
     meters = max(0.1, float(distance_m)) * DISTANCE_SCALE if real_distance else DEMO_EDGE_METERS
     return max(200, int(meters * METER_MS))
 
-# HAL Sensor & Motor PWM settings (0.75 x 0.5 ft = 22.9 x 15.2 cm robot in 28 cm roads)
+# HAL Sensor & Motor PWM settings (0.75 x 0.5 ft = 22.9 x 15.2 cm robot in 300 x 300 cm floor prototype, ~30 cm roads)
 FRONT_OBSTACLE_STOP_CM: float = 12.0
 FRONT_OBSTACLE_RESUME_CM: float = 18.0
 REAR_USER_FAR_CM: float = 150.0

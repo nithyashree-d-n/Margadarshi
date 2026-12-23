@@ -8,6 +8,11 @@ Motor control runs **directly from the Raspberry Pi 3B+ GPIO pins to an L298N mo
 - **`gpio`**: Runs Flask, navigation, voice, and motor GPIO **directly on the Raspberry Pi** via `gpiozero`.
 - **`ssh-gpio`**: Runs Flask, AI, and voice on a Windows/Linux laptop and streams motor commands over OpenSSH to `pi_gpio_bridge.py` on a Raspberry Pi (`RPi.GPIO`).
 
+## Navigation Behavior
+
+- **Drop-off hold**: After dropping off a visitor at any destination, the robot remains at that node (idle and ready) until it is pinged or dispatched to another location — it does not automatically return to Gate 2.
+- **Exact 90° turns**: Bearings, turn instructions, route previews, and motor turns are snapped to perpendicular cardinal angles (`0°`, `±90°`, `180°`).
+
 ## Code Structure
 
 ```text

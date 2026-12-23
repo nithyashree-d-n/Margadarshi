@@ -74,6 +74,7 @@ class TestGPIO(unittest.TestCase):
     @patch.object(config, "compute_forward_ms", return_value=60)
     @patch.object(config, "TURN_LEFT_90_MS", 40)
     def test_turn_then_advance(self, _):
+        self.driver.set_position("a", 0, 0, heading=180.0)
         with patch.object(self.driver, "_drive", wraps=self.driver._drive) as drive:
             self.assertTrue(self.driver.move_segment(dict(SEGMENT, turn="left")))
             self.assertEqual([call.args[0] for call in drive.call_args_list], ["left", "forward"])
@@ -81,15 +82,96 @@ class TestGPIO(unittest.TestCase):
         state = self.driver.get_telemetry()
         self.assertEqual((state["current_node"], state["segment_progress"]), ("b", 1))
 
+    @patch.object(config, "compute_forward_ms", return_value=80)
+    def test_move_segment_backward_pins_and_pose(self, _):
+        self.driver.set_position("j_front_2", 74.33, 58.0, heading=270.0)
+        seg = {
+            "from": "j_front_2",
+            "to": "gate_2",
+            "from_xy": (74.33, 58.0),
+            "to_xy": (94.67, 58.0),
+            "heading": 270.0,
+            "travel_heading": 90.0,
+            "turn_deg": 0.0,
+            "distance_m": 0.61,
+            "motion": "backward",
+        }
+        observed_pins = []
+        done = threading.Event()
+        results = []
+
+        def run():
+            try:
+                results.append(self.driver.move_segment(seg))
+            finally:
+                done.set()
+
+        worker = threading.Thread(target=run, daemon=True)
+        worker.start()
+        while not done.is_set():
+            p = self.pins()
+            if p[4] > 0:
+                observed_pins.append(p[:4])
+            time.sleep(0.005)
+        worker.join(1)
+        self.assertEqual(results, [True])
+        self.assertTrue(observed_pins, "Expected motor enable active during backstep")
+        # Exclude active short-brake (1, 1, 1, 1) applied at segment end
+        drive_pins = [bits for bits in observed_pins if bits != (1, 1, 1, 1)]
+        self.assertTrue(drive_pins, f"Expected backward drive pins, got only: {observed_pins}")
+        self.assertTrue(all(bits == (0, 1, 0, 1) for bits in drive_pins), f"Unexpected drive pins: {drive_pins}")
+        state = self.driver.get_telemetry()
+        self.assertEqual(state["current_node"], "gate_2")
+        self.assertAlmostEqual(state["x"], 94.67, places=1)
+        self.assertAlmostEqual(state["y"], 58.0, places=1)
+        self.assertEqual(state["heading"], 270.0)
+        self.assertEqual(state["segment_progress"], 1.0)
+
     @patch.object(config, "compute_forward_ms", return_value=40)
-    @patch.object(config, "TURN_RIGHT_90_MS", 180)
-    def test_proportional_turn_angle(self, _):
-        phase, delta = GpioRobotDriver._compute_turn_phase({"turn": "right", "turn_deg": 45.0})
-        self.assertEqual(phase, ("right", 90, config.TURN_PWM))
-        self.assertEqual(delta, 45.0)
+    @patch.object(config, "TURN_RIGHT_90_MS", 120)
+    @patch.object(config, "TURN_LEFT_90_MS", 120)
+    @patch.object(config, "TURN_180_MS", 220)
+    def test_quantized_90_turn_angle(self, *_):
+        from hal.base_driver import quantize_turn_90, snap_heading_90
+
+        # Exact perpendicular quantization: no diagonal 40°/60° turns
+        self.assertEqual(quantize_turn_90(38.4), 0.0)
+        self.assertEqual(quantize_turn_90(40.0), 0.0)
+        self.assertEqual(quantize_turn_90(45.0), 90.0)
+        self.assertEqual(quantize_turn_90(60.0), 90.0)
+        self.assertEqual(quantize_turn_90(-40.0), 0.0)
+        self.assertEqual(quantize_turn_90(-60.0), -90.0)
+        self.assertEqual(quantize_turn_90(150.0), 180.0)
+        self.assertEqual(quantize_turn_90(-180.0), 180.0)
+        self.assertEqual(snap_heading_90(40.0), 0.0)
+        self.assertEqual(snap_heading_90(60.0), 90.0)
+        self.assertEqual(snap_heading_90(210.0), 180.0)
+        self.assertEqual(snap_heading_90(310.0), 270.0)
+
+        # Diagonal <45° produces no turn phase; >=45° snaps to exact 90° calibrated duration
+        phase_small, delta_small = GpioRobotDriver._compute_turn_phase({"turn_deg": 40.0})
+        self.assertIsNone(phase_small)
+        self.assertEqual(delta_small, 0.0)
+
+        phase_45, delta_45 = GpioRobotDriver._compute_turn_phase({"turn": "right", "turn_deg": 45.0})
+        self.assertEqual(phase_45, ("right", 120, config.TURN_PWM))
+        self.assertEqual(delta_45, 90.0)
+
+        phase_60, delta_60 = GpioRobotDriver._compute_turn_phase({"turn_deg": -60.0})
+        self.assertEqual(phase_60, ("left", 120, config.TURN_PWM))
+        self.assertEqual(delta_60, -90.0)
+
+        phase_180, delta_180 = GpioRobotDriver._compute_turn_phase({"turn_deg": 150.0})
+        self.assertEqual(phase_180, ("right", 220, config.TURN_PWM))
+        self.assertEqual(delta_180, 180.0)
+
         self.driver.set_position("a", 0, 0, heading=270.0)
         self.assertTrue(self.driver.move_segment(dict(SEGMENT, heading=315.0, turn="right", turn_deg=45.0)))
-        self.assertEqual(self.driver.get_telemetry()["heading"], 315.0)
+        self.assertEqual(self.driver.get_telemetry()["heading"], 0.0)
+
+        self.driver.set_position("a", 0, 0, heading=0.0)
+        self.assertTrue(self.driver.move_segment(dict(SEGMENT, heading=60.0, turn_deg=60.0)))
+        self.assertEqual(self.driver.get_telemetry()["heading"], 90.0)
 
     def test_pause_resume_cancel_and_override(self):
         for override in (False, True):

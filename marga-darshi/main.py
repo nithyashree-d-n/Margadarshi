@@ -18,8 +18,34 @@ from hal.base_driver import RobotDriver
 from hal.sim_driver import SimRobotDriver
 
 
+def _snap_cardinal_deg(angle_deg: float) -> float:
+    """Snap any compass angle in degrees to exact cardinal heading (0, 90, 180, 270)."""
+    snapped = (round(float(angle_deg) / 90.0) * 90.0) % 360.0
+    return 0.0 if snapped == 0.0 else float(snapped)
+
+
+def _quantize_turn_deg(turn_deg: float) -> float:
+    """Quantize any relative turn angle to exact perpendicular degrees (0, ±90, 180)."""
+    delta = ((float(turn_deg) + 180.0) % 360.0) - 180.0
+    snapped = round(delta / 90.0) * 90.0
+    if snapped <= -180.0 or snapped >= 180.0:
+        return 180.0
+    return 0.0 if snapped == 0.0 else float(snapped)
+
+
+def _turn_name_from_deg(turn_deg: float) -> str:
+    """Map quantized perpendicular turn degrees to canonical turn name."""
+    if turn_deg == 0.0:
+        return "straight"
+    if turn_deg == 90.0:
+        return "right"
+    if turn_deg == -90.0:
+        return "left"
+    return "u_turn"
+
+
 class MargaDarshiFSM:
-    """Coordinates voice NLU, Dijkstra routing, HAL escort, and hotspot repositioning."""
+    """Coordinates voice NLU, Dijkstra routing, and HAL escort (stays at drop-off until pinged)."""
 
     def __init__(
         self,
@@ -45,7 +71,7 @@ class MargaDarshiFSM:
                     host=config.PI_SSH, live=config.PI_SSH_LIVE,
                     start_node=config.START_NODE,
                     start_xy=(float(start_info["x"]), float(start_info["y"])),
-                    start_heading=config.START_HEADING_DEG,
+                    start_heading=_snap_cardinal_deg(config.START_HEADING_DEG),
                 )
             elif mode == "gpio":
                 from hal.gpio_driver import GpioRobotDriver
@@ -53,13 +79,13 @@ class MargaDarshiFSM:
                 self.driver = GpioRobotDriver(
                     start_node=config.START_NODE,
                     start_xy=(float(start_info["x"]), float(start_info["y"])),
-                    start_heading=config.START_HEADING_DEG,
+                    start_heading=_snap_cardinal_deg(config.START_HEADING_DEG),
                 )
             elif mode == "sim":
                 self.driver = SimRobotDriver(
                     start_node=config.START_NODE,
                     start_xy=(float(start_info["x"]), float(start_info["y"])),
-                    start_heading=config.START_HEADING_DEG,
+                    start_heading=_snap_cardinal_deg(config.START_HEADING_DEG),
                 )
             else:
                 raise ValueError("Choose sim, ssh-gpio or gpio for DRIVER_MODE")
@@ -79,10 +105,13 @@ class MargaDarshiFSM:
         self._worker_thread: threading.Thread | None = None
 
         self._state: str = "IDLE"
+        self._journey_type: str | None = None
+        self._journey_motion: str = "forward"
         self._pending_destination: str | None = None
         self._awaiting_escort_confirm: bool = False
         self._escort_remaining_s: float = 0.0
         self._active_path: list[str] = []
+        self._active_segments: list[dict[str, Any]] = []
         self._hotspot_report: dict[str, Any] | None = None
 
         start_label = self.navigator.nodes.get(config.START_NODE, {}).get("label", config.START_NODE)
@@ -150,7 +179,7 @@ class MargaDarshiFSM:
         nlu = self.brain.understand(
             user_text=user_text,
             current_node=telemetry["current_node"],
-            current_heading=telemetry["heading"],
+            current_heading=_snap_cardinal_deg(telemetry["heading"]),
             awaiting_escort_confirm=awaiting,
         )
 
@@ -186,9 +215,12 @@ class MargaDarshiFSM:
             if destination == telemetry["current_node"]:
                 with self._lock:
                     self._state = "IDLE"
+                    self._journey_type = None
+                    self._journey_motion = "forward"
                     self._pending_destination = None
                     self._awaiting_escort_confirm = False
                     self._active_path = []
+                    self._active_segments = []
                     self._last_caption = en_reply
                     self._last_caption_kn = kn_reply
                     self._log(f"Visitor already at {destination}.")
@@ -197,13 +229,18 @@ class MargaDarshiFSM:
                 route = self.navigator.build_route(
                     start_node=telemetry["current_node"],
                     target_node=destination,
-                    current_heading=telemetry["heading"],
+                    current_heading=_snap_cardinal_deg(telemetry["heading"]),
+                    allow_uturn=False,
+                    motion="forward",
                 )
                 with self._lock:
                     self._state = "DIRECTIONS"
+                    self._journey_type = None
+                    self._journey_motion = "forward"
                     self._pending_destination = destination
                     self._awaiting_escort_confirm = True
                     self._active_path = route.path
+                    self._active_segments = [s.to_dict() for s in route.segments]
                     self._last_path_summary = f"{round(route.total_distance_m, 2):g} m ({' -> '.join(route.path)})"
                     self._last_caption = en_reply
                     self._last_caption_kn = kn_reply
@@ -221,9 +258,12 @@ class MargaDarshiFSM:
                 kn_reply = f"ನೀವು ಈಗಾಗಲೇ {kn_label} ಬಳಿ ಇದ್ದೀರಿ."
                 with self._lock:
                     self._state = "IDLE"
+                    self._journey_type = None
+                    self._journey_motion = "forward"
                     self._pending_destination = None
                     self._awaiting_escort_confirm = False
                     self._active_path = []
+                    self._active_segments = []
                     self._last_caption = en_reply
                     self._last_caption_kn = kn_reply
                 audio_url = self._tts(kn_reply, "/audio/cache/arrived.mp3")
@@ -232,7 +272,9 @@ class MargaDarshiFSM:
                 route = self.navigator.build_route(
                     start_node=telemetry["current_node"],
                     target_node=target_dest,
-                    current_heading=telemetry["heading"],
+                    current_heading=_snap_cardinal_deg(telemetry["heading"]),
+                    allow_uturn=False,
+                    motion="forward",
                 )
                 label = self.navigator.nodes[target_dest]["label"]
                 kn_label = self.navigator.nodes[target_dest].get("kannada_label", label)
@@ -241,8 +283,11 @@ class MargaDarshiFSM:
                 audio_url = "/audio/cache/follow_me.mp3"
 
                 with self._lock:
+                    self._journey_type = "escort"
+                    self._journey_motion = "forward"
                     self._pending_destination = target_dest
                     self._active_path = route.path
+                    self._active_segments = [s.to_dict() for s in route.segments]
                     self._last_path_summary = f"{round(route.total_distance_m, 2):g} m ({' -> '.join(route.path)})"
                     self._awaiting_escort_confirm = False
                     self._escort_remaining_s = route.total_duration_s
@@ -254,9 +299,12 @@ class MargaDarshiFSM:
         elif intent == "decline_escort":
             with self._lock:
                 self._state = "IDLE"
+                self._journey_type = None
+                self._journey_motion = "forward"
                 self._pending_destination = None
                 self._awaiting_escort_confirm = False
                 self._active_path = []
+                self._active_segments = []
                 self._last_caption = en_reply
                 self._last_caption_kn = kn_reply
                 self._log("Visitor declined escort; returning to IDLE.")
@@ -296,7 +344,7 @@ class MargaDarshiFSM:
             self._stop_existing_worker_locked()
             self._stop_event.clear()
             self._worker_thread = threading.Thread(
-                target=self._run_escort_and_reposition,
+                target=self._run_escort,
                 args=(target_node,),
                 daemon=True,
                 name="EscortWorker",
@@ -320,12 +368,31 @@ class MargaDarshiFSM:
                 if phase_state == "ESCORT":
                     self._escort_remaining_s = rem_s
 
+            exec_seg = dict(seg)
+            exec_seg["motion"] = str(exec_seg.get("motion") or "forward").strip().lower()
+            if exec_seg.get("travel_heading") is not None:
+                exec_seg["travel_heading"] = _snap_cardinal_deg(float(exec_seg["travel_heading"]))
+            if "heading" in exec_seg:
+                exec_seg["heading"] = _snap_cardinal_deg(float(exec_seg["heading"]))
+            if "turn_deg" in exec_seg:
+                snapped_turn = _quantize_turn_deg(float(exec_seg["turn_deg"]))
+                exec_seg["turn_deg"] = snapped_turn
+                exec_seg["turn"] = _turn_name_from_deg(snapped_turn)
+                if snapped_turn != 0.0:
+                    self._log(
+                        f"{phase_state}: Turn {exec_seg['turn']} ({snapped_turn:+.0f}°) "
+                        f"toward {exec_seg.get('to', '?')}."
+                    )
+
             try:
-                completed = self.driver.move_segment(seg, stop_event=self._stop_event)
+                completed = self.driver.move_segment(exec_seg, stop_event=self._stop_event)
             except Exception as exc:
                 with self._lock:
                     self._state = "IDLE"
+                    self._journey_type = None
+                    self._journey_motion = "forward"
                     self._active_path = []
+                    self._active_segments = []
                     self._escort_remaining_s = 0.0
                     self._last_caption = f"Motor link error: {exc}"
                     self._last_caption_kn = "ಮೋಟಾರ್ ಸಂಪರ್ಕ ಕಡಿತಗೊಂಡಿದೆ. ದಯವಿಟ್ಟು ಅಪ್ಲಿಕೇಶನ್ ಮರುಪ್ರಾರಂಭಿಸಿ."
@@ -336,82 +403,77 @@ class MargaDarshiFSM:
 
         return True
 
-    def _run_escort_and_reposition(self, target_node: str) -> None:
+    def _run_escort(self, target_node: str) -> None:
         telemetry = self.driver.get_telemetry()
         route = self.navigator.build_route(
             start_node=telemetry["current_node"],
             target_node=target_node,
-            current_heading=telemetry["heading"],
+            current_heading=_snap_cardinal_deg(telemetry["heading"]),
+            allow_uturn=False,
+            motion="forward",
         )
 
         with self._lock:
             self._state = "ESCORT"
+            self._journey_type = "escort"
+            self._journey_motion = "forward"
             self._active_path = route.path
+            self._active_segments = [s.to_dict() for s in route.segments]
             self._last_path_summary = f"{round(route.total_distance_m, 2):g} m ({' -> '.join(route.path)})"
 
         if not self._execute_route([s.to_dict() for s in route.segments], "ESCORT"):
             return
 
         # ARRIVAL
+        label = self.navigator.nodes[target_node]["label"]
+        kn_label = self.navigator.nodes[target_node].get("kannada_label", label)
         with self._lock:
             self._state = "ARRIVAL"
             self._pending_destination = None
             self._awaiting_escort_confirm = False
             self._escort_remaining_s = 0.0
             self._pending_alert_audio = "/audio/cache/arrived.mp3"
-            label = self.navigator.nodes[target_node]["label"]
-            kn_label = self.navigator.nodes[target_node].get("kannada_label", label)
             self._last_caption = f"Arrived at {label}!"
             self._last_caption_kn = f"{kn_label} ತಲುಪಿದ್ದೇವೆ!"
             self._log(f"Arrived at {target_node}.")
 
-        # Dwell at destination before hotspot repositioning (interruptible by Reset)
+        # Brief dwell at drop-off location (interruptible by Reset or new command)
         if self._stop_event.wait(timeout=self.arrival_dwell_s):
             return
 
-        # HOTSPOT SCORING & REPOSITION
+        # Advisory hotspot scores only — do NOT auto-reposition or return to Gate 2.
+        # Robot stays IDLE at its drop-off node until pinged somewhere else.
         report = self.hotspot.score_all(current_node=target_node)
-        winner = report["winner"]
         with self._lock:
             self._hotspot_report = report
-            self._log(f"Hotspot winner: {winner} (Score: {report['winner_score']})")
-
-        if winner != target_node:
-            cur_tel = self.driver.get_telemetry()
-            repo_route = self.navigator.build_route(
-                start_node=cur_tel["current_node"],
-                target_node=winner,
-                current_heading=cur_tel["heading"],
-            )
-            with self._lock:
-                self._state = "REPOSITION"
-                self._active_path = repo_route.path
-                winner_kn = self.navigator.nodes.get(winner, {}).get("kannada_label", report["winner_label"])
-                self._last_caption = f"Repositioning to hotspot: {report['winner_label']}."
-                self._last_caption_kn = f"ಹಾಟ್‌ಸ್ಪಾಟ್‌ಗೆ ತೆರಳುತ್ತಿದ್ದೇನೆ: {winner_kn}."
-            if not self._execute_route([s.to_dict() for s in repo_route.segments], "REPOSITION"):
-                return
-
-        with self._lock:
             self._state = "IDLE"
+            self._journey_type = None
+            self._journey_motion = "forward"
             self._active_path = []
-            winner_label = self.navigator.nodes[winner]["label"]
-            winner_kn = self.navigator.nodes[winner].get("kannada_label", winner_label)
-            self._last_caption = f"Ready at {winner_label}."
-            self._last_caption_kn = f"{winner_kn} ಬಳಿ ಸಿದ್ಧವಾಗಿದೆ."
-            self._log(f"FSM returned to IDLE at {winner}.")
+            self._active_segments = []
+            self._last_caption = f"Ready at {label}. Staying here until called."
+            self._last_caption_kn = f"{kn_label} ಬಳಿ ಸಿದ್ಧವಾಗಿದೆ. ಮುಂದಿನ ಕರೆಗೆ ಕಾಯುತ್ತಿದ್ದೇನೆ."
+            self._log(
+                f"Hotspot advisory: {report['winner']} (Score: {report['winner_score']}); "
+                f"staying IDLE at {target_node} until pinged."
+            )
 
     def _run_ping_dispatch(self, target_node: str) -> None:
         telemetry = self.driver.get_telemetry()
         route = self.navigator.build_route(
             start_node=telemetry["current_node"],
             target_node=target_node,
-            current_heading=telemetry["heading"],
+            current_heading=_snap_cardinal_deg(telemetry["heading"]),
+            allow_uturn=False,
+            motion="forward",
         )
 
         with self._lock:
             self._state = "DISPATCH"
+            self._journey_type = "dispatch"
+            self._journey_motion = "forward"
             self._active_path = route.path
+            self._active_segments = [s.to_dict() for s in route.segments]
             self._last_path_summary = f"{round(route.total_distance_m, 2):g} m ({' -> '.join(route.path)})"
 
         if not self._execute_route([s.to_dict() for s in route.segments], "DISPATCH"):
@@ -421,9 +483,12 @@ class MargaDarshiFSM:
         kn_label = self.navigator.nodes[target_node].get("kannada_label", label)
         with self._lock:
             self._state = "IDLE"
+            self._journey_type = None
+            self._journey_motion = "forward"
             self._pending_destination = None
             self._awaiting_escort_confirm = False
             self._active_path = []
+            self._active_segments = []
             self._pending_alert_audio = "/audio/cache/arrived.mp3"
             self._last_caption = f"Arrived at {label}! Tap Talk or choose your destination."
             self._last_caption_kn = f"{kn_label} ಬಳಿ ತಲುಪಿದ್ದೇನೆ! ದಯವಿಟ್ಟು ನಿಮ್ಮ ಗಮ್ಯಸ್ಥಾನವನ್ನು ಕೇಳಿ."
@@ -456,9 +521,12 @@ class MargaDarshiFSM:
         if telemetry["current_node"] == node_id:
             with self._lock:
                 self._state = "IDLE"
+                self._journey_type = None
+                self._journey_motion = "forward"
                 self._pending_destination = None
                 self._awaiting_escort_confirm = False
                 self._active_path = []
+                self._active_segments = []
                 self._pending_alert_audio = "/audio/cache/arrived.mp3"
                 self._last_caption = f"I am already at {label}!"
                 self._last_caption_kn = f"ನಾನು ಈಗಾಗಲೇ {kn_label} ಬಳಿ ಇದ್ದೇನೆ!"
@@ -469,13 +537,18 @@ class MargaDarshiFSM:
         route = self.navigator.build_route(
             start_node=telemetry["current_node"],
             target_node=node_id,
-            current_heading=telemetry["heading"],
+            current_heading=_snap_cardinal_deg(telemetry["heading"]),
+            allow_uturn=False,
+            motion="forward",
         )
         with self._lock:
             self._state = "DISPATCH"
+            self._journey_type = "dispatch"
+            self._journey_motion = "forward"
             self._pending_destination = node_id
             self._awaiting_escort_confirm = False
             self._active_path = route.path
+            self._active_segments = [s.to_dict() for s in route.segments]
             self._last_path_summary = f"{round(route.total_distance_m, 2):g} m ({' -> '.join(route.path)})"
             self._last_caption = f"Coming to you at {label}!"
             self._last_caption_kn = f"{kn_label} ಬಳಿಗೆ ಬರುತ್ತಿದ್ದೇನೆ!"
@@ -534,10 +607,13 @@ class MargaDarshiFSM:
 
         self.driver.manual_drive(dir_clean, duration_ms=duration_ms, pwm=pwm)
         with self._lock:
+            self._journey_type = None
+            self._journey_motion = "forward"
             self._pending_destination = None
             self._awaiting_escort_confirm = False
             self._escort_remaining_s = 0.0
             self._active_path = []
+            self._active_segments = []
             if dir_clean == "stop":
                 self._state = "IDLE"
                 self._last_caption = "Manual stop."
@@ -551,37 +627,227 @@ class MargaDarshiFSM:
                 self._log(f"MANUAL: {dir_clean.title()} ({duration_ms} ms).")
         return self.get_state()
 
-    def reset(self) -> dict[str, Any]:
-        """Cancel any active escort/reposition thread and reset to START_NODE."""
+    def _turn_to_home_heading(self, target_node: str, target_heading: float) -> bool:
+        """Physically rotate in place at target_node to face into campus (START_HEADING_DEG)."""
+        telemetry = self.driver.get_telemetry()
+        cur_heading = _snap_cardinal_deg(telemetry["heading"])
+        turn_delta = _quantize_turn_deg(target_heading - cur_heading)
+        if turn_delta == 0.0:
+            return True
+
+        node_info = self.navigator.nodes[target_node]
+        xy = (float(node_info["x"]), float(node_info["y"]))
+        turn_name = _turn_name_from_deg(turn_delta)
+        turn_seg: dict[str, Any] = {
+            "from": target_node,
+            "to": target_node,
+            "from_label": node_info.get("label", target_node),
+            "to_label": node_info.get("label", target_node),
+            "distance_m": 0.0,
+            "duration_s": 0.0,
+            "heading": target_heading,
+            "turn": turn_name,
+            "turn_deg": turn_delta,
+            "from_xy": xy,
+            "to_xy": xy,
+        }
+        self._log(
+            f"RESET: Turning {turn_name} ({turn_delta:+.0f}°) at {target_node} "
+            f"to face campus ({target_heading:.0f}°)."
+        )
+        try:
+            return self.driver.move_segment(turn_seg, stop_event=self._stop_event)
+        except Exception as exc:
+            with self._lock:
+                self._state = "IDLE"
+                self._journey_type = None
+                self._journey_motion = "forward"
+                self._active_path = []
+                self._active_segments = []
+                self._escort_remaining_s = 0.0
+                self._last_caption = f"Motor link error: {exc}"
+                self._last_caption_kn = "ಮೋಟಾರ್ ಸಂಪರ್ಕ ಕಡಿತಗೊಂಡಿದೆ. ದಯವಿಟ್ಟು ಅಪ್ಲಿಕೇಶನ್ ಮರುಪ್ರಾರಂಭಿಸಿ."
+                self._log(f"Driver error during final turn at {target_node}: {exc}")
+            return False
+
+    def _run_reset_return(self, target_node: str) -> None:
+        telemetry = self.driver.get_telemetry()
+        target_heading = _snap_cardinal_deg(config.START_HEADING_DEG)
+        if telemetry["current_node"] != target_node:
+            route = self.navigator.build_route(
+                start_node=telemetry["current_node"],
+                target_node=target_node,
+                current_heading=_snap_cardinal_deg(telemetry["heading"]),
+                allow_uturn=True,
+                motion="backward",
+            )
+
+            with self._lock:
+                self._state = "REPOSITION"
+                self._journey_type = "reset_return"
+                self._journey_motion = "backward"
+                self._active_path = route.path
+                self._active_segments = [s.to_dict() for s in route.segments]
+                self._last_path_summary = f"{round(route.total_distance_m, 2):g} m backstep ({' -> '.join(route.path)})"
+
+            if not self._execute_route([s.to_dict() for s in route.segments], "REPOSITION"):
+                return
+
+        if not self._turn_to_home_heading(target_node, target_heading):
+            return
+
+        label = self.navigator.nodes[target_node]["label"]
+        kn_label = self.navigator.nodes[target_node].get("kannada_label", label)
+        with self._lock:
+            self._state = "IDLE"
+            self._journey_type = None
+            self._journey_motion = "forward"
+            self._pending_destination = None
+            self._awaiting_escort_confirm = False
+            self._escort_remaining_s = 0.0
+            self._active_path = []
+            self._active_segments = []
+            self._pending_alert_audio = "/audio/cache/arrived.mp3"
+            self._last_path_summary = f"Ready at {label}"
+            self._last_caption = f"System reset. Ready at {label}."
+            self._last_caption_kn = f"ಮರುಹೊಂದಿಸಲಾಗಿದೆ. {kn_label} ಬಳಿ ಸಿದ್ಧವಾಗಿದೆ."
+            self._log(f"RESET: Backstep return complete; arrived at {label} facing campus ({target_heading:.0f}°).")
+
+    def reset(self, navigate_home: bool = True) -> dict[str, Any]:
+        """Cancel any active escort/reposition thread and return to START_NODE."""
         with self._worker_lock:
             self._stop_existing_worker_locked()
 
         self.driver.set_obstacle(False)
         self.driver.set_user_far(False)
-        start_info = self.navigator.nodes[config.START_NODE]
-        start_label = start_info.get("label", config.START_NODE)
-        self.driver.set_position(
-            node_id=config.START_NODE,
-            x=float(start_info["x"]),
-            y=float(start_info["y"]),
-            heading=config.START_HEADING_DEG,
-        )
         self.hotspot.reset_demand()
 
+        start_node = config.START_NODE
+        start_info = self.navigator.nodes[start_node]
+        start_label = start_info.get("label", start_node)
+        start_kn = start_info.get("kannada_label", start_label)
+        start_heading = _snap_cardinal_deg(config.START_HEADING_DEG)
+
+        if not navigate_home:
+            self.driver.stop()
+            telemetry = self.driver.get_telemetry()
+            cur_node = telemetry["current_node"]
+            cur_label = self.navigator.nodes.get(cur_node, {}).get("label", cur_node)
+            cur_kn = self.navigator.nodes.get(cur_node, {}).get("kannada_label", cur_label)
+            with self._lock:
+                self._state = "IDLE"
+                self._journey_type = None
+                self._journey_motion = "forward"
+                self._pending_destination = None
+                self._awaiting_escort_confirm = False
+                self._escort_remaining_s = 0.0
+                self._active_path = []
+                self._active_segments = []
+                self._hotspot_report = None
+                self._pending_alert_audio = None
+                self._last_alert_ts.clear()
+                self._last_path_summary = f"Stopped at {cur_label}"
+                self._last_caption = f"Stopped at {cur_label}."
+                self._last_caption_kn = f"{cur_kn} ಬಳಿ ನಿಲುಗಡೆಗೊಳಿಸಲಾಗಿದೆ."
+                self._log(f"System stopped at {cur_label}.")
+            return self.get_state()
+
+        telemetry = self.driver.get_telemetry()
+        cur_node = telemetry["current_node"]
+        cur_heading = _snap_cardinal_deg(telemetry["heading"])
+
+        if cur_node == start_node and cur_heading == start_heading:
+            self.driver.set_position(
+                node_id=start_node,
+                x=float(start_info["x"]),
+                y=float(start_info["y"]),
+                heading=start_heading,
+            )
+            with self._lock:
+                self._state = "IDLE"
+                self._journey_type = None
+                self._journey_motion = "forward"
+                self._pending_destination = None
+                self._awaiting_escort_confirm = False
+                self._escort_remaining_s = 0.0
+                self._active_path = []
+                self._active_segments = []
+                self._hotspot_report = None
+                self._pending_alert_audio = None
+                self._last_alert_ts.clear()
+                self._last_path_summary = f"Ready at {start_label}"
+                self._last_caption = f"System reset. Ready at {start_label}."
+                self._last_caption_kn = f"ಮರುಹೊಂದಿಸಲಾಗಿದೆ. {start_kn} ಬಳಿ ಸಿದ್ಧವಾಗಿದೆ."
+                self._log(f"System reset to IDLE at {start_label}.")
+            return self.get_state()
+
+        if cur_node == start_node:
+            with self._lock:
+                self._state = "REPOSITION"
+                self._journey_type = "reset_return"
+                self._journey_motion = "backward"
+                self._pending_destination = start_node
+                self._awaiting_escort_confirm = False
+                self._escort_remaining_s = 0.0
+                self._active_path = []
+                self._active_segments = []
+                self._hotspot_report = None
+                self._pending_alert_audio = None
+                self._last_alert_ts.clear()
+                self._last_path_summary = f"Aligning at {start_label}"
+                self._last_caption = f"Reset return: aligning to face campus at {start_label}..."
+                self._last_caption_kn = f"ಮರುಹೊಂದಿಸುವಿಕೆ: {start_kn} ಬಳಿ ಕ್ಯಾಂಪಸ್ ಕಡೆಗೆ ತಿರುಗುತ್ತಿದ್ದೇನೆ..."
+                self._log(
+                    f"RESET: Already at {start_node}; rotating from {cur_heading:.0f}° "
+                    f"to face campus ({start_heading:.0f}°)."
+                )
+            with self._worker_lock:
+                self._stop_event.clear()
+                self._worker_thread = threading.Thread(
+                    target=self._run_reset_return,
+                    args=(start_node,),
+                    daemon=True,
+                    name="ResetReturnWorker",
+                )
+                self._worker_thread.start()
+            return self.get_state()
+
+        route = self.navigator.build_route(
+            start_node=cur_node,
+            target_node=start_node,
+            current_heading=cur_heading,
+            allow_uturn=True,
+            motion="backward",
+        )
         with self._lock:
-            self._state = "IDLE"
-            self._pending_destination = None
+            self._state = "REPOSITION"
+            self._journey_type = "reset_return"
+            self._journey_motion = "backward"
+            self._pending_destination = start_node
             self._awaiting_escort_confirm = False
-            self._escort_remaining_s = 0.0
-            self._active_path = []
+            self._escort_remaining_s = route.total_duration_s
+            self._active_path = route.path
+            self._active_segments = [s.to_dict() for s in route.segments]
             self._hotspot_report = None
             self._pending_alert_audio = None
             self._last_alert_ts.clear()
-            self._last_path_summary = f"Ready at {start_label}"
-            start_kn = self.navigator.nodes.get(config.START_NODE, {}).get("kannada_label", start_label)
-            self._last_caption = f"System reset. Ready at {start_label}."
-            self._last_caption_kn = f"ಮರುಹೊಂದಿಸಲಾಗಿದೆ. {start_kn} ಬಳಿ ಸಿದ್ಧವಾಗಿದೆ."
-            self._log(f"System reset to IDLE at {start_label}.")
+            self._last_path_summary = f"{round(route.total_distance_m, 2):g} m backstep ({' -> '.join(route.path)})"
+            self._last_caption = f"Reset return: backstepping shortest path to {start_label}..."
+            self._last_caption_kn = f"ಮರುಹೊಂದಿಸುವಿಕೆ: {start_kn} ಕಡೆಗೆ ಚಿಕ್ಕ ಮಾರ್ಗದಲ್ಲಿ ಹಿಂದಕ್ಕೆ ಹಿಂತಿರುಗುತ್ತಿದ್ದೇನೆ..."
+            self._log(
+                f"RESET: Reset return journey (shortest-path backstep) from {cur_node} to {start_node} "
+                f"({round(route.total_distance_m, 2):g} m)."
+            )
+
+        with self._worker_lock:
+            self._stop_event.clear()
+            self._worker_thread = threading.Thread(
+                target=self._run_reset_return,
+                args=(start_node,),
+                daemon=True,
+                name="ResetReturnWorker",
+            )
+            self._worker_thread.start()
 
         return self.get_state()
 
@@ -601,6 +867,8 @@ class MargaDarshiFSM:
 
             return {
                 "state": effective_state,
+                "journey_type": self._journey_type,
+                "journey_motion": self._journey_motion,
                 "driver_mode": self.driver_mode,
                 "current_node": telemetry["current_node"],
                 "target_node": telemetry["target_node"],
@@ -618,6 +886,7 @@ class MargaDarshiFSM:
                 "obstacle_active": telemetry["obstacle_active"],
                 "user_far_active": telemetry["user_far_active"],
                 "active_path": list(self._active_path),
+                "active_segments": list(self._active_segments),
                 "alert_audio_url": alert_url,
                 "hotspot_scores": self._hotspot_report,
                 "last_ai_latency_ms": self._last_ai_latency_ms,
@@ -660,11 +929,12 @@ class MargaDarshiFSM:
         ):
             node_info = self.navigator.nodes.get(nearest)
             if node_info:
+                cur_heading = _snap_cardinal_deg(self.driver.get_telemetry()["heading"])
                 self.driver.set_position(
                     nearest,
                     float(node_info["x"]),
                     float(node_info["y"]),
-                    config.START_HEADING_DEG,
+                    cur_heading,
                 )
         return self.get_state()
 
@@ -687,10 +957,11 @@ class MargaDarshiFSM:
                         "from": src,
                         "to": item["to"],
                         "distance_m": item["distance_m"],
-                        "heading": item["heading"],
+                        "heading": _snap_cardinal_deg(item["heading"]),
                     }
                 )
         return {
+            **self.navigator.meta,
             "nodes": self.navigator.nodes,
             "edges": edges,
         }
